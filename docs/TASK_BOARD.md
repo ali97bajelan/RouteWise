@@ -1,0 +1,67 @@
+# Tehran Transit task board
+
+Last reviewed: 2026-12-25. The project specification is the source of truth; [FEASIBILITY.md](FEASIBILITY.md) records research evidence and unresolved release gates. Check a box only when the entire item is complete and verified.
+
+**Current status:** routing-domain foundations and synthetic unit tests exist. The project has no journey-planning UI, verified metro dataset, or integrated pedestrian provider. It is not a usable or production-ready journey planner. Continue independent development with clearly labeled synthetic fixtures while the external gates are open; never present fixtures as real Tehran directions.
+
+## Next priorities
+
+- [ ] **Validate the metro data:** obtain a dated OSM extract and current authoritative operator information; reconcile operational stations, entrances, ordered service patterns, branches, transfers, directions, and suburban extensions. Record source provenance, completeness, and redistribution rights.
+- [ ] **Validate walking routes:** independently check current access, route geometry, and observed walking times for the entrance, barrier, and short-walk cases. Investigate the approximately 19 m entrance snap and define how the app reports or rejects uncertain access.
+- [ ] **Resolve provider and map terms:** verify routing and tile permissions, quotas, attribution, caching, coverage, and reachability from Iran before choosing providers for real-data integration.
+- [ ] **Build fixture-only end-to-end planning:** connect deterministic synthetic data and walking responses through selection, metro routing, timing, and ranking; surface missing data and search truncation. Keep the fixture mode unmistakable.
+
+## Feasibility and external data
+
+- [x] Document initial OSM, operator, GTFS, MapLibre, tile-source, and Valhalla research in [FEASIBILITY.md](FEASIBILITY.md).
+- [x] Record reproducible route and matrix responses, including a mapped entrance candidate, Tabiat Bridge, and a short walk; retain source dates and failures.
+- [ ] Verify the entrance's association with the station and current access, bridge access, and independent ground truth; compare route durations against dated observations.
+- [ ] Confirm pedestrian route and matrix behavior for larger requests, asymmetric journeys, unreachable cells, errors, and rate limits without stressing the public demo.
+- [ ] Confirm a permitted walking provider's operating terms and availability in Iran; assess self-hosted or offline alternatives if needed. A demo endpoint is not production approval.
+- [ ] Evaluate MapLibre Native with a permitted OSM-derived style and tiles on a device, including Persian text, attribution, caching, offline restrictions, and Iran accessibility.
+- [ ] Identify verified segment, dwell, transfer, headway, and service-window sources or document each value as unknown; obtain permission for non-OSM sources.
+
+## Metro dataset and persistence
+
+- [ ] Define versioned station, entrance, line, service-pattern, ride, transfer, timing, and provenance schemas, including operational status and explicit unknowns.
+- [ ] Build reproducible extraction, generation, and validation tooling; check IDs, references, coordinates, ordered stops, branches, connectivity, and legitimate disconnected services.
+- [ ] Reconcile the complete operational network, including suburban extensions, and exclude unverified planned or closed stations.
+- [ ] Review ODbL and other source obligations; retain URLs, licences, extraction dates, versions, and attribution.
+- [ ] Import a validated dataset into Room and implement atomic upgrades with retention of the last valid version; test failed imports and migrations.
+- [ ] Store settings in DataStore, favorites and saved journeys locally, and bounded provider-compliant walking caches. Do not retain precise location history by default.
+
+## Routing and timing
+
+- [x] Model directed station/service-pattern states and explicit transfers; add synthetic graph tests for direct, transfer, branch, reverse, disconnected, same-station, cycle, and unknown-time cases.
+- [x] Implement geographic shortlisting and selection from supplied directional walking results, including entrance choice, reduced candidate sets, and separate failure/no-route reporting.
+- [x] Evaluate the Cartesian product of selected station pairs using precomputed walking results; test all nine pairs when both sides have three candidates.
+- [x] Implement pure ranking presets with configurable balanced weights, comparable metrics, and deterministic tie-breaking; disable Fastest when totals are incomplete.
+- [ ] Replace the fixture-oriented bounded path enumeration with the specified Dijkstra and bounded loopless alternative-path strategy; generate candidates for applicable optimization profiles, deduplicate by itinerary identity, and preserve truncation disclosure.
+- [ ] Implement the walking-provider interface and permitted adapter, typed errors, direction-specific route/matrix requests, geometry decoding, matrix fallback, and entrance snapping policy.
+- [ ] Add bounded concurrency, cancellation, timeouts, transient-only retry, rate limiting, and cache reuse; prevent stale searches from replacing newer results.
+- [x] Compose synthetic access walk, initial wait, ride, transfer walk and waits, and egress walk; retain missing components and require provenance for supplied waits.
+- [ ] Add provenance for walking, ride, and transfer values; implement sourced schedules or defensible estimates, timing confidence, and verified service windows in Asia/Tehran.
+- [ ] Connect planner output to deduplication, ranking, explanations, and preference changes without additional network calls. Current ranking expects already-deduplicated candidates and complete total durations are unavailable.
+
+## Android experience
+
+- [ ] Configure compatible stable Compose, Material 3, lifecycle, coroutines, persistence, networking, and serialization dependencies; add a launch activity and app architecture.
+- [ ] Build the search screen with a permitted interactive map, map-selected and draggable endpoints, swap, optional current location, search progress, cancellation, and visible errors.
+- [ ] Add optional address search only through a permitted service; never use public Nominatim for client-side autocomplete. Explain external coordinate transmission and keep location permission optional.
+- [ ] Build results with up to five initial alternatives, show-more, actual metrics, timing confidence, partial coverage, missing values, and comparable recommendation labels.
+- [ ] Build journey details with ordered legs, intermediate stops, line and verified direction, transfer information, pedestrian geometry, and verified or explicitly schematic metro geometry.
+- [ ] Save journeys for offline viewing; handle permission denial, offline state, unavailable services, and reduced candidate sets.
+- [ ] Support Persian RTL as primary and English as secondary, dark mode, accessible text and touch targets, and line labels that do not rely on color.
+
+## Verification and release
+
+- [ ] Expand unit tests for itinerary deduplication, candidate search profiles, timing components, unknown values, service windows, and ranking explanations.
+- [ ] Add integration tests for provider parsing, matrix fallback, rate limiting, partial failures, cancellation, caching, and dataset validation/import/update.
+- [ ] Add UI tests for map selection, swap, results and reranking without refetch, journey details, Persian RTL, permission denial, and saved offline journeys.
+- [ ] Run Gradle build, unit tests, lint, and available device/UI tests; record actual results and blockers.
+- [ ] Update [README](../README.md) with setup, architecture, source attribution, provider limits, fixture-only status, and known gaps.
+- [ ] Release only when the specified acceptance criteria are met; if external validation remains blocked, deliver a clearly labeled fixture-only prototype with its limitations.
+
+## Later releases
+
+- [ ] Consider bus/BRT and other modes, reliable live arrivals and disruptions, verified accessibility and carriage guidance, consent-based crowding estimates, stop reminders, and full offline pedestrian routing.

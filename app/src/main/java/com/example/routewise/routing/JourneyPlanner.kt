@@ -94,12 +94,17 @@ class StationSelector(private val shortlistLimit: Int = 10, private val candidat
 }
 
 data class StationPair(val originId: String, val destinationId: String)
-data class PlannedMetroJourney(val access: SelectedStation, val metro: MetroPath, val egress: SelectedStation) {
+data class PlannedMetroJourney(
+    val access: SelectedStation,
+    val metro: MetroPath,
+    val egress: SelectedStation,
+    val waits: WaitingTimes = WaitingTimes(),
+) {
     val walkingSeconds: Double get() = access.walking.durationSeconds + egress.walking.durationSeconds
     val walkingMeters: Double get() = access.walking.distanceMeters + egress.walking.distanceMeters
-    // MetroPath does not yet include initial and transfer waits, so a complete total is not available.
-    val knownDurationSeconds: Double get() = walkingSeconds + metro.knownDurationSeconds
-    val totalDurationSeconds: Double? get() = null
+    val timing: JourneyTiming get() = calculateJourneyTiming(this, waits)
+    val knownDurationSeconds: Double get() = timing.knownSeconds
+    val totalDurationSeconds: Double? get() = timing.totalSeconds
 }
 data class PairEvaluation(val pair: StationPair, val result: MetroRouter.Result)
 data class JourneyPlan(val pairs: List<PairEvaluation>, val journeys: List<PlannedMetroJourney>)
