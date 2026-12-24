@@ -1,0 +1,254 @@
+﻿station_osm_id,station_name_fa,station_name_en,station_latitude,station_longitude,entrance_osm_id,entrance_name_fa,entrance_name_en,entrance_latitude,entrance_longitude,distance_meters,association_evidence
+5165462148,آزادگان,Azadegan,35.627521,51.3352468,4699612455,جنوبی,South,35.6273012,51.335548,36.6,shared_stop_area_unverified;within_200m_unverified
+5165462148,آزادگان,Azadegan,35.627521,51.3352468,4699612457,شمالی,North,35.6279983,51.3354072,55.0,shared_stop_area_unverified;within_200m_unverified
+14075125225,آهنگ,Ahang metro station,35.6692338,51.47217,9266851430,آهنگ,Ahang,35.6693123,51.4737026,138.7,shared_stop_area_unverified;within_200m_unverified
+14064336782,آیت الله کاشانی,Ayatollah Kashani,35.7414809,51.3008955,11737168945,شمالی,Northern,35.7410456,51.3023598,140.7,shared_stop_area_unverified;within_200m_unverified
+14064336782,آیت الله کاشانی,Ayatollah Kashani,35.7414809,51.3008955,12401824830,جنوبی,Southern,35.7402674,51.3017745,156.5,shared_stop_area_unverified;within_200m_unverified
+13380785625,آیت‌الله طالقانی,Ayatollah Taleghani,35.7071305,51.4255161,13202387905,طالقانی,Taleqani,35.7071462,51.4254141,9.4,shared_stop_area_unverified;within_200m_unverified
+2169732971,ابن سینا,Ebn-e Sina metro station,35.6904715,51.4567977,2316962439,شمال شرقی,northeast,35.6905879,51.4566203,20.6,shared_stop_area_unverified;within_200m_unverified
+2169732971,ابن سینا,Ebn-e Sina metro station,35.6904715,51.4567977,9166566159,جنوب شرقی,southeast,35.6898012,51.4566397,75.9,shared_stop_area_unverified;within_200m_unverified
+5602579936,ارم سبز,Eram-e Sabz,35.7175582,51.3020416,12330887623,شقایق جنوبی,South Shaqayeq,35.7184975,51.3019367,104.9,shared_stop_area_unverified;within_200m_unverified
+8738914819,اقدسیه,Aghdasiyeh,35.8006019,51.4846024,9971428686,اقدسیه,Aghdasiyeh,35.8004747,51.4839492,60.6,shared_stop_area_unverified;within_200m_unverified
+13426743990,امام حسین(ع),Emam Hossein,35.7024033,51.4457999,6818484835,ورودی ایستگاه مترو امام حسین,Emam Hossein Metro Station Entrance,35.7021584,51.445869,27.9,shared_stop_area_unverified;within_200m_unverified
+13426743990,امام حسین(ع),Emam Hossein,35.7024033,51.4457999,13426456063,ورودی ایستگاه متروی امام حسین,Emam Hossein Metro Station Entrance,35.7024541,51.4454905,28.5,shared_stop_area_unverified;within_200m_unverified
+13426743990,امام حسین(ع),Emam Hossein,35.7024033,51.4457999,13426501908,ورودی ایستگاه متروی امام حسین,Emam Hossein Metro Station Entrance,35.7025305,51.4453338,44.4,shared_stop_area_unverified;within_200m_unverified
+5186262276,امام خمینی(ره),Emam Khomeini,35.6858747,51.4207683,3428577592,باب همایون,Bab Homayun,35.6854361,51.4204189,58.1,shared_stop_area_unverified;within_200m_unverified
+5186262276,امام خمینی(ره),Emam Khomeini,35.6858747,51.4207683,3428644793,سپه,Sepah,35.6861201,51.4202901,51.1,shared_stop_area_unverified;within_200m_unverified
+5186262276,امام خمینی(ره),Emam Khomeini,35.6858747,51.4207683,4167271189,خیام,Khayyam,35.6847788,51.4184668,240.9,shared_stop_area_unverified
+8243426038,امیرکبیر,Amir Kabir Metro Station,35.6825596,51.4468691,13229680791,امیر کبیر,Amir Kabir,35.6823678,51.4469697,23.2,shared_stop_area_unverified;within_200m_unverified
+12157511978,برج میلاد تهران,Borj-e Milad-e Tehran,35.747342,51.3785742,4532784208,شمال غربی,northwest,35.7477395,51.3782405,53.5,shared_stop_area_unverified;within_200m_unverified
+12157511978,برج میلاد تهران,Borj-e Milad-e Tehran,35.747342,51.3785742,11491058642,جنوب شرقی,southeast,35.7468094,51.3788599,64.6,shared_stop_area_unverified;within_200m_unverified
+11750922029,بسیج,Basij,35.6665024,51.4900285,5183499958,بسیج,Basij,35.6665645,51.4899239,11.7,shared_stop_area_unverified;within_200m_unverified
+11750922029,بسیج,Basij,35.6665024,51.4900285,8479037611,پارک بسیج,Basij park,35.6674121,51.4895605,109.6,shared_stop_area_unverified;within_200m_unverified
+6444462277,بعثت,Be'sat metro station,35.6448382,51.4445887,6388937499,بعثت شرق,Be'sat East,35.644751,51.4441738,38.7,shared_stop_area_unverified;within_200m_unverified
+6444462277,بعثت,Be'sat metro station,35.6448382,51.4445887,13229714562,بعثت غرب,Be'sat West,35.6454376,51.4453375,95.0,shared_stop_area_unverified;within_200m_unverified
+14071125009,بهار شیراز,Bahar Shiraz,35.715675,51.4398077,13426509302,ورودی ایستگاه متروی بهار شیراز,Bahar Shiraz Metro Station Entrance,35.7164092,51.4396,83.8,shared_stop_area_unverified;within_200m_unverified
+14058409026,بهارستان,Baharestan,35.6923315,51.4331659,3856733614,دانشسرا,Daneshsara,35.6925228,51.4330632,23.2,shared_stop_area_unverified;within_200m_unverified
+14058409026,بهارستان,Baharestan,35.6923315,51.4331659,4732328685,کمال الملک,Kamal-ol Molk,35.6919442,51.4328396,52.2,shared_stop_area_unverified;within_200m_unverified
+14075284474,بوستان گفتگو,Boostan-e Goftegou,35.7319611,51.383031,9025939361,نمایشگاه شهرداری تهران,Tehran Municipality Exhibition,35.7326789,51.3827152,84.8,shared_stop_area_unverified;within_200m_unverified
+5183520307,بیمه,Bimeh,35.6995082,51.3222062,4155885934,شمالی,North,35.6997318,51.3201514,187.2,shared_stop_area_unverified;within_200m_unverified
+5183520307,بیمه,Bimeh,35.6995082,51.3222062,5211274170,جنوبی,South,35.6990443,51.320181,190.0,shared_stop_area_unverified;within_200m_unverified
+5162910432,تئاتر شهر,Teatr-e Shahr,35.7012551,51.4052694,2192231217,پارک دانشجو,Daneshjoo Park,35.7010475,51.4054667,29.2,shared_stop_area_unverified;within_200m_unverified
+5162910432,تئاتر شهر,Teatr-e Shahr,35.7012551,51.4052694,4443793545,شرقی,East,35.7012407,51.4055785,28.0,shared_stop_area_unverified;within_200m_unverified
+5162910432,تئاتر شهر,Teatr-e Shahr,35.7012551,51.4052694,4443793547,شمال شرقی,North East,35.7013783,51.4054561,21.7,shared_stop_area_unverified;within_200m_unverified
+5162910432,تئاتر شهر,Teatr-e Shahr,35.7012551,51.4052694,4443793548,شمالی,North,35.7016214,51.4051176,43.0,shared_stop_area_unverified;within_200m_unverified
+5162910432,تئاتر شهر,Teatr-e Shahr,35.7012551,51.4052694,4443793550,شمال غربی,North West,35.7013578,51.4047494,48.3,shared_stop_area_unverified;within_200m_unverified
+5162910432,تئاتر شهر,Teatr-e Shahr,35.7012551,51.4052694,4443793556,جنوبی,South,35.7008486,51.4051143,47.3,shared_stop_area_unverified;within_200m_unverified
+5162910432,تئاتر شهر,Teatr-e Shahr,35.7012551,51.4052694,4443841290,غربی,West,35.7012267,51.404763,45.8,shared_stop_area_unverified;within_200m_unverified
+5162910432,تئاتر شهر,Teatr-e Shahr,35.7012551,51.4052694,9033082250,جنوب غربی,South West,35.7009894,51.4048155,50.5,shared_stop_area_unverified;within_200m_unverified
+13381264374,تجریش,Tajrish,35.8046938,51.4336496,3784895492,میدان قدس,Qods Square,35.8047644,51.4333952,24.2,shared_stop_area_unverified;within_200m_unverified
+13381264374,تجریش,Tajrish,35.8046938,51.4336496,6468302494,شهرداری,ُShahrdari,35.8042784,51.4343069,75.1,shared_stop_area_unverified;within_200m_unverified
+5163103601,تهرانپارس,Tehranpars,35.7308782,51.5318398,2299606179,شهید سلیمانی شرق,East Shahid Soleimani,35.7307124,51.5319806,22.4,shared_stop_area_unverified;within_200m_unverified
+5163103601,تهرانپارس,Tehranpars,35.7308782,51.5318398,2299606195,شهید سلیمانی غرب,West Shahid Soleimani,35.7310099,51.5320426,23.4,shared_stop_area_unverified;within_200m_unverified
+14058409030,جانبازان,Janbazan,35.73325,51.4841233,4217383911,مهرانپور,mehranpour,35.7330572,51.4836567,47.3,shared_stop_area_unverified;within_200m_unverified
+14058409030,جانبازان,Janbazan,35.73325,51.4841233,4217385028,شهید مدنی جنوبی به شمالی,shahid madani south to north,35.7333289,51.4845324,38.0,shared_stop_area_unverified;within_200m_unverified
+13380418873,جوانمرد قصاب,Javanmard-e Ghassab,35.6100492,51.4194666,4493689476,جوانمرد قصاب,Javanmard-e Ghasab,35.6100909,51.4198689,36.7,shared_stop_area_unverified;within_200m_unverified
+5194776019,حرم مطهر امام خمینی(ره),Haram-e Motahar-e Imam Khomeini,35.5450892,51.3730265,4607557528,غربی,West,35.5451978,51.3728184,22.4,shared_stop_area_unverified;within_200m_unverified
+5194776019,حرم مطهر امام خمینی(ره),Haram-e Motahar-e Imam Khomeini,35.5450892,51.3730265,5194776018,شرقی,East,35.5449278,51.3732205,25.1,shared_stop_area_unverified;within_200m_unverified
+14058145515,حسن‌آباد,Hassan Abad,35.6861307,51.4101776,2317957459,جنوبی,South,35.6859034,51.41002,29.0,shared_stop_area_unverified;within_200m_unverified
+14058145515,حسن‌آباد,Hassan Abad,35.6861307,51.4101776,2317957463,شمالی,North,35.6863318,51.4100896,23.7,shared_stop_area_unverified;within_200m_unverified
+14072135591,حسین آباد,Hossein Abad,35.7789334,51.4787227,6636898112,حسین آباد,Hossein Abad,35.7788769,51.4786726,7.7,shared_stop_area_unverified;within_200m_unverified
+3778861787,خواجه عبدالله انصاری,Khajeh Abdollah-e Ansari,35.7434653,51.4621123,4234109918,خواجه عبدالله انصاری,Khajeh Abdollah-e Ansari,35.7433492,51.4633861,115.7,shared_stop_area_unverified;within_200m_unverified
+5162855447,خیام,Khayyam,35.6731655,51.4166268,3417716479,خیام,Khayyam,35.6731535,51.4167573,11.9,shared_stop_area_unverified;within_200m_unverified
+14058145514,دانشگاه امام علی(ع),Daneshgah-e Emam Ali,35.6874279,51.3990752,4174121494,دانشگاه افسری امام علی,Imam Ali Officers University,35.6872,51.3991445,26.1,shared_stop_area_unverified;within_200m_unverified
+5190423568,دانشگاه تربیت مدرس,Daneshgah-e Tarbiat Modarres,35.7248927,51.3813173,6417374273,جنوب شرقی,southeast,35.724243,51.3813451,72.3,shared_stop_area_unverified;within_200m_unverified
+14058145512,دانشگاه شریف,Daneshgah-e Sharif,35.7057413,51.3541472,2281972809,جنوبی,south,35.7057657,51.3537312,37.7,shared_stop_area_unverified;within_200m_unverified
+14058145512,دانشگاه شریف,Daneshgah-e Sharif,35.7057413,51.3541472,4560007208,شمالی,north,35.7058975,51.354272,20.7,shared_stop_area_unverified;within_200m_unverified
+14058409032,دانشگاه علم و صنعت,Daneshgah-e Elm-o San'at,35.734448,51.5049808,3834418220,شرق به غرب,east to west,35.7346147,51.5050434,19.4,shared_stop_area_unverified;within_200m_unverified
+14058409032,دانشگاه علم و صنعت,Daneshgah-e Elm-o San'at,35.734448,51.5049808,4307342671,غرب به شرق,west to east,35.7340344,51.5050174,46.1,shared_stop_area_unverified;within_200m_unverified
+5188247275,دروازه دولت,Darvazeh Dowlat,35.7015783,51.426021,4219248422,جنوبی,Southern,35.7014676,51.4257538,27.1,shared_stop_area_unverified;within_200m_unverified
+5188247275,دروازه دولت,Darvazeh Dowlat,35.7015783,51.426021,4219248423,شمال غربی,Northwest,35.7017707,51.4256948,36.4,shared_stop_area_unverified;within_200m_unverified
+5188247275,دروازه دولت,Darvazeh Dowlat,35.7015783,51.426021,13202636300,شمال شرقی,Northeast,35.7018677,51.4264467,50.1,shared_stop_area_unverified;within_200m_unverified
+5188341403,دروازه شمیران,Darvazeh Shemiran,35.6989969,51.4372795,4174127589,شمال شرق ابن سینا,northeast Ebn-e Sina,35.6991151,51.4380832,73.8,shared_stop_area_unverified;within_200m_unverified
+5188341403,دروازه شمیران,Darvazeh Shemiran,35.6989969,51.4372795,5508708607,شمال غرب ابن سینا,northwest Ebn-e Sina,35.6993503,51.4375057,44.3,shared_stop_area_unverified;within_200m_unverified
+5188341403,دروازه شمیران,Darvazeh Shemiran,35.6989969,51.4372795,13197843326,جنوب ابن سینا,south Ebn-e Sina,35.6988366,51.4372903,17.9,shared_stop_area_unverified;within_200m_unverified
+14065977511,دکتر حبیب اله,Doctor Habib-o-llah,35.700303,51.3560371,4553591969,دکتر حبیب اله,Doctor Habib-o-llah,35.7004955,51.3560129,21.5,shared_stop_area_unverified;within_200m_unverified
+13381123759,دکتر شریعتی,Doctor Shari'ati,35.7630183,51.4440762,4174126193,شریعتی,Shariati,35.762671,51.4442459,41.5,shared_stop_area_unverified;within_200m_unverified
+3635251445,راه آهن,Rahahan,35.6595032,51.3977283,5128085899,کارگر جنوبی,Karegar South,35.6597462,51.3974844,34.9,shared_stop_area_unverified;within_200m_unverified
+3635251445,راه آهن,Rahahan,35.6595032,51.3977283,13192458338,شوش شرقی,Shoosh East,35.6586523,51.3983662,110.8,shared_stop_area_unverified;within_200m_unverified
+11528229167,رجایی‌شهر,Rajaei Shahr Metro Station,35.828859,50.9685367,14114542447,رجایی‌شهر,Rajaei Shahr,35.8299115,50.9656888,282.2,shared_stop_area_unverified
+5165422504,رودکی,Roudaki metro station,35.6877551,51.3795193,4781215605,رودکي,west,35.6876359,51.3790994,40.2,shared_stop_area_unverified;within_200m_unverified
+5165422504,رودکی,Roudaki metro station,35.6877551,51.3795193,13207435369,رودکي,east,35.6876324,51.3799439,40.7,shared_stop_area_unverified;within_200m_unverified
+14084275564,زمزم,Zamzam,35.6525848,51.3735816,4174121392,شمالی,North,35.6526956,51.3733745,22.4,shared_stop_area_unverified;within_200m_unverified
+14084275564,زمزم,Zamzam,35.6525848,51.3735816,13197291142,جنوبی,South,35.6519283,51.3742536,95.0,shared_stop_area_unverified;within_200m_unverified
+14058409028,سبلان,Sabalan,35.7183643,51.4644122,2299605800,سبلان جنوبی,south sabalan,35.7181762,51.4646061,27.3,shared_stop_area_unverified;within_200m_unverified
+14058409028,سبلان,Sabalan,35.7183643,51.4644122,2299605804,سبلان شمالی,north sabalan,35.7188082,51.4642413,51.7,shared_stop_area_unverified;within_200m_unverified
+14058409028,سبلان,Sabalan,35.7183643,51.4644122,5669676071,شهید مدنی شمالی,north shahid madani,35.718787,51.46444,47.1,shared_stop_area_unverified;within_200m_unverified
+14060820580,سرباز وطن,Sarbaz-e Vatan,35.7090614,51.4429982,13474982012,ورودی ایستگاه متروی سرباز وطن,Sarbaz-e Vatan Metro Station Entrance,35.7090054,51.4431244,13.0,shared_stop_area_unverified;within_200m_unverified
+14058409031,سرسبز,Sarsabz,35.7357392,51.4947995,4165484096,غرب به شرق,west to east,35.7353574,51.4949607,44.9,shared_stop_area_unverified;within_200m_unverified
+14058409031,سرسبز,Sarsabz,35.7357392,51.4947995,4176980394,شرق به غرب,east to west,35.7363948,51.4947765,72.9,shared_stop_area_unverified;within_200m_unverified
+13380785610,سعدی,Sa'di,35.6933311,51.4244398,13202656116,غربی,Western,35.6934074,51.4243224,13.6,shared_stop_area_unverified;within_200m_unverified
+13380785610,سعدی,Sa'di,35.6933311,51.4244398,13202656117,شرقی,Eastern,35.6933453,51.4246939,23.0,shared_stop_area_unverified;within_200m_unverified
+3778861785,سهروردی,Sohrevardi,35.7311805,51.4367644,4473002178,جنوبی,South,35.7309791,51.4368491,23.7,shared_stop_area_unverified;within_200m_unverified
+3778861785,سهروردی,Sohrevardi,35.7311805,51.4367644,14071134417,شمالی,North,35.7312596,51.4367732,8.8,shared_stop_area_unverified;within_200m_unverified
+5183625750,شادمان,Shademan,35.7004149,51.3647616,4174120891,تیموری,Teymouri,35.7005871,51.3638469,84.8,shared_stop_area_unverified;within_200m_unverified
+5183625750,شادمان,Shademan,35.7004149,51.3647616,4460126783,حسامی,Hesami,35.7006234,51.3645589,29.5,shared_stop_area_unverified;within_200m_unverified
+5183625750,شادمان,Shademan,35.7004149,51.3647616,10982033228,آزادی,Azadi,35.7000653,51.363958,82.3,shared_stop_area_unverified;within_200m_unverified
+5162855462,شاهد - باقرشهر,Shahed - Bagher Shahr,35.5473567,51.3827705,4560783437,شاهد - باقرشهر,Shahed- Bagher Shahr,35.5470471,51.3825252,41.0,shared_stop_area_unverified;within_200m_unverified
+6390530105,شهدای دولت آباد,Shohada-ye Dowlat Abad,35.6188159,51.4641433,13229844901,شهدای دولت آباد,Shohadaye Dowlat Abad,35.6186035,51.4640768,24.4,shared_stop_area_unverified;within_200m_unverified
+5183508081,شهدای هفتم تیر,Shohada-ye Haftom-e Tir,35.7155645,51.4260941,4245940673,شرقی,Eastern,35.715661,51.4264321,32.3,shared_stop_area_unverified;within_200m_unverified
+5183508081,شهدای هفتم تیر,Shohada-ye Haftom-e Tir,35.7155645,51.4260941,4245940674,غربی,Western,35.7152254,51.4254718,67.7,shared_stop_area_unverified;within_200m_unverified
+5183508081,شهدای هفتم تیر,Shohada-ye Haftom-e Tir,35.7155645,51.4260941,8979941574,شمالی,Northern,35.7160051,51.4260961,49.0,shared_stop_area_unverified;within_200m_unverified
+13284688255,شهدای هفده شهریور,Shohada-ye Hefdah-e Shahrivar,35.6684763,51.44578,13207638758,شمال غربی,northwest,35.6685845,51.4456098,19.5,shared_stop_area_unverified;within_200m_unverified
+14064708967,شهدای کن,Shohada-ye Kan,35.7632069,51.2839263,11468172630,غربی,Western,35.7633075,51.2838086,15.4,shared_stop_area_unverified;within_200m_unverified
+14064708967,شهدای کن,Shohada-ye Kan,35.7632069,51.2839263,11932470420,شرقی,Eastern,35.7634208,51.2842503,37.7,shared_stop_area_unverified;within_200m_unverified
+5212515304,شهر آفتاب,Shahr-e Aftab metro station,35.5397084,51.3493225,4129914399,شهر آفتاب,Shahre Aftab,35.540087,51.3489354,54.8,shared_stop_area_unverified;within_200m_unverified
+14072135587,شهر زیبا,Shahr-e Ziba,35.7457,51.2947953,11263536541,شهر زیبا,Shahr-e Ziba,35.7459092,51.2942485,54.6,shared_stop_area_unverified;within_200m_unverified
+7934844452,شهر پرند,Shahr-e Parand,35.4639698,50.9770279,11271512136,شهر پرند,Shahr-e Parand,35.4643498,50.9767961,47.2,shared_stop_area_unverified;within_200m_unverified
+14064708968,شهران,Shahran,35.7539673,51.2874522,11263536544,همت غرب,Hemmat West,35.7539289,51.2882073,68.3,shared_stop_area_unverified;within_200m_unverified
+14064708968,شهران,Shahran,35.7539673,51.2874522,11342897748,همت شرق,Hemmat East,35.7531559,51.2876773,92.5,shared_stop_area_unverified;within_200m_unverified
+8907277818,شهرری,Shahr-e Rey,35.5949391,51.4222984,4361122323,شهرری,Shahr-e Rey,35.5944204,51.4228198,74.5,shared_stop_area_unverified;within_200m_unverified
+14072135584,شهرک آزمایش,Shahrak-e Azmayesh,35.731696,51.3705445,13229504955,شهرک آزمایش,Shahrak Azmayesh,35.7316404,51.3715661,92.4,shared_stop_area_unverified;within_200m_unverified
+13230313218,شهرک اکباتان,Sharak-e Ekbatan Metro Station,35.7055267,51.3076746,3010835326,شهید صارمی,Martyr Saremi,35.7055197,51.307469,18.6,shared_stop_area_unverified;within_200m_unverified
+13230313218,شهرک اکباتان,Sharak-e Ekbatan Metro Station,35.7055267,51.3076746,14050905114,مگامال,Megamall,35.7052234,51.3081358,53.6,shared_stop_area_unverified;within_200m_unverified
+14084275565,شهرک شریعتی,Shahrak-e Shariati,35.6442308,51.368515,4225663390,جنوبی,South,35.6443656,51.3692905,71.7,shared_stop_area_unverified;within_200m_unverified
+14084275565,شهرک شریعتی,Shahrak-e Shariati,35.6442308,51.368515,5097223596,شمالی,North,35.6442717,51.3684454,7.8,shared_stop_area_unverified;within_200m_unverified
+13230283736,شهید آرمان علی وردی,Shahid Arman Aliverdi,35.7705521,51.2790018,11263536546,آرمان علی وردی,Arman Aliverdi,35.7707049,51.2791997,24.6,shared_stop_area_unverified;within_200m_unverified
+14072135586,شهید اشرفی اصفهانی,Shahid Ashrafi Esfahani,35.7362612,51.3310699,6694194498,جنوبی,Southern,35.7359473,51.3317671,72.0,shared_stop_area_unverified;within_200m_unverified
+14072135586,شهید اشرفی اصفهانی,Shahid Ashrafi Esfahani,35.7362612,51.3310699,13228373011,شمالی,Northern,35.7363912,51.3302265,77.5,shared_stop_area_unverified;within_200m_unverified
+13380425728,شهید بخارایی,Shahid Bokharaei,35.6407705,51.4147776,4566502125,شهید بخارایی,Shahid Bokharaei,35.6405888,51.4151488,39.2,shared_stop_area_unverified;within_200m_unverified
+5540220849,شهید بهشتی,Shahid Beheshti,35.730611,51.427083,4508494541,مفتح شرق,Mofatteh East,35.7299321,51.4274366,82.0,shared_stop_area_unverified;within_200m_unverified
+5540220849,شهید بهشتی,Shahid Beheshti,35.730611,51.427083,4508500046,مصلی,Mosalla,35.7310237,51.4270131,46.3,shared_stop_area_unverified;within_200m_unverified
+5540220849,شهید بهشتی,Shahid Beheshti,35.730611,51.427083,13200383917,مفتح غرب,Mosalla West,35.7300325,51.4268048,69.1,shared_stop_area_unverified;within_200m_unverified
+13381123745,شهید حقانی,Shahid Haghani,35.7567055,51.4260913,13202440568,جنوب غربی,Southwest,35.7561554,51.4259666,62.2,shared_stop_area_unverified;within_200m_unverified
+13381123745,شهید حقانی,Shahid Haghani,35.7567055,51.4260913,13202440569,شمال شرقی,Northeast,35.7565972,51.426149,13.1,shared_stop_area_unverified;within_200m_unverified
+14075284476,شهید دادمان,Shahid Dadman,35.7671098,51.3664941,10842009881,شمال غربی,northwest,35.7671317,51.3661501,31.1,shared_stop_area_unverified;within_200m_unverified
+14075284476,شهید دادمان,Shahid Dadman,35.7671098,51.3664941,11655780757,جنوب شرقی,southeast,35.766442,51.3674306,112.5,shared_stop_area_unverified;within_200m_unverified
+9149513248,شهید رضایی,Shahid Rezaei Metro Station,35.6517959,51.4446046,13229722069,شهید رضایی,Shahid Rezaei,35.6523991,51.4447957,69.3,shared_stop_area_unverified;within_200m_unverified
+14072135590,شهید زین الدین,Shahid Zeyn-e-ddin,35.7606209,51.465864,4038852944,شهید زین الدین,Shahid Zeyn-e-ddin,35.760614,51.4654734,35.3,shared_stop_area_unverified;within_200m_unverified
+14065945232,شهید ستاری,Shahid Sattari,35.7369035,51.3199597,12167854848,حکیم شرق,Hakim East,35.7367364,51.3199844,18.7,shared_stop_area_unverified;within_200m_unverified
+14065945232,شهید ستاری,Shahid Sattari,35.7369035,51.3199597,13208293349,حکیم غرب,Hakim West,35.7375777,51.3199027,75.1,shared_stop_area_unverified;within_200m_unverified
+13127975089,شهید سلطانی,Shahid Soltani Metro Station,35.7858826,51.0059834,14118531905,شهید سلطانی,Shahid Soltani,35.787222,51.0035026,268.8,shared_stop_area_unverified
+13381123770,شهید صدر,Shahid Sadr,35.7851105,51.4360028,6468332409,جنوبی,Southern,35.7851958,51.435849,16.8,shared_stop_area_unverified;within_200m_unverified
+13381123770,شهید صدر,Shahid Sadr,35.7851105,51.4360028,13202603251,شمالی,Northern,35.7855063,51.4358103,47.3,shared_stop_area_unverified;within_200m_unverified
+14072135588,شهید صیاد شیرازی,Shahid Sayyad-e Shirazi,35.7355586,51.4583795,13190291818,شهید صیاد شیرازی,Shahid Sayyad-e Shirazi,35.7347905,51.4592344,115.1,shared_stop_area_unverified;within_200m_unverified
+11737927451,شهید فخری زاده,Shahid Fakhrizadeh,35.9175817,50.7911004,13275380467,شهید فخری زاده,Shahid Fakhrizadeh,35.917937,50.7912004,40.5,shared_stop_area_unverified;within_200m_unverified
+3778821747,شهید قدوسی,Shahid Ghodousi,35.73134,51.4447877,5538633456,شهید قدوسی,Shahid Ghoddoosi,35.7316091,51.4444404,43.3,shared_stop_area_unverified;within_200m_unverified
+5163103597,شهید محلاتی,Shahid Mahallati,35.7978034,51.5081682,5358224529,شهید محلاتی,Shahid Mahallati,35.7977912,51.5082156,4.5,shared_stop_area_unverified;within_200m_unverified
+14058409027,شهید مدنی,Shahid Madani,35.7090646,51.4529324,4200367229,لسانی بحری,lesani bahri,35.7092476,51.4527339,27.1,shared_stop_area_unverified;within_200m_unverified
+14058409027,شهید مدنی,Shahid Madani,35.7090646,51.4529324,13196130134,کسروی,Kasravi,35.7093068,51.4534378,53.0,shared_stop_area_unverified;within_200m_unverified
+13381123725,شهید مفتح,Shahid Mofatteh,35.7244381,51.4277776,660624152,شمال غربی,Northwest,35.7243948,51.4275989,16.8,shared_stop_area_unverified;within_200m_unverified
+13381123725,شهید مفتح,Shahid Mofatteh,35.7244381,51.4277776,2316962838,شمال شرقی,Northeast,35.7244396,51.4279448,15.1,shared_stop_area_unverified;within_200m_unverified
+13381123725,شهید مفتح,Shahid Mofatteh,35.7244381,51.4277776,4388771061,جنوب غربی,Southwest,35.7239513,51.4276538,55.3,shared_stop_area_unverified;within_200m_unverified
+5165422503,شهید نواب صفوی,Shahid Navvab-e Safavi metro station,35.6949232,51.3787835,654080987,جنوب غربی,southwest,35.6949443,51.3784013,34.6,shared_stop_area_unverified;within_200m_unverified
+5165422503,شهید نواب صفوی,Shahid Navvab-e Safavi metro station,35.6949232,51.3787835,4293293322,جنوب شرقی,southeast,35.6946832,51.3791914,45.5,shared_stop_area_unverified;within_200m_unverified
+5165422503,شهید نواب صفوی,Shahid Navvab-e Safavi metro station,35.6949232,51.3787835,13200364129,دامپزشکی,Veterinary,35.6940904,51.3803262,167.3,shared_stop_area_unverified;within_200m_unverified
+5165422503,شهید نواب صفوی,Shahid Navvab-e Safavi metro station,35.6949232,51.3787835,13200364130,شمال شرقی,northeast,35.6949486,51.3790803,27.0,shared_stop_area_unverified;within_200m_unverified
+660658572,شهید همت,Shahid Hemmat,35.7488862,51.4262979,4483402991,همت شرق,Hemmat East,35.7480921,51.4259949,92.4,shared_stop_area_unverified;within_200m_unverified
+660658572,شهید همت,Shahid Hemmat,35.7488862,51.4262979,12037680563,همت غرب,Hemmat West,35.7495816,51.425923,84.4,shared_stop_area_unverified;within_200m_unverified
+5162910442,شهید کلاهدوز,Shahid Kolahdouz metro station,35.6986125,51.4997931,4447077847,غربی,west,35.6989555,51.4985317,120.1,shared_stop_area_unverified;within_200m_unverified
+5162910442,شهید کلاهدوز,Shahid Kolahdouz metro station,35.6986125,51.4997931,4553519986,شرقی,east,35.698958,51.500053,45.0,shared_stop_area_unverified;within_200m_unverified
+5163103599,شهیدان باقری,Shahidan-e Bagheri,35.7328808,51.5168389,3834386745,غرب به شرق,West to East,35.7326583,51.5164999,39.3,shared_stop_area_unverified;within_200m_unverified
+5163103599,شهیدان باقری,Shahidan-e Bagheri,35.7328808,51.5168389,4672357739,شرق به غرب,East to West,35.7331887,51.516777,34.7,shared_stop_area_unverified;within_200m_unverified
+13380425834,شوش,Shoush,35.6574237,51.4142407,2317957220,خیام,Khayyam,35.6575546,51.4142185,14.7,shared_stop_area_unverified;within_200m_unverified
+13380425834,شوش,Shoush,35.6574237,51.4142407,13202948539,بوستان مادر,Madar park,35.6568015,51.4143795,70.3,shared_stop_area_unverified;within_200m_unverified
+5604727197,صادقیه,Sadeghiyeh,35.7178504,51.3311631,4583016720,,,35.7172669,51.3313192,66.4,shared_stop_area_unverified;within_200m_unverified
+5604727197,صادقیه,Sadeghiyeh,35.7178504,51.3311631,6581263862,ولیعصر,Valiasr,35.7181154,51.3311153,29.8,shared_stop_area_unverified;within_200m_unverified
+5604727197,صادقیه,Sadeghiyeh,35.7178504,51.3311631,6746468335,پایانه تاکسی,taxi station,35.7179571,51.3301786,89.7,shared_stop_area_unverified;within_200m_unverified
+5604727197,صادقیه,Sadeghiyeh,35.7178504,51.3311631,6814313950,پایانه اتوبوس رانی,bus station,35.7172002,51.3302817,107.5,shared_stop_area_unverified;within_200m_unverified
+5604727197,صادقیه,Sadeghiyeh,35.7178504,51.3311631,14040974369,,,35.7172367,51.3312928,69.2,shared_stop_area_unverified;within_200m_unverified
+5604727197,صادقیه,Sadeghiyeh,35.7178504,51.3311631,14040974370,,,35.7172449,51.3313667,69.8,shared_stop_area_unverified;within_200m_unverified
+14058145513,طرشت,Tarasht,35.7160582,51.3435568,3086587328,شرقی,east,35.7161944,51.343666,18.1,shared_stop_area_unverified;within_200m_unverified
+14058145513,طرشت,Tarasht,35.7160582,51.3435568,3086587329,اسانسور به سمت صادقیه,,35.7163468,51.3435748,32.1,shared_stop_area_unverified;within_200m_unverified
+14058145513,طرشت,Tarasht,35.7160582,51.3435568,3086587330,آسانسور به سمت امام خمینی,,35.7154635,51.3441425,84.7,shared_stop_area_unverified;within_200m_unverified
+14058145513,طرشت,Tarasht,35.7160582,51.3435568,4445587131,غربی,west,35.7159593,51.3434501,14.6,shared_stop_area_unverified;within_200m_unverified
+14089610125,عبدل آباد,Abdol Abad,35.6383795,51.3599365,4174126196,جنوبی,South,35.6380667,51.3601366,39.2,shared_stop_area_unverified;within_200m_unverified
+14089610125,عبدل آباد,Abdol Abad,35.6383795,51.3599365,4939470509,شمالی,North,35.6384457,51.3592902,58.9,shared_stop_area_unverified;within_200m_unverified
+10861347776,علامه جعفری,Allameh Ja'fari,35.7309611,51.3071786,10969076750,علامه جعفری,Allameh Ja'fari,35.7310792,51.3072069,13.4,shared_stop_area_unverified;within_200m_unverified
+5183513583,علی آباد,Ali Abad,35.6296378,51.4157072,3689254138,دستواره,Dastvareh,35.629643,51.4182677,231.4,shared_stop_area_unverified
+5183513583,علی آباد,Ali Abad,35.6296378,51.4157072,4431077574,علی آباد,Shahid Dastvareh,35.6296993,51.4162155,46.4,shared_stop_area_unverified;within_200m_unverified
+14058409029,فدک,Fadak,35.7265917,51.4756607,3080821097,,,35.7264841,51.4759199,26.3,shared_stop_area_unverified;within_200m_unverified
+14058409029,فدک,Fadak,35.7265917,51.4756607,3080821098,,,35.7269366,51.4758012,40.4,shared_stop_area_unverified;within_200m_unverified
+13202066659,فردوسی,Ferdowsi,35.7015309,51.4191216,2203911488,جنوب غربی,southwest,35.7011482,51.4185869,64.4,shared_stop_area_unverified;within_200m_unverified
+13202066659,فردوسی,Ferdowsi,35.7015309,51.4191216,2203911616,شمال غربی,northwest,35.70177,51.4185722,56.3,shared_stop_area_unverified;within_200m_unverified
+13202066659,فردوسی,Ferdowsi,35.7015309,51.4191216,2203911624,شمال شرقی,Northeast,35.7017714,51.4196483,54.6,shared_stop_area_unverified;within_200m_unverified
+5163103600,فرهنگسرا,Farhangsara,35.7298253,51.5470491,2299606138,فرهنگسرا,farhangsara,35.729654,51.5469473,21.1,shared_stop_area_unverified;within_200m_unverified
+5162855464,فرودگاه امام خمینی(ره),Imam Khomeini Airport,35.4078348,51.1544783,7747402610,جنوبی,Southern,35.4069602,51.154393,97.6,shared_stop_area_unverified;within_200m_unverified
+5162855464,فرودگاه امام خمینی(ره),Imam Khomeini Airport,35.4078348,51.1544783,13203385610,شمالی,Northern,35.4085517,51.1547094,82.4,shared_stop_area_unverified;within_200m_unverified
+11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,Mehrabad Airport Terminals 1 & 2 Metro Station,35.69316,51.3251037,4558200196,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,Mehrabad Airport Terminals 1 & 2,35.692142,51.3225685,255.4,shared_stop_area_unverified
+11417054143,فرودگاه مهرآباد ترمینال‌های ۴ و ۶,Mehrabad Airport Terminals 4 & 6 Metro Station,35.6890644,51.3304485,11417054142,فرودگاه مهرآباد ترمینال‌های ۴ و ۶,Mehrabad Airport Terminals 4 & 6,35.6885293,51.3312333,92.5,shared_stop_area_unverified;within_200m_unverified
+5163103598,قائم,Ghaem,35.7988727,51.5208074,3972700019,شرقی,East,35.7986543,51.5207032,26.0,shared_stop_area_unverified;within_200m_unverified
+5163103598,قائم,Ghaem,35.7988727,51.5208074,7061611731,غربی,West,35.7994362,51.5205534,66.7,shared_stop_area_unverified;within_200m_unverified
+2169380700,قلهک,Gholhak,35.7727016,51.4380971,13198453622,شمال غربی,Northwest,35.7727527,51.4379548,14.0,shared_stop_area_unverified;within_200m_unverified
+2169380700,قلهک,Gholhak,35.7727016,51.4380971,13198453623,شمال شرقی,Northeast,35.7728311,51.43851,39.9,shared_stop_area_unverified;within_200m_unverified
+13381264373,قیطریه,Gheytariyeh,35.7934184,51.4350607,5207068055,شمال شرقی,Northeast,35.7933092,51.435019,12.7,shared_stop_area_unverified;within_200m_unverified
+13381264373,قیطریه,Gheytariyeh,35.7934184,51.4350607,13198401486,جنوب شرقی,Southeast,35.7923817,51.4353141,117.5,shared_stop_area_unverified;within_200m_unverified
+5607262986,محمد شهر,Mohammad Shahr Metro Station,35.8023357,50.9649204,13202700750,محمدشهر,Mohammad Shahr,35.8018561,50.964565,62.2,shared_stop_area_unverified;within_200m_unverified
+14075053790,مدافعان سلامت,Modafean-e Salamat metro station,35.7061376,51.3776661,9025939362,دانشکده پرستاری و مامایی,Faculty of Nursing and Midwifery,35.7063508,51.3778845,30.8,shared_stop_area_unverified;within_200m_unverified
+14075053790,مدافعان سلامت,Modafean-e Salamat metro station,35.7061376,51.3776661,9366193868,ستارخان,Sattarkhan,35.706461,51.3773313,47.0,shared_stop_area_unverified;within_200m_unverified
+8890549263,مرزداران,Marzdaran,35.7344246,51.3594728,8906980008,سرسبز شمالی,North Sarsabz,35.7345863,51.3593647,20.5,shared_stop_area_unverified;within_200m_unverified
+8890549263,مرزداران,Marzdaran,35.7344246,51.3594728,13229146928,تات,Tat,35.7341389,51.3597724,41.7,shared_stop_area_unverified;within_200m_unverified
+13279314257,مریم مقدس(س),Maryam-e Moghaddas,35.7151939,51.4144384,9746864722,مریم مقدس,Maryam-e Moghaddas,35.7154098,51.4147057,34.0,shared_stop_area_unverified;within_200m_unverified
+13381123730,مصلی امام خمینی(ره),Mosalla-ye Emam Khomeini metro station,35.7403353,51.4276616,3212178801,جنوب شرقی,Southeast,35.7401043,51.4271977,49.1,shared_stop_area_unverified;within_200m_unverified
+13381123730,مصلی امام خمینی(ره),Mosalla-ye Emam Khomeini metro station,35.7403353,51.4276616,3212178802,شمالی,Northern,35.740678,51.4271534,59.6,shared_stop_area_unverified;within_200m_unverified
+13381123730,مصلی امام خمینی(ره),Mosalla-ye Emam Khomeini metro station,35.7403353,51.4276616,4467024499,جنوب غربی,Southwest,35.7400704,51.4263662,120.6,shared_stop_area_unverified;within_200m_unverified
+14058409025,ملت,Mellat,35.6883546,51.4267491,13198098119,جنوبی,south,35.6882707,51.4267874,9.9,shared_stop_area_unverified;within_200m_unverified
+14058409025,ملت,Mellat,35.6883546,51.4267491,13198098120,شمالی,north,35.688543,51.4268115,21.7,shared_stop_area_unverified;within_200m_unverified
+14084275563,منیریه,Moniriyeh,35.6811423,51.4016277,5892238817,غربی,West,35.6809481,51.4012566,39.9,shared_stop_area_unverified;within_200m_unverified
+14084275563,منیریه,Moniriyeh,35.6811423,51.4016277,12995663159,شرقی,East,35.6811847,51.4019595,30.3,shared_stop_area_unverified;within_200m_unverified
+11417020371,مهدیه,Mahdiyeh Metro Station,35.6671658,51.3993725,11397331446,مولوی جنوب غربی,South West Molavi,35.6670853,51.3991727,20.1,shared_stop_area_unverified;within_200m_unverified
+11417020371,مهدیه,Mahdiyeh Metro Station,35.6671658,51.3993725,11397336552,مولوی شمالی,North Molavi,35.6672912,51.3989528,40.4,shared_stop_area_unverified;within_200m_unverified
+11417020371,مهدیه,Mahdiyeh Metro Station,35.6671658,51.3993725,13197446158,مولوی جنوب شرقی,South East Molavi,35.6670635,51.3995844,22.3,shared_stop_area_unverified;within_200m_unverified
+14071125007,مولوی,Mowlavi metro station,35.6692388,51.4288234,9025939364,آتش نشانی,Atash neshani,35.6681189,51.4271771,194.0,shared_stop_area_unverified;within_200m_unverified
+14071125007,مولوی,Mowlavi metro station,35.6692388,51.4288234,9921520766,حضرتی,Hazrati,35.6693381,51.4276163,109.6,shared_stop_area_unverified;within_200m_unverified
+5186234550,میدان آزادی,Meydan-e Azadi,35.6999026,51.3328335,3870176576,شمال غربی,North West,35.7011852,51.333455,153.3,shared_stop_area_unverified;within_200m_unverified
+5186234550,میدان آزادی,Meydan-e Azadi,35.6999026,51.3328335,5211274175,لشگری جنوب,Lashgari South,35.6993314,51.3338788,113.8,shared_stop_area_unverified;within_200m_unverified
+5186234550,میدان آزادی,Meydan-e Azadi,35.6999026,51.3328335,6090395289,لشگری شمال,Lashgari North,35.7002353,51.3326191,41.8,shared_stop_area_unverified;within_200m_unverified
+5162910431,میدان انقلاب اسلامی,Meydan-e Enghelab-e Eslami,35.7011762,51.392437,3075362396,شمال غربی,North West,35.701233,51.3898414,234.5,shared_stop_area_unverified
+5162910431,میدان انقلاب اسلامی,Meydan-e Enghelab-e Eslami,35.7011762,51.392437,3075362397,شمال شرقی,North East,35.7011532,51.3924621,3.4,shared_stop_area_unverified;within_200m_unverified
+14060804178,میدان جهاد,Meydan-e Jahad,35.7205609,51.4084485,4443949609,شهید صدر,Shahid Sadr,35.7200719,51.4088358,64.6,shared_stop_area_unverified;within_200m_unverified
+14060804178,میدان جهاد,Meydan-e Jahad,35.7205609,51.4084485,11644943830,فاطمی,Fatemi,35.7205797,51.4083087,12.8,shared_stop_area_unverified;within_200m_unverified
+14058146709,میدان حر,Meydan-e Horr,35.6908129,51.3883457,4853415469,دانشگاه جنگ جنوبی,south University of War,35.6906199,51.3886267,33.2,shared_stop_area_unverified;within_200m_unverified
+14058146709,میدان حر,Meydan-e Horr,35.6908129,51.3883457,4853415470,دانشگاه جنگ شمالی,north University of War,35.690977,51.3885577,26.4,shared_stop_area_unverified;within_200m_unverified
+10760685493,میدان حضرت ولی عصر(عج),Meydan-e Hazrat-e Vali-e Asr,35.7115655,51.4070003,4174121393,شاهد,Shahed,35.7122136,51.4080607,119.8,shared_stop_area_unverified;within_200m_unverified
+10760685493,میدان حضرت ولی عصر(عج),Meydan-e Hazrat-e Vali-e Asr,35.7115655,51.4070003,4780665323,شهدای سازش,Shohada-ye Sazesh,35.7112114,51.407454,56.8,shared_stop_area_unverified;within_200m_unverified
+10760685493,میدان حضرت ولی عصر(عج),Meydan-e Hazrat-e Vali-e Asr,35.7115655,51.4070003,5078343294,کشاورز,Keshavarz,35.7122344,51.4068506,75.6,shared_stop_area_unverified;within_200m_unverified
+10760685493,میدان حضرت ولی عصر(عج),Meydan-e Hazrat-e Vali-e Asr,35.7115655,51.4070003,5108879548,ولیعصر جنوب,South Valiasr,35.7111946,51.4066757,50.6,shared_stop_area_unverified;within_200m_unverified
+12659430599,میدان خراسان,Meydan-e Khorasan,35.6653944,51.4456123,13229706156,میدان خراسان,Meydan-e Khorasan,35.6640672,51.4452946,150.3,shared_stop_area_unverified;within_200m_unverified
+6390530109,میدان شهدا,Meydan-e Shohada metro station,35.690092,51.44742,4499905470,شرقی,east,35.6902721,51.4474716,20.6,shared_stop_area_unverified;within_200m_unverified
+6390530109,میدان شهدا,Meydan-e Shohada metro station,35.690092,51.44742,13227857771,غربی,west,35.6902934,51.4470541,39.9,shared_stop_area_unverified;within_200m_unverified
+14075284475,میدان صنعت,Meydan-e San'at,35.7544097,51.36798,7232916108,شمال غربی,northwest,35.7545403,51.3674006,54.3,shared_stop_area_unverified;within_200m_unverified
+14059862414,میدان قیام,Meydan-e Ghiyam metro station,35.6696951,51.436503,9025939363,شمال شرقی,northeast,35.669997,51.4373543,83.9,shared_stop_area_unverified;within_200m_unverified
+6737096941,میدان محمدیه,Meydan-e Mohammadiyeh metro station,35.6677096,51.415856,2317957425,میدان محمدیه جنوب غربی,Mohammadieh Square Southwest,35.6671869,51.4152159,82.0,shared_stop_area_unverified;within_200m_unverified
+6737096941,میدان محمدیه,Meydan-e Mohammadiyeh metro station,35.6677096,51.415856,2317957434,میدان محمدیه شمال شرقی,Mohammadieh Square Northeast,35.668182,51.416374,70.3,shared_stop_area_unverified;within_200m_unverified
+6737096941,میدان محمدیه,Meydan-e Mohammadiyeh metro station,35.6677096,51.415856,13202918233,پورالله وردی,Pourallah Verdi,35.6675298,51.417338,135.4,shared_stop_area_unverified;within_200m_unverified
+3778822187,میدان هروی,Meydan-e Heravi,35.772078,51.4731866,5068589664,میدان هروی,Heravi Square,35.7719451,51.4735475,35.8,shared_stop_area_unverified;within_200m_unverified
+14075284477,میدان کتاب,Meydan-e Ketab,35.7772938,51.3558107,11263799078,میدان کتاب,,35.7771212,51.3563604,53.2,shared_stop_area_unverified;within_200m_unverified
+13381123758,میرداماد,Mirdamad,35.7599846,51.4338172,7061650894,شمالی,Northern,35.7600722,51.4337264,12.7,shared_stop_area_unverified;within_200m_unverified
+13381123758,میرداماد,Mirdamad,35.7599846,51.4338172,7061650895,جنوبی,Southern,35.7596456,51.4337264,38.6,shared_stop_area_unverified;within_200m_unverified
+13381123758,میرداماد,Mirdamad,35.7599846,51.4338172,7061650896,جنوب شرقی,Southeast,35.7594192,51.4345311,90.0,shared_stop_area_unverified;within_200m_unverified
+8730248893,میرزای شیرازی,Mirza-ye Shirazi,35.7280175,51.4172345,4293301924,میرزای شیرازی,Mirza-ye Shirazi,35.7279974,51.4175407,27.7,shared_stop_area_unverified;within_200m_unverified
+5162910430,نبرد,Nabard metro station,35.6916179,51.4773416,13227820945,نبرد,Nabard,35.6916288,51.4776501,27.9,shared_stop_area_unverified;within_200m_unverified
+5165462147,نعمت آباد,Ne'mat Abad,35.6337679,51.3472457,4174126195,جنوبی,South,35.6335041,51.3475774,41.9,shared_stop_area_unverified;within_200m_unverified
+5165462147,نعمت آباد,Ne'mat Abad,35.6337679,51.3472457,4421782060,شمالی,North,35.6339578,51.3467007,53.6,shared_stop_area_unverified;within_200m_unverified
+14061094940,نوبنیاد,Nobonyad,35.7903056,51.4794353,4380416542,شمالی,North,35.7907119,51.478666,82.8,shared_stop_area_unverified;within_200m_unverified
+14061094940,نوبنیاد,Nobonyad,35.7903056,51.4794353,5758507227,جنوبی,South,35.7902291,51.478894,49.6,shared_stop_area_unverified;within_200m_unverified
+5162910441,نیرو هوایی,Nirou Havayi metro station,35.6927768,51.4881134,4499931427,نیروی هوایی,Niru-ye-Hayavi,35.692793,51.4879672,13.3,shared_stop_area_unverified;within_200m_unverified
+3784645954,هلال احمر,Helal Ahmar metro station,35.6677664,51.3871142,6326965069,شمالی,North,35.6679998,51.3875746,49.0,shared_stop_area_unverified;within_200m_unverified
+3784645954,هلال احمر,Helal Ahmar metro station,35.6677664,51.3871142,13423300360,جنوبی,South,35.6678232,51.3867689,31.8,shared_stop_area_unverified;within_200m_unverified
+13817588094,ورزشگاه تختی,Varzeshgah-e Takhti,35.6645811,51.5106479,13817588095,ایستگاه مترو ورزشگاه تختی,Varzeshgah-e Takhti metro station,35.6664427,51.5079978,316.5,shared_stop_area_unverified
+11281445852,پالایشگاه,Palayeshgah,35.5599402,51.3993678,5234402518,غربی,West,35.559754,51.3990953,32.2,shared_stop_area_unverified;within_200m_unverified
+11281445852,پالایشگاه,Palayeshgah,35.5599402,51.3993678,13203121253,شرقی,East,35.5596314,51.3995348,37.5,shared_stop_area_unverified;within_200m_unverified
+4396461099,پانزده خرداد,Panzdah-e Khordad,35.678294,51.4173042,8507749864,حسینیه کربلایی‌ها,Hoseinieh Karbalaeiha,35.6783006,51.4160729,111.2,shared_stop_area_unverified;within_200m_unverified
+4396461099,پانزده خرداد,Panzdah-e Khordad,35.678294,51.4173042,8614032470,۱۵ خرداد جنوبی,15 Khordad Southern,35.6780139,51.4174884,35.3,shared_stop_area_unverified;within_200m_unverified
+4396461099,پانزده خرداد,Panzdah-e Khordad,35.678294,51.4173042,9105930293,پاساژ دلگشا,Delgosha Mall,35.6779303,51.4184896,114.5,shared_stop_area_unverified;within_200m_unverified
+4396461099,پانزده خرداد,Panzdah-e Khordad,35.678294,51.4173042,13202803745,۱۵ خرداد شمالی,15 Khordad Northern,35.6781956,51.4175592,25.5,shared_stop_area_unverified;within_200m_unverified
+13380425818,پایانه جنوب,Payaneh Jonoub,35.6508946,51.4162862,3689254136,عباسی,Abbasi,35.6505655,51.4167668,56.8,shared_stop_area_unverified;within_200m_unverified
+13380425818,پایانه جنوب,Payaneh Jonoub,35.6508946,51.4162862,6463545147,پایانه مسافربری جنوب,South Passenger Terminal,35.6499456,51.4177665,170.4,shared_stop_area_unverified;within_200m_unverified
+14075125227,پیروزی,Pirouzi metro station,35.6910017,51.4678624,4447043734,پیروزی,Piroozi,35.6908955,51.4679657,15.0,shared_stop_area_unverified;within_200m_unverified
+10701601168,چهارراه طالقانی,Ayatollah Taleghani Metro Station,35.8221608,50.9883267,14114428289,هلال احمر,Helal Ahmar,35.8225098,50.9879793,49.9,shared_stop_area_unverified;within_200m_unverified
+14059828792,چهل تن دولاب,Chehel Tan-e Doulab,35.6680357,51.4624707,13207646161,آل آقا,Al Agha,35.6678686,51.462454,18.6,shared_stop_area_unverified;within_200m_unverified
+5604726917,چیتگر,Chitgar,35.7169564,51.2438647,4947573243,چیتگر,chitgar,35.7174195,51.2439467,52.0,shared_stop_area_unverified;within_200m_unverified
+10746895093,کارگر,Karegar,35.7149533,51.3895579,13229413414,کارگر,Kargar,35.7149027,51.3895369,5.9,shared_stop_area_unverified;within_200m_unverified
+5607263132,کرج,Karaj metro station,35.786678,51.0025585,13202649561,کرج,karaj,35.7872709,51.0028414,70.7,shared_stop_area_unverified;within_200m_unverified
+5607263132,کرج,Karaj metro station,35.786678,51.0025585,14118531905,شهید سلطانی,Shahid Soltani,35.787222,51.0035026,104.5,within_200m_unverified
+5190423570,کمیل,Komeyl metro station,35.6813395,51.3800656,8979969908,غربی,west,35.6804783,51.3799236,96.6,shared_stop_area_unverified;within_200m_unverified
+5190423570,کمیل,Komeyl metro station,35.6813395,51.3800656,8979969909,شرقی,east,35.6807286,51.3804208,75.1,shared_stop_area_unverified;within_200m_unverified
+5162855457,کهریزک,Kahrizak,35.5217646,51.3691839,5162855458,کهریزک,Kahrizak,35.5217003,51.369085,11.5,shared_stop_area_unverified;within_200m_unverified
+8273593826,کیان‌شهر,Kiyan Shahr,35.6330387,51.448642,8273593825,کیان شهر,Kiyan Shahr,35.6326811,51.4483483,47.8,shared_stop_area_unverified;within_200m_unverified
+5602562105,گلشهر,ٖGolshahr metro station,35.8249517,50.9329176,5136453189,اختر غربی,west akhtar,35.8240219,50.933023,103.8,shared_stop_area_unverified;within_200m_unverified
+5602562105,گلشهر,ٖGolshahr metro station,35.8249517,50.9329176,5136453191,پونه غربی,west pouneh,35.8252556,50.9331926,41.9,shared_stop_area_unverified;within_200m_unverified
+5602562105,گلشهر,ٖGolshahr metro station,35.8249517,50.9329176,6935149702,شقایق شرقی,east shaghayegh,35.8247469,50.9327338,28.2,shared_stop_area_unverified;within_200m_unverified
+14072135585,یادگار امام(ره),Yadegar-e Emam,35.7347737,51.3460523,8479037451,مرزداران,Marzdaran,35.7350043,51.3461306,26.6,shared_stop_area_unverified;within_200m_unverified
+14072135585,یادگار امام(ره),Yadegar-e Emam,35.7347737,51.3460523,13229154715,یادگار امام,Yadegar-e Emam,35.73446,51.3469541,88.6,shared_stop_area_unverified;within_200m_unverified
+10701601167,۴۵ متری گلشهر,Chehel-o-panj Metri Golshahr Metro Station,35.8367939,50.9429933,14114242261,۴۵ متری گلشهر,Chehel-o-panj Metri Golshahr,35.8372831,50.9423348,80.5,shared_stop_area_unverified;within_200m_unverified

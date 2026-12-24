@@ -1,0 +1,27 @@
+{
+  "source": "https://download.geofabrik.de/asia/iran/iran-latest.osm.pbf",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "https://www.openstreetmap.org/copyright",
+  "source_replication_timestamp_utc": "2026-12-23T21:21:27Z",
+  "source_sha256": "f2d1fff3a97e8aff1332a2cac3cccd7b59bae79b2b1c6e193f9c271af95da362",
+  "generated_at_utc": "2026-12-24T23:41:06.873993+00:00",
+  "network_relation_id": 21175029,
+  "bounding_box_south_west_north_east": [
+    34.8,
+    50.5,
+    36.3,
+    52.2
+  ],
+  "proximity_radius_meters": 200,
+  "station_node_count": 138,
+  "route_stop_node_count": 233,
+  "entrance_node_count": 264,
+  "proximity_candidate_count": 246,
+  "shared_stop_area_link_count": 300,
+  "warnings": [
+    "Research only: not a complete or verified operational station inventory.",
+    "Stop positions may represent platforms or tracks and can duplicate physical stations.",
+    "Station ways and relations are excluded; entrances without this tag are excluded.",
+    "Proximity and mapped stop-area membership do not establish verified access."
+  ]
+}

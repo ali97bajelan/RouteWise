@@ -6,7 +6,7 @@ Last reviewed: 2026-12-25. The project specification is the source of truth; [FE
 
 ## Next priorities
 
-- [ ] **Validate the metro data:** obtain a dated OSM extract and current authoritative operator information; reconcile operational stations, entrances, ordered service patterns, branches, transfers, directions, and suburban extensions. Record source provenance, completeness, and redistribution rights.
+- [ ] **Validate the metro data:** a [dated research extract of mapped station, stop, and entrance nodes](data/tehran-metro-osm/README.md) is available; obtain current authoritative operator information and reconcile operational stations, station ways and relations, gates, ordered service patterns, branches, transfers, directions, and suburban extensions. Record provenance, completeness, and redistribution rights.
 - [ ] **Validate walking routes:** independently check current access, route geometry, and observed walking times for the entrance, barrier, and short-walk cases. Investigate the approximately 19 m entrance snap and define how the app reports or rejects uncertain access.
 - [ ] **Resolve provider and map terms:** verify routing and tile permissions, quotas, attribution, caching, coverage, and reachability from Iran before choosing providers for real-data integration.
 - [ ] **Build fixture-only end-to-end planning:** the domain flow is tested with synthetic inputs; add an unmistakably labeled fixture experience and surface missing data and search truncation in the UI.
@@ -45,6 +45,8 @@ Last reviewed: 2026-12-25. The project specification is the source of truth; [FE
 - [ ] Add recommendation explanations and connect preferences and disclosures to the UI. Complete totals depend on available timing data.
 
 ## Android experience
+
+Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) as the visual and content reference for Android UI work. The supplied component sticker sheets are not yet available.
 
 - [ ] Configure compatible stable Compose, Material 3, lifecycle, coroutines, persistence, networking, and serialization dependencies; add a launch activity and app architecture.
 - [ ] Build the search screen with a permitted interactive map, map-selected and draggable endpoints, swap, optional current location, search progress, cancellation, and visible errors.
