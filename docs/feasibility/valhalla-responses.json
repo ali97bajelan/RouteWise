@@ -1,0 +1,476 @@
+{
+  "probed_at_utc": "2026-12-24T22:49:54.819876+00:00",
+  "cases": {
+    "central_short": {
+      "url": "https://valhalla1.openstreetmap.de/route?json=%7B%22locations%22%3A%5B%7B%22lat%22%3A35.7%2C%22lon%22%3A51.4%7D%2C%7B%22lat%22%3A35.701%2C%22lon%22%3A51.401%7D%5D%2C%22costing%22%3A%22pedestrian%22%2C%22units%22%3A%22kilometers%22%7D",
+      "http_status": 200,
+      "body": {
+        "trip": {
+          "locations": [
+            {
+              "type": "break",
+              "lat": 35.7,
+              "lon": 51.4,
+              "side_of_street": "right",
+              "original_index": 0
+            },
+            {
+              "type": "break",
+              "lat": 35.701,
+              "lon": 51.401,
+              "original_index": 1
+            }
+          ],
+          "legs": [
+            {
+              "maneuvers": [
+                {
+                  "type": 2,
+                  "instruction": "Walk east on شهدای ژاندارمری.",
+                  "verbal_succinct_transition_instruction": "Walk east. Then Turn left onto ابوریحان.",
+                  "verbal_pre_transition_instruction": "Walk east on شهدای ژاندارمری. Then Turn left onto ابوریحان.",
+                  "verbal_post_transition_instruction": "Continue for 30 meters.",
+                  "street_names": [
+                    "شهدای ژاندارمری"
+                  ],
+                  "bearing_after": 89,
+                  "time": 23.318,
+                  "length": 0.033,
+                  "cost": 23.318,
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "verbal_multi_cue": true,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 15,
+                  "instruction": "Turn left onto ابوریحان/1945.",
+                  "verbal_transition_alert_instruction": "Turn left onto ابوریحان.",
+                  "verbal_succinct_transition_instruction": "Turn left.",
+                  "verbal_pre_transition_instruction": "Turn left onto ابوریحان, 1945.",
+                  "verbal_post_transition_instruction": "Continue for 100 meters.",
+                  "street_names": [
+                    "ابوریحان",
+                    "1945"
+                  ],
+                  "bearing_before": 90,
+                  "bearing_after": 8,
+                  "time": 67.058,
+                  "length": 0.095,
+                  "cost": 72.058,
+                  "begin_shape_index": 2,
+                  "end_shape_index": 4,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 10,
+                  "instruction": "Turn right onto the walkway.",
+                  "verbal_transition_alert_instruction": "Turn right onto the walkway.",
+                  "verbal_succinct_transition_instruction": "Turn right.",
+                  "verbal_pre_transition_instruction": "Turn right onto the walkway.",
+                  "verbal_post_transition_instruction": "Continue for 50 meters.",
+                  "bearing_before": 7,
+                  "bearing_after": 90,
+                  "time": 34.904,
+                  "length": 0.045,
+                  "cost": 39.904,
+                  "begin_shape_index": 4,
+                  "end_shape_index": 6,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 4,
+                  "instruction": "You have arrived at your destination.",
+                  "verbal_transition_alert_instruction": "You will arrive at your destination.",
+                  "verbal_pre_transition_instruction": "You have arrived at your destination.",
+                  "bearing_before": 88,
+                  "time": 0.0,
+                  "length": 0.0,
+                  "cost": 0.0,
+                  "begin_shape_index": 6,
+                  "end_shape_index": 6,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                }
+              ],
+              "summary": {
+                "has_time_restrictions": false,
+                "has_toll": false,
+                "has_highway": false,
+                "has_ferry": false,
+                "min_lat": 35.700126,
+                "min_lon": 51.399996,
+                "max_lat": 35.700989,
+                "max_lon": 51.401,
+                "time": 125.282,
+                "length": 0.173,
+                "cost": 135.282
+              },
+              "shape": "{x}acAwre`aBI}M@}FaCU{o@{F?}DWkX"
+            }
+          ],
+          "summary": {
+            "has_time_restrictions": false,
+            "has_toll": false,
+            "has_highway": false,
+            "has_ferry": false,
+            "min_lat": 35.700126,
+            "min_lon": 51.399996,
+            "max_lat": 35.700989,
+            "max_lon": 51.401,
+            "time": 125.282,
+            "length": 0.173,
+            "cost": 135.282
+          },
+          "status_message": "Found route between points",
+          "status": 0,
+          "units": "kilometers",
+          "language": "en-US"
+        }
+      }
+    },
+    "central_candidate_station": {
+      "url": "https://valhalla1.openstreetmap.de/route?json=%7B%22locations%22%3A%5B%7B%22lat%22%3A35.699%2C%22lon%22%3A51.388%7D%2C%7B%22lat%22%3A35.7005%2C%22lon%22%3A51.3895%7D%5D%2C%22costing%22%3A%22pedestrian%22%2C%22units%22%3A%22kilometers%22%7D",
+      "http_status": 200,
+      "body": {
+        "trip": {
+          "locations": [
+            {
+              "type": "break",
+              "lat": 35.699,
+              "lon": 51.388,
+              "side_of_street": "right",
+              "original_index": 0
+            },
+            {
+              "type": "break",
+              "lat": 35.7005,
+              "lon": 51.3895,
+              "side_of_street": "right",
+              "original_index": 1
+            }
+          ],
+          "legs": [
+            {
+              "maneuvers": [
+                {
+                  "type": 2,
+                  "instruction": "Walk east on یدالله کلهر/1286.",
+                  "verbal_succinct_transition_instruction": "Walk east.",
+                  "verbal_pre_transition_instruction": "Walk east on یدالله کلهر, 1286.",
+                  "verbal_post_transition_instruction": "Continue for 60 meters.",
+                  "street_names": [
+                    "یدالله کلهر",
+                    "1286"
+                  ],
+                  "bearing_after": 88,
+                  "time": 40.497,
+                  "length": 0.057,
+                  "cost": 40.497,
+                  "begin_shape_index": 0,
+                  "end_shape_index": 1,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 15,
+                  "instruction": "Turn left onto جمالزاده جنوبی/245.",
+                  "verbal_transition_alert_instruction": "Turn left onto جمالزاده جنوبی.",
+                  "verbal_succinct_transition_instruction": "Turn left.",
+                  "verbal_pre_transition_instruction": "Turn left onto جمالزاده جنوبی, 245.",
+                  "verbal_post_transition_instruction": "Continue for 100 meters.",
+                  "street_names": [
+                    "جمالزاده جنوبی",
+                    "245"
+                  ],
+                  "bearing_before": 88,
+                  "bearing_after": 343,
+                  "time": 102.564,
+                  "length": 0.133,
+                  "cost": 109.131,
+                  "begin_shape_index": 1,
+                  "end_shape_index": 13,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 10,
+                  "instruction": "Turn right onto دانشور شیرازی.",
+                  "verbal_transition_alert_instruction": "Turn right onto دانشور شیرازی.",
+                  "verbal_succinct_transition_instruction": "Turn right.",
+                  "verbal_pre_transition_instruction": "Turn right onto دانشور شیرازی.",
+                  "verbal_post_transition_instruction": "Continue for 100 meters.",
+                  "street_names": [
+                    "دانشور شیرازی"
+                  ],
+                  "bearing_before": 343,
+                  "bearing_after": 79,
+                  "time": 78.423,
+                  "length": 0.101,
+                  "cost": 83.423,
+                  "begin_shape_index": 13,
+                  "end_shape_index": 14,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 15,
+                  "instruction": "Turn left onto مهرناز.",
+                  "verbal_transition_alert_instruction": "Turn left onto مهرناز.",
+                  "verbal_succinct_transition_instruction": "Turn left. Then Your destination will be on the right.",
+                  "verbal_pre_transition_instruction": "Turn left onto مهرناز. Then Your destination will be on the right.",
+                  "verbal_post_transition_instruction": "Continue for 20 meters.",
+                  "street_names": [
+                    "مهرناز"
+                  ],
+                  "bearing_before": 79,
+                  "bearing_after": 348,
+                  "time": 15.686,
+                  "length": 0.015,
+                  "cost": 23.823,
+                  "begin_shape_index": 14,
+                  "end_shape_index": 15,
+                  "rough": true,
+                  "verbal_multi_cue": true,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 5,
+                  "instruction": "Your destination is on the right.",
+                  "verbal_transition_alert_instruction": "Your destination will be on the right.",
+                  "verbal_pre_transition_instruction": "Your destination is on the right.",
+                  "bearing_before": 348,
+                  "time": 0.0,
+                  "length": 0.0,
+                  "cost": 0.0,
+                  "begin_shape_index": 15,
+                  "end_shape_index": 15,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                }
+              ],
+              "summary": {
+                "has_time_restrictions": false,
+                "has_toll": false,
+                "has_highway": false,
+                "has_ferry": false,
+                "min_lat": 35.699062,
+                "min_lon": 51.387997,
+                "max_lat": 35.700488,
+                "max_lon": 51.389472,
+                "time": 237.172,
+                "length": 0.306,
+                "cost": 256.876
+              },
+              "shape": "kv{acA{dn_aB_@sf@U}AU[U]]_@WW_@[g@O{OdEaItBoKvCyBl@_SrFqIkcAkGfA"
+            }
+          ],
+          "summary": {
+            "has_time_restrictions": false,
+            "has_toll": false,
+            "has_highway": false,
+            "has_ferry": false,
+            "min_lat": 35.699062,
+            "min_lon": 51.387997,
+            "max_lat": 35.700488,
+            "max_lon": 51.389472,
+            "time": 237.172,
+            "length": 0.306,
+            "cost": 256.876
+          },
+          "status_message": "Found route between points",
+          "status": 0,
+          "units": "kilometers",
+          "language": "en-US"
+        }
+      }
+    },
+    "expressway_candidate": {
+      "url": "https://valhalla1.openstreetmap.de/route?json=%7B%22locations%22%3A%5B%7B%22lat%22%3A35.731%2C%22lon%22%3A51.402%7D%2C%7B%22lat%22%3A35.731%2C%22lon%22%3A51.408%7D%5D%2C%22costing%22%3A%22pedestrian%22%2C%22units%22%3A%22kilometers%22%7D",
+      "http_status": 200,
+      "body": {
+        "trip": {
+          "locations": [
+            {
+              "type": "break",
+              "lat": 35.731,
+              "lon": 51.402,
+              "original_index": 0
+            },
+            {
+              "type": "break",
+              "lat": 35.731,
+              "lon": 51.408,
+              "side_of_street": "right",
+              "original_index": 1
+            }
+          ],
+          "legs": [
+            {
+              "maneuvers": [
+                {
+                  "type": 1,
+                  "instruction": "Walk east on خسرو باریکانی.",
+                  "verbal_succinct_transition_instruction": "Walk east.",
+                  "verbal_pre_transition_instruction": "Walk east on خسرو باریکانی.",
+                  "verbal_post_transition_instruction": "Continue for 300 meters.",
+                  "street_names": [
+                    "خسرو باریکانی"
+                  ],
+                  "bearing_after": 113,
+                  "time": 197.652,
+                  "length": 0.28,
+                  "cost": 197.652,
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 16,
+                  "instruction": "Bear left onto بیست وششم.",
+                  "verbal_transition_alert_instruction": "Bear left onto بیست وششم.",
+                  "verbal_succinct_transition_instruction": "Bear left.",
+                  "verbal_pre_transition_instruction": "Bear left onto بیست وششم.",
+                  "verbal_post_transition_instruction": "Continue for 300 meters.",
+                  "street_names": [
+                    "بیست وششم"
+                  ],
+                  "bearing_before": 113,
+                  "bearing_after": 81,
+                  "time": 207.952,
+                  "length": 0.257,
+                  "cost": 222.654,
+                  "begin_shape_index": 2,
+                  "end_shape_index": 5,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 15,
+                  "instruction": "Turn left onto تهرانی واحد.",
+                  "verbal_transition_alert_instruction": "Turn left onto تهرانی واحد.",
+                  "verbal_succinct_transition_instruction": "Turn left.",
+                  "verbal_pre_transition_instruction": "Turn left onto تهرانی واحد.",
+                  "verbal_post_transition_instruction": "Continue for 90 meters.",
+                  "street_names": [
+                    "تهرانی واحد"
+                  ],
+                  "bearing_before": 81,
+                  "bearing_after": 4,
+                  "time": 60.0,
+                  "length": 0.085,
+                  "cost": 65.0,
+                  "begin_shape_index": 5,
+                  "end_shape_index": 6,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 10,
+                  "instruction": "Turn right onto وفاکش توحیدی.",
+                  "verbal_transition_alert_instruction": "Turn right onto وفاکش توحیدی.",
+                  "verbal_succinct_transition_instruction": "Turn right.",
+                  "verbal_pre_transition_instruction": "Turn right onto وفاکش توحیدی.",
+                  "verbal_post_transition_instruction": "Continue for 20 meters.",
+                  "street_names": [
+                    "وفاکش توحیدی"
+                  ],
+                  "bearing_before": 4,
+                  "bearing_after": 81,
+                  "time": 19.61,
+                  "length": 0.023,
+                  "cost": 25.591,
+                  "begin_shape_index": 6,
+                  "end_shape_index": 7,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                },
+                {
+                  "type": 5,
+                  "instruction": "Your destination is on the right.",
+                  "verbal_transition_alert_instruction": "Your destination will be on the right.",
+                  "verbal_pre_transition_instruction": "Your destination is on the right.",
+                  "bearing_before": 81,
+                  "time": 0.0,
+                  "length": 0.0,
+                  "cost": 0.0,
+                  "begin_shape_index": 7,
+                  "end_shape_index": 7,
+                  "travel_mode": "pedestrian",
+                  "travel_type": "foot"
+                }
+              ],
+              "summary": {
+                "has_time_restrictions": false,
+                "has_toll": false,
+                "has_highway": false,
+                "has_ferry": false,
+                "min_lat": 35.730017,
+                "min_lon": 51.401993,
+                "max_lat": 35.731152,
+                "max_lon": 51.407968,
+                "time": 485.216,
+                "length": 0.645,
+                "cost": 510.897
+              },
+              "shape": "wazccAsoi`aBj`@gaBhZmoAwD}m@gH{jAmEms@kn@uBcAyN"
+            }
+          ],
+          "summary": {
+            "has_time_restrictions": false,
+            "has_toll": false,
+            "has_highway": false,
+            "has_ferry": false,
+            "min_lat": 35.730017,
+            "min_lon": 51.401993,
+            "max_lat": 35.731152,
+            "max_lon": 51.407968,
+            "time": 485.216,
+            "length": 0.645,
+            "cost": 510.897
+          },
+          "status_message": "Found route between points",
+          "status": 0,
+          "units": "kilometers",
+          "language": "en-US"
+        }
+      }
+    }
+  },
+  "matrix": {
+    "url": "https://valhalla1.openstreetmap.de/sources_to_targets?json=%7B%22sources%22%3A%5B%7B%22lat%22%3A35.7%2C%22lon%22%3A51.4%7D%5D%2C%22targets%22%3A%5B%7B%22lat%22%3A35.701%2C%22lon%22%3A51.401%7D%5D%2C%22costing%22%3A%22pedestrian%22%2C%22units%22%3A%22kilometers%22%7D",
+    "http_status": 200,
+    "body": {
+      "sources_to_targets": [
+        [
+          {
+            "from_index": 0,
+            "to_index": 0,
+            "time": 125,
+            "distance": 0.173,
+            "cost": 135.282
+          }
+        ]
+      ],
+      "sources": [
+        {
+          "lat": 35.700126,
+          "lon": 51.399996
+        }
+      ],
+      "targets": [
+        {
+          "lat": 35.700989,
+          "lon": 51.401
+        }
+      ],
+      "units": "kilometers",
+      "algorithm": "timedistancematrix"
+    }
+  }
+}
