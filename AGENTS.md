@@ -1,5 +1,9 @@
 # Repository instructions
 
+## UI design
+
+All new and modified UI must follow [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md). Read it before designing or implementing UI, and apply its colors, typography, spacing, shapes, accessibility, and content guidance consistently. When its referenced component sticker sheets are unavailable, use the documented tokens and guidance.
+
 ## Commit messages
 
 After every task that changes repository files, review the resulting changes and include a ready-to-copy commit message in the final handoff. Cover the task's changes, including related edits across multiple files, and leave unrelated working-tree changes out of the message.
