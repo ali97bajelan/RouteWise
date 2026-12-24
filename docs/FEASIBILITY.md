@@ -52,3 +52,23 @@ If evaluating standard OSM raster tiles, follow the [OSMF tile policy](https://o
 1. Acquire and audit a dated OSM extract and independently current operator information; reconcile all operational stations, entrances, ordered directed service patterns, branches, transfer complexes and suburban services. Track omissions and licences.
 2. Complete the verified entrance, barrier and timing tests and establish permission and service limits for a provider. Capture reproducible request/response evidence and test network reachability from Iran.
 3. In parallel with these external checks, development may proceed using clearly synthetic fixtures and no claims of real routing. Build the deterministic domain graph, selection, timing and ranking tests in the specification; introduce real datasets/provider configuration only after their gates pass. Ship no fixture data as operational Tehran data.
+
+## Follow-up: mapped entrance and documented barrier
+
+On 2026-12-24 22:59 UTC (2026-12-25 Tehran), the OSM main API returned an entrance in the vicinity of Saadi station: [node 13202656116](https://www.openstreetmap.org/node/13202656116), version 1, last edited 2025-10-08, tagged `railway=subway_entrance` and `name:en=Western`, at 35.6934074, 51.4243224. A [2024 photo described as a Saadi station entrance](https://commons.wikimedia.org/wiki/File:Saadi_Metro_Station_1.jpg) corroborates the station area but does not independently identify this exact node. Association, current operation and entrance accessibility still require verification.
+
+[Tabiat Bridge](https://www.memar.io/en/projects/tabiat-bridge-tehran) is documented as a pedestrian connection across Modarres Highway. [OSM way 327418796](https://www.openstreetmap.org/way/327418796), version 19, dated 2026-05-19, is tagged `highway=footway`, `bridge=yes`, and named Tabiat Bridge. Its first and last mapped nodes are the test endpoints. This is a useful crossing test of a known highway barrier; its opening hours and current access were not verified.
+
+Run `python3 docs/feasibility/verified_cases.py` to repeat the following; it overwrites [feasibility/verified-cases-responses.json](feasibility/verified-cases-responses.json), which preserves the full URLs and raw results from this run. The name of the script refers to traceable mapped cases, not verified current access or measured travel times.
+
+| Case | From (lat, lon) | To (lat, lon) | HTTP | Route distance | Duration |
+|---|---|---|---:|---:|---:|
+| Approach OSM-tagged western entrance | 35.6940, 51.4228 | 35.6934074, 51.4243224 | 200 | 208 m | 143.297 s |
+| Cross via mapped Tabiat Bridge | 35.7541002, 51.4186978 | 35.7543086, 51.4216967 | 200 | 282 m | 215.830 s |
+| Short central walk | 35.7000, 51.4000 | 35.7010, 51.4010 | 200 | 173 m | 125.282 s |
+
+The bridge response instructs walking along پل طبیعت. Decoding its polyline at 1e-6 degrees produces 22 points, from (35.754100, 51.418698) to (35.754309, 51.421697), with a midpoint at (35.754471, 51.420518); those coordinates correspond to nodes of the mapped bridge way, evidence the route follows the mapped crossing. This is a comparison with the same underlying OSM-based network, not an independent field verification.
+
+The entrance response lists خیابان جمهوری اسلامی and سعدی شمالی but its decoded polyline ends at (35.693378, 51.424531), approximately 19 m from the requested mapped entrance. Its decoded first point is also approximately 28 m from the requested origin. The API's `trip.locations` echoes input locations here; it must not be mistaken for snapped geometry. In particular, success does not establish that the entrance is directly connected to the route graph or that the missing access segment is walkable. Surface this limitation rather than inventing a connector. The short response has several turns and a walkway; independent ground checks remain necessary.
+
+These three cases improve geographic coverage of the feasibility study, but do not validate walking-time accuracy, route accessibility, current bridge and station access, or operation inside Iran. They do not establish a complete metro dataset. Field observations or another independently verified reference, a snapping/entrance policy, and provider permissions are still required before production integration.
