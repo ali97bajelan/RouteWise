@@ -9,7 +9,7 @@ Last reviewed: 2026-12-25. The project specification is the source of truth; [FE
 - [ ] **Validate the metro data:** obtain a dated OSM extract and current authoritative operator information; reconcile operational stations, entrances, ordered service patterns, branches, transfers, directions, and suburban extensions. Record source provenance, completeness, and redistribution rights.
 - [ ] **Validate walking routes:** independently check current access, route geometry, and observed walking times for the entrance, barrier, and short-walk cases. Investigate the approximately 19 m entrance snap and define how the app reports or rejects uncertain access.
 - [ ] **Resolve provider and map terms:** verify routing and tile permissions, quotas, attribution, caching, coverage, and reachability from Iran before choosing providers for real-data integration.
-- [ ] **Build fixture-only end-to-end planning:** connect deterministic synthetic data and walking responses through selection, metro routing, timing, and ranking; surface missing data and search truncation. Keep the fixture mode unmistakable.
+- [ ] **Build fixture-only end-to-end planning:** the domain flow is tested with synthetic inputs; add an unmistakably labeled fixture experience and surface missing data and search truncation in the UI.
 
 ## Feasibility and external data
 
@@ -41,7 +41,8 @@ Last reviewed: 2026-12-25. The project specification is the source of truth; [FE
 - [ ] Add bounded concurrency, cancellation, timeouts, transient-only retry, rate limiting, and cache reuse; prevent stale searches from replacing newer results.
 - [x] Compose synthetic access walk, initial wait, ride, transfer walk and waits, and egress walk; retain missing components and require provenance for supplied waits.
 - [ ] Add provenance for walking, ride, and transfer values; implement sourced schedules or defensible estimates, timing confidence, and verified service windows in Asia/Tehran.
-- [ ] Connect planner output to deduplication, ranking, explanations, and preference changes without additional network calls. Current ranking expects already-deduplicated candidates and complete total durations are unavailable.
+- [x] Connect supplied walking outcomes and planner output to itinerary deduplication and cached reranking; expose incomplete walking coverage and truncated metro searches to callers.
+- [ ] Add recommendation explanations and connect preferences and disclosures to the UI. Complete totals depend on available timing data.
 
 ## Android experience
 
