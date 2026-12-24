@@ -1,0 +1,17 @@
+{
+  "generated_at_utc": "2026-12-24T23:46:36.201878+00:00",
+  "source_sha256": "f2d1fff3a97e8aff1332a2cac3cccd7b59bae79b2b1c6e193f9c271af95da362",
+  "bounds": [
+    34.8,
+    50.5,
+    36.3,
+    52.2
+  ],
+  "station_ways_in_bounds": 6,
+  "station_way_vertices": 53,
+  "way_node_candidate_pairs": 0,
+  "way_entrance_candidate_pairs": 6,
+  "way_stop_candidate_pairs": 6,
+  "matching_station_tag_relations_in_iran": 0,
+  "warning": "Way vertices are geometry, not entrance coordinates; candidate identity and operational status are unverified."
+}

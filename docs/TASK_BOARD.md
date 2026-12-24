@@ -6,7 +6,7 @@ Last reviewed: 2026-12-25. The project specification is the source of truth; [FE
 
 ## Next priorities
 
-- [ ] **Validate the metro data:** a [dated research extract of mapped station, stop, and entrance nodes](data/tehran-metro-osm/README.md) is available; obtain current authoritative operator information and reconcile operational stations, station ways and relations, gates, ordered service patterns, branches, transfers, directions, and suburban extensions. Record provenance, completeness, and redistribution rights.
+- [ ] **Validate the metro data:** a [dated research extract and stop-to-station candidate review](data/tehran-metro-osm/README.md) includes six additional line 5 station nodes. Verify physical-station identities and candidate gates, and obtain current authoritative operator information for operational stations, service patterns, branches, transfers, directions, and suburban extensions. Record provenance, completeness, and redistribution rights.
 - [ ] **Validate walking routes:** independently check current access, route geometry, and observed walking times for the entrance, barrier, and short-walk cases. Investigate the approximately 19 m entrance snap and define how the app reports or rejects uncertain access.
 - [ ] **Resolve provider and map terms:** verify routing and tile permissions, quotas, attribution, caching, coverage, and reachability from Iran before choosing providers for real-data integration.
 - [ ] **Build fixture-only end-to-end planning:** the domain flow is tested with synthetic inputs; add an unmistakably labeled fixture experience and surface missing data and search truncation in the UI.

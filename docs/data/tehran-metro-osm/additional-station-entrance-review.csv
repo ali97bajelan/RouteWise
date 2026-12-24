@@ -1,0 +1,7 @@
+﻿station_osm_id,station_name_fa,station_name_en,station_latitude,station_longitude,entrance_osm_id,entrance_name_fa,entrance_name_en,entrance_latitude,entrance_longitude,distance_meters,stop_area_ids,evidence
+5230301190,شهید قاسم سلیمانی,Shahid Qasem Soleimani,35.9587586,50.7190859,13275458667,شهید قاسم سلیمانی,Shahid Qasem Soleimani,35.9593719,50.7198791,98.7,11697864,shared_stop_area_unverified;within_200m_unverified
+5602602180,اتمسفر,Atmosfer,35.7675416,51.0458865,4841608963,اتمسفر,Atmosfer,35.7671019,51.0456393,53.7,7643572,shared_stop_area_unverified;within_200m_unverified
+5604713689,وردآورد,Vardavard metro station,35.7438259,51.1506325,13115977856,دانش سوم,Third danesh,35.7443092,51.1508001,55.8,7643573,shared_stop_area_unverified;within_200m_unverified
+5604726880,ورزشگاه آزادی,Varzeshgah-e Azadi,35.7165426,51.2814613,13115909964,ورزشگاه آزادی,Varzeshgah-e Azadi,35.717075,51.2837224,212.5,7643575,shared_stop_area_unverified
+5604727187,ایران خودرو,Iran Khodro metro station,35.7252171,51.1965948,13115981916,ایران خودرو,Iran Khodro,35.7262623,51.196045,126.4,7643576,shared_stop_area_unverified;within_200m_unverified
+5606659846,گرمدره,Garmdarreh metro station,35.7517846,51.081807,13202666006,گرم دره,Garmdarreh,35.7513797,51.0815527,50.5,7643574,shared_stop_area_unverified;within_200m_unverified

@@ -1,0 +1,7 @@
+﻿osm_way_id,node_osm_id,node_name_fa,node_name_en,latitude,longitude,nearest_vertex_meters,stop_area_ids,evidence
+671794339,4452444057,توحید,Towhid,35.7006696,51.378258,30.9,7649028,shared_stop_area_unverified;vertex_within_200m_unverified
+671794339,9360432983,ایستگاه مترو توحید,Towhid metro station,35.7009343,51.3780939,17.3,13585766,shared_stop_area_unverified;vertex_within_200m_unverified
+678594658,4981028494,ایستگاه مترو بریانک,Beryanak metro station,35.673067,51.3808527,11.8,7682680,shared_stop_area_unverified;vertex_within_200m_unverified
+1041344025,3641204693,جوادیه,Javadiyeh,35.6593516,51.387791,2.0,7685412,shared_stop_area_unverified;vertex_within_200m_unverified
+1169531671,3853324397,بوستان لاله,Boostan-e Laleh,35.708284,51.3952006,35.7,12818898,shared_stop_area_unverified;vertex_within_200m_unverified
+1314615868,2169732984,استاد معین,Ostad Moein,35.7001565,51.3447089,1.9,7685450,shared_stop_area_unverified;vertex_within_200m_unverified

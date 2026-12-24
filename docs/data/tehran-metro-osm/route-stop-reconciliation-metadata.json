@@ -1,0 +1,13 @@
+{
+  "source_sha256": "f2d1fff3a97e8aff1332a2cac3cccd7b59bae79b2b1c6e193f9c271af95da362",
+  "generated_at_utc": "2026-12-24T23:52:36.690063+00:00",
+  "radius_meters": 200,
+  "route_stops": 233,
+  "additional_station_nodes": 6,
+  "candidate_pairs": 233,
+  "unmatched_stops": 0,
+  "multiple_candidate_stops": 0,
+  "single_candidate_stops": 233,
+  "stops_with_shared_stop_area": 233,
+  "warning": "All associations are unverified; stop positions are not necessarily physical stations or entrances."
+}

@@ -1,0 +1,7 @@
+﻿osm_way_id,node_osm_id,node_name_fa,node_name_en,latitude,longitude,nearest_vertex_meters,stop_area_ids,evidence
+671794339,3439539465,توحید,Tohid,35.7010749,51.3782116,0.0,7649028;13585766,shared_stop_area_unverified;vertex_within_200m_unverified
+671794339,4219260482,آزادی,Azadi,35.7008798,51.378711,0.0,7649028;13585766,shared_stop_area_unverified;vertex_within_200m_unverified
+678594658,5156504221,,,35.6732062,51.3808062,0.0,7682680,shared_stop_area_unverified;vertex_within_200m_unverified
+1041344025,13197369444,جوادیه,Javadiyeh,35.659365,51.3878062,0.0,7685412,shared_stop_area_unverified;vertex_within_200m_unverified
+1169531671,10746895092,بوستان لاله,Laleh Park,35.7085883,51.3950759,0.0,12818898,shared_stop_area_unverified;vertex_within_200m_unverified
+1314615868,12167907213,استاد معین,Ostad Moein,35.700169,51.3446707,0.0,7685450,shared_stop_area_unverified;vertex_within_200m_unverified
