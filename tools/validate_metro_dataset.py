@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Validate staging JSON only; this is not an operational-data approval."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+SCHEMA = Path(__file__).resolve().parents[1] / "docs/data/metro-dataset-v1.schema.json"
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
+def _invalid_constant(value):
+    raise ValueError(f"Non-finite JSON number: {value}")
+
+
+def load_json(path):
+    with open(path, encoding="utf-8") as file:
+        return json.load(file, object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
+
+
+def _time_value(value):
+    # Compare up to nanoseconds, including equivalent forms such as 01:00 and 01:00:00.
+    fields = value.split(":")
+    seconds = fields[2] if len(fields) == 3 else "0"
+    whole, _, fraction = seconds.partition(".")
+    return (int(fields[0]), int(fields[1]), int(whole), int(fraction.ljust(9, "0")) if fraction else 0)
+
+
+def validate(data):
+    """Return reproducible error messages; schema validation precedes cross-reference checks."""
+    schema = load_json(SCHEMA)
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    schema_errors = sorted(validator.iter_errors(data), key=lambda e: (tuple(map(str, e.absolute_path)), e.message))
+    if schema_errors:
+        return [f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}" for e in schema_errors]
+
+    errors = []
+    def fail(message):
+        errors.append(message)
+
+    for collection in ("sources", "stations", "entrances", "lines", "patterns"):
+        ids = [item["id"] for item in data[collection]]
+        if len(ids) != len(set(ids)):
+            fail(f"{collection}: duplicate ID")
+
+    source_ids = {s["id"] for s in data["sources"]}
+    station_ids = {s["id"] for s in data["stations"]}
+    line_ids = {s["id"] for s in data["lines"]}
+    patterns = {p["id"]: p for p in data["patterns"]}
+
+    def check_sources(item, where):
+        if not set(item["sourceIds"]) <= source_ids:
+            fail(f"{where}: unknown source")
+
+    def check_duration(duration, where):
+        if duration is not None:
+            check_sources(duration, where + " duration")
+
+    for collection in ("stations", "entrances", "lines", "patterns", "rides", "transfers", "timings"):
+        for index, item in enumerate(data[collection]):
+            where = f"{collection}/{index}"
+            check_sources(item, where)
+            if collection == "entrances" and item["stationId"] not in station_ids:
+                fail(f"{where}: unknown station")
+            if collection == "patterns":
+                if item["lineId"] not in line_ids:
+                    fail(f"{where}: unknown line")
+                if not set(item["orderedStationIds"]) <= station_ids:
+                    fail(f"{where}: unknown station")
+            if collection == "rides":
+                stops = patterns.get(item["patternId"], {}).get("orderedStationIds", [])
+                if (item["fromStationId"], item["toStationId"]) not in zip(stops, stops[1:]):
+                    fail(f"{where}: ride does not follow consecutive directed stops")
+                check_duration(item["duration"], where)
+            if collection == "transfers":
+                for state in (item["from"], item["to"]):
+                    if state["stationId"] not in patterns.get(state["patternId"], {}).get("orderedStationIds", []):
+                        fail(f"{where}: unknown state")
+                if item["from"]["patternId"] == item["to"]["patternId"]:
+                    fail(f"{where}: transfer must change pattern")
+                check_duration(item["duration"], where)
+            if collection == "timings":
+                if item["patternId"] not in patterns:
+                    fail(f"{where}: unknown pattern")
+                if item["validFrom"] and item["validUntil"] and item["validFrom"] > item["validUntil"]:
+                    fail(f"{where}: invalid validity dates")
+                if item["window"] and _time_value(item["window"]["start"]) == _time_value(item["window"]["end"]):
+                    fail(f"{where}: ambiguous service window")
+                if item["headway"] is not None and item["headway"]["seconds"] == 0:
+                    fail(f"{where}: headway must be positive")
+                check_duration(item["headway"], where)
+
+    ride_keys = [(r["patternId"], r["fromStationId"], r["toStationId"]) for r in data["rides"]]
+    if len(ride_keys) != len(set(ride_keys)):
+        fail("rides: duplicate edge")
+    transfer_keys = [(t["from"]["patternId"], t["from"]["stationId"], t["to"]["patternId"], t["to"]["stationId"]) for t in data["transfers"]]
+    if len(transfer_keys) != len(set(transfer_keys)):
+        fail("transfers: duplicate edge")
+    return errors
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dataset", type=Path)
+    args = parser.parse_args()
+    try:
+        errors = validate(load_json(args.dataset))
+    except (OSError, ValueError) as exc:
+        print(f"Cannot read JSON: {exc}", file=sys.stderr)
+        return 2
+    if errors:
+        for error in errors:
+            print(error, file=sys.stderr)
+        return 1
+    print("Structurally valid staging dataset; operational suitability is NOT established.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

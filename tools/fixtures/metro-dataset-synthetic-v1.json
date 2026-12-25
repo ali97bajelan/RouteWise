@@ -1,0 +1,98 @@
+{
+  "metadata": {
+    "schemaVersion": 1,
+    "datasetVersion": "synthetic-1",
+    "generatedAt": "2026-01-01T00:00:00Z"
+  },
+  "sources": [
+    {
+      "id": "fixture",
+      "url": "https://example.invalid/synthetic",
+      "license": "synthetic test data",
+      "extractedAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "stations": [
+    {
+      "id": "a",
+      "nameFa": "الف",
+      "nameEn": null,
+      "coordinate": {
+        "latitude": 0,
+        "longitude": 0
+      },
+      "status": "UNKNOWN",
+      "sourceIds": [
+        "fixture"
+      ]
+    },
+    {
+      "id": "b",
+      "nameFa": "ب",
+      "nameEn": null,
+      "coordinate": {
+        "latitude": 0.01,
+        "longitude": 0.01
+      },
+      "status": "UNKNOWN",
+      "sourceIds": [
+        "fixture"
+      ]
+    }
+  ],
+  "entrances": [],
+  "lines": [
+    {
+      "id": "line",
+      "nameFa": "خط",
+      "nameEn": null,
+      "colorHex": null,
+      "sourceIds": [
+        "fixture"
+      ]
+    }
+  ],
+  "patterns": [
+    {
+      "id": "p",
+      "lineId": "line",
+      "directionFa": null,
+      "directionEn": null,
+      "orderedStationIds": [
+        "a",
+        "b"
+      ],
+      "sourceIds": [
+        "fixture"
+      ]
+    }
+  ],
+  "rides": [
+    {
+      "patternId": "p",
+      "fromStationId": "a",
+      "toStationId": "b",
+      "duration": null,
+      "sourceIds": [
+        "fixture"
+      ]
+    }
+  ],
+  "transfers": [],
+  "timings": [
+    {
+      "patternId": "p",
+      "window": {
+        "start": "23:00",
+        "end": "01:00"
+      },
+      "headway": null,
+      "validFrom": null,
+      "validUntil": null,
+      "sourceIds": [
+        "fixture"
+      ],
+      "daysOfWeek": null
+    }
+  ]
+}

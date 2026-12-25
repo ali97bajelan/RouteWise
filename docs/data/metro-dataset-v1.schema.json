@@ -1,0 +1,599 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RouteWise metro dataset staging interchange version 1",
+  "description": "Structural contract only; not evidence of operational status, licensing or route safety.",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "datasetVersion": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetVersion",
+        "generatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "license": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "extractedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "license",
+          "extractedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "nameFa": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "nameEn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coordinate": {
+            "$ref": "#/$defs/coordinate"
+          },
+          "status": {
+            "enum": [
+              "OPERATIONAL",
+              "CLOSED",
+              "PLANNED",
+              "UNKNOWN"
+            ]
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "nameFa",
+          "nameEn",
+          "coordinate",
+          "status",
+          "sourceIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entrances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "stationId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "coordinate": {
+            "$ref": "#/$defs/coordinate"
+          },
+          "accessibility": {
+            "enum": [
+              "ACCESSIBLE",
+              "INACCESSIBLE",
+              "UNKNOWN"
+            ]
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "stationId",
+          "coordinate",
+          "accessibility",
+          "sourceIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "nameFa": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "nameEn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "colorHex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "nameFa",
+          "nameEn",
+          "colorHex",
+          "sourceIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "lineId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "directionFa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "directionEn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orderedStationIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "lineId",
+          "directionFa",
+          "directionEn",
+          "orderedStationIds",
+          "sourceIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "patternId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "fromStationId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "toStationId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/duration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "patternId",
+          "fromStationId",
+          "toStationId",
+          "duration",
+          "sourceIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "transfers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/$defs/state"
+          },
+          "to": {
+            "$ref": "#/$defs/state"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/duration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessibility": {
+            "enum": [
+              "ACCESSIBLE",
+              "INACCESSIBLE",
+              "UNKNOWN"
+            ]
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "duration",
+          "accessibility",
+          "sourceIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "timings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "patternId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/window"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headway": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/duration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "daysOfWeek": {
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "MONDAY",
+                    "TUESDAY",
+                    "WEDNESDAY",
+                    "THURSDAY",
+                    "FRIDAY",
+                    "SATURDAY",
+                    "SUNDAY"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "patternId",
+          "window",
+          "headway",
+          "validFrom",
+          "validUntil",
+          "sourceIds",
+          "daysOfWeek"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "metadata",
+    "sources",
+    "stations",
+    "entrances",
+    "lines",
+    "patterns",
+    "rides",
+    "transfers",
+    "timings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "coordinate": {
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "additionalProperties": false
+    },
+    "duration": {
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "kind": {
+          "enum": [
+            "SOURCED",
+            "ESTIMATED",
+            "SYNTHETIC"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "explanation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "seconds",
+        "kind",
+        "sourceIds",
+        "explanation"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ESTIMATED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "explanation": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "stationId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "patternId": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "stationId",
+        "patternId"
+      ],
+      "additionalProperties": false
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9](?:\\.[0-9]{1,9})?)?$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9](?:\\.[0-9]{1,9})?)?$"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
