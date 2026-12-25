@@ -35,7 +35,7 @@ node,5188341403,دروازه شمیران,Darvazeh Shemiran,name_and_nearby_posi
 node,14065977511,دکتر حبیب اله,Doctor Habib-o-llah,name_and_nearby_position_match,4,ایستگاه مترو دکتر حبیب اله,37,operational status; service; entrances; source independence
 node,13381123759,دکتر شریعتی,Doctor Shari'ati,name_and_nearby_position_match,1,ایستگاه مترو شریعتی,48,operational status; service; entrances; source independence
 node,3635251445,راه آهن,Rahahan,name_and_nearby_position_match,3,ایستگاه مترو راه آهن,27,operational status; service; entrances; source independence
-node,11528229167,رجایی‌شهر,Rajaei Shahr Metro Station,deferred,,,,operational status; service; entrances; source independence
+node,11528229167,رجایی‌شهر,Rajaei Shahr Metro Station,deferred,,,,Karaj line 2 name candidate; confirm OSM identity; service; scope; transfers; entrances; sources
 node,5165422504,رودکی,Roudaki metro station,name_and_nearby_position_match,7,ایستگاه مترو رودکی,28,operational status; service; entrances; source independence
 node,14084275564,زمزم,Zamzam,name_and_nearby_position_match,3,ایستگاه مترو زمزم‎,23,operational status; service; entrances; source independence
 node,14058409028,سبلان,Sabalan,name_and_nearby_position_match,2,ایستگاه مترو سبلان,35,operational status; service; entrances; source independence
@@ -66,7 +66,7 @@ node,14075284476,شهید دادمان,Shahid Dadman,name_and_nearby_position_ma
 node,9149513248,شهید رضایی,Shahid Rezaei Metro Station,manual_alias_and_nearby_position_match,6,ایستگاه مترو شهید رضائی,44,operational status; service; entrances; source independence
 node,14072135590,شهید زین الدین,Shahid Zeyn-e-ddin,name_and_nearby_position_match,3,ایستگاه مترو شهید زین الدین,67,operational status; service; entrances; source independence
 node,14065945232,شهید ستاری,Shahid Sattari,schematic_name_only,6,user-supplied schematic: شهید ستاری,,location; operational status; service; entrances; source independence
-node,13127975089,شهید سلطانی,Shahid Soltani Metro Station,deferred,,,,operational status; service; entrances; source independence
+node,13127975089,شهید سلطانی,Shahid Soltani Metro Station,deferred,,,,Karaj line 2 name candidate; confirm OSM identity; service; scope; transfers; entrances; sources
 node,13381123770,شهید صدر,Shahid Sadr,name_and_nearby_position_match,1,ایستگاه مترو شهید صدر,13,operational status; service; entrances; source independence
 node,14072135588,شهید صیاد شیرازی,Shahid Sayyad-e Shirazi,name_and_nearby_position_match,3,ایستگاه مترو شهید صیاد شیرازی,18,operational status; service; entrances; source independence
 node,11737927451,شهید فخری زاده,Shahid Fakhrizadeh,schematic_name_only,5,user-supplied schematic: شهید فخری زاده,,location; operational status; service; entrances; source independence
@@ -126,7 +126,7 @@ node,11281445852,پالایشگاه,Palayeshgah,schematic_name_only,1,user-suppl
 node,4396461099,پانزده خرداد,Panzdah-e Khordad,name_and_nearby_position_match,1,ایستگاه مترو پانزده خرداد‎,41,operational status; service; entrances; source independence
 node,13380425818,پایانه جنوب,Payaneh Jonoub,name_and_nearby_position_match,1,ایستگاه مترو پایانه جنوب,13,operational status; service; entrances; source independence
 node,14075125227,پیروزی,Pirouzi metro station,name_and_nearby_position_match,4,ایستگاه مترو پیروزی,10,operational status; service; entrances; source independence
-node,10701601168,چهارراه طالقانی,Ayatollah Taleghani Metro Station,deferred,,,,operational status; service; entrances; source independence
+node,10701601168,چهارراه طالقانی,Ayatollah Taleghani Metro Station,deferred,,,,Karaj line 2 name candidate; confirm OSM identity; service; scope; transfers; entrances; sources
 node,14059828792,چهل تن دولاب,Chehel Tan-e Doulab,schematic_name_only,7,user-supplied schematic: چهل تن دولاب,,location; operational status; service; entrances; source independence
 node,5604726917,چیتگر,Chitgar,name_and_nearby_position_match,5,ایستگاه مترو چیتگر,6,operational status; service; entrances; source independence
 node,10746895093,کارگر,Karegar,name_and_nearby_position_match,6,ایستگاه مترو کارگر,28,operational status; service; entrances; source independence
@@ -136,7 +136,7 @@ node,5162855457,کهریزک,Kahrizak,name_and_nearby_position_match,1,پایا�
 node,8273593826,کیان‌شهر,Kiyan Shahr,name_and_nearby_position_match,6,ایستگاه مترو کیانشهر,27,operational status; service; entrances; source independence
 node,5602562105,گلشهر,ٖGolshahr metro station,name_and_nearby_position_match,5,پایانه مترو گلشهر‎,15,operational status; service; entrances; source independence
 node,14072135585,یادگار امام(ره),Yadegar-e Emam,name_and_nearby_position_match,6,ایستگاه مترو یادگار امام,197,operational status; service; entrances; source independence
-node,10701601167,۴۵ متری گلشهر,Chehel-o-panj Metri Golshahr Metro Station,deferred,,,,operational status; service; entrances; source independence
+node,10701601167,۴۵ متری گلشهر,Chehel-o-panj Metri Golshahr Metro Station,deferred,,,,Karaj line 2 name candidate; confirm OSM identity; service; scope; transfers; entrances; sources
 node,5230301190,شهید قاسم سلیمانی,Shahid Qasem Soleimani,schematic_name_only,5,user-supplied schematic: شهید سپهبد قاسم سلیمانی,,location; operational status; service; entrances; source independence
 node,5602602180,اتمسفر,Atmosfer,manual_alias_and_nearby_position_match,5,ایستگاه مترو البرز (اتمسفر),120,operational status; service; entrances; source independence
 node,5604713689,وردآورد,Vardavard metro station,name_and_nearby_position_match,5,ایستگاه مترو ورد آورد‎,63,operational status; service; entrances; source independence
@@ -148,4 +148,4 @@ way,678594658,بریانک,Beryanak metro station,schematic_name_only,7,user-sup
 way,1041344025,جوادیه,Javadiyeh,name_and_nearby_position_match,3,ایستگاه مترو جوادیه,43,operational status; service; entrances; source independence
 way,1169531671,بوستان لاله,Boostan-e Laleh,schematic_name_only,6,user-supplied schematic: بوستان لاله,,location; operational status; service; entrances; source independence
 way,1314615868,استاد معین,Ostad Moein,name_and_nearby_position_match,4,ایستگاه مترو استاد معین,8,operational status; service; entrances; source independence
-way,1574727404,ایستگاه مترو چهاردانگه,,deferred,,,,operational status; service; entrances; source independence
+way,1574727404,ایستگاه مترو چهاردانگه,,deferred,,,,Chahardangeh construction candidate; confirm OSM identity; current status; future service; entrances; sources
