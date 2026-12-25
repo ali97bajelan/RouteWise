@@ -2,14 +2,14 @@
 
 This is a screening of station identity evidence, not validation for real directions. The supplied [Tehran metro map](https://www.google.com/maps/d/viewer?mid=1cq4EhuPeiD53AYQbw3xllM6_EM9n4Eqd) has unknown update date, data lineage and reuse licence. Its description links to a third-party article; independence from OSM has not been established. Its inclusion of a station does not show that it is operating. Do not import its coordinates or geometry into the app.
 
-- [station-identity-review.csv](station-identity-review.csv) lists all 150 extracted candidate station objects. **114** have an automated same-line normalized Persian name match to a map point within 200 m of an OSM route-stop position, and **7** more have a manually reviewed spelling or name match under the same distance limit. **24** additional objects have a schematic name match only; their locations remain unverified. The remaining **5** have no accepted match in this screening and are deferred. This counts OSM objects, not deduplicated physical stations.
-- [map-station-follow-up.csv](map-station-follow-up.csv) lists **33 map placemarks** remaining after that review. This is a separate, overlapping list of map entries, not 33 additional OSM stations. The nearest OSM stop may be unrelated; it is included only to aid review.
+- [station-identity-review.csv](station-identity-review.csv) lists all 150 extracted candidate station objects. **114** have an automated same-line normalized Persian name match to a map point within 200 m of an OSM route-stop position, and **8** more have a manually reviewed spelling or name match under the same distance limit. **23** additional objects have a schematic name match only; their locations remain unverified. The remaining **5** have no accepted match in this screening and are deferred. This counts OSM objects, not deduplicated physical stations.
+- [map-station-follow-up.csv](map-station-follow-up.csv) lists **32 map placemarks** remaining after that review. This is a separate, overlapping list of map entries, not 32 additional OSM stations. The nearest OSM stop may be unrelated; it is included only to aid review.
 
 The matched rows are evidence of matching names and approximate locations, not proof of current service, entrance accessibility, exact coordinate accuracy, unique identity, or independent corroboration. Some mapped points could represent planned or closed stations. The station and follow-up lists should be checked manually before treating any association as verified. All rows retain outstanding checks for operational status, service, entrances, and source independence. In particular, consult a current operator source before marking a station operational.
 
 ## Manual alias review
 
-Eight previously deferred map entries were associated with seven OSM station objects, based on their same-line names and nearby positions. These decisions resolve the spelling or name comparison only; they do not verify present service or entrances.
+Nine previously deferred map entries were associated with eight OSM station objects, based on their same-line names and nearby positions. These decisions resolve the spelling or name comparison only; they do not verify present service or entrances.
 
 | Station object | Map name and review | Stop-position distance |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Eight previously deferred map entries were associated with seven OSM station obj
 | [13279314257](https://www.openstreetmap.org/node/13279314257) | Nejatollahi / Maryam-e Moghaddas, line 6: a [2025 opening report](https://www.tasnimnews.ir/fa/news/1404/09/08/3459088/) identifies Nejatollahi as the earlier planning name | 16 m |
 | [14064336782](https://www.openstreetmap.org/node/14064336782) | Jannat Abad / Ayatollah Kashani, line 6: the [city council naming report](https://www.sarkhat.com/fa/news/146967834/) places the station at the Jannat Abad South intersection; the map uses the area name | 72 m |
 | [14064708967](https://www.openstreetmap.org/node/14064708967) | Shahid Abshenasan / Shohada-ye Kan, line 6: the [line 6 project manager](https://www.sarkhat.com/fa/news/146969923/) used Abshenasan and Shohada-ye Kan for the same planned station | 7 m |
+| [11281445852](https://www.openstreetmap.org/node/11281445852) | Baqershahr / Palayeshgah, line 1: a [station history](https://en.wikipedia.org/wiki/Palayeshgah_Metro_Station) identifies Baqershahr as its former name | 101 m |
 
 ## User-supplied network schematic
 
@@ -37,7 +38,7 @@ The schematic provides the following name and network evidence for deferred case
 
 The station review also records 22 other previously deferred objects whose names appear on the supplied schematic: Shahr-e Parand and Palayeshgah on line 1; Allameh Jafari and both Mehrabad airport terminal stations on line 4; Shahr-e Ziba, Shohada-ye Dowlat Abad, Sarbaz, Shahrak-e Azmayesh, Shahid Arman Aliverdi (Kohsar), Shahid Ashrafi Esfahani, Shahid Sattari, Marzdaran and Boostan-e Laleh on line 6; and Ahang, Basij, Boostan-e Goftegu, Modafean-e Salamat, Helal Ahmar, Varzeshgah-e Takhti, Chehel Tan-e Doulab and Beryanak on line 7. Sarbaz is shown with construction styling in the schematic; the historical opening report below is more recent evidence of an opening. The schematic also uses the shortened name Kohsar for Shahid Arman Aliverdi.
 
-These are **name-only** matches, not geographic matches. Several still have large first-map position discrepancies, and their map entries remain on the follow-up list. The five objects still deferred are Rajaei Shahr, Shahid Soltani, Chaharrah Taleghani, 45 Metri Golshahr and Chahardangeh; the schematic did not provide an accepted name match for them in this review. Their inclusion in this extract is not proof that they belong to the selected operational network.
+These were recorded as **name-only** matches, not geographic matches; Palayeshgah has since also been matched to an old-name map point. Several still have large first-map position discrepancies, and their map entries remain on the follow-up list. The five objects still deferred are Rajaei Shahr, Shahid Soltani, Chaharrah Taleghani, 45 Metri Golshahr and Chahardangeh; the schematic did not provide an accepted name match for them in this review. Their inclusion in this extract is not proof that they belong to the selected operational network.
 
 ## Five unmatched objects: network and construction review
 
@@ -77,6 +78,12 @@ These reports establish historical station openings or announced passenger servi
 - **Marzdaran, Shahid Ashrafi Esfahani and Shahid Sattari** ([8890549263](https://www.openstreetmap.org/node/8890549263), [14072135586](https://www.openstreetmap.org/node/14072135586), [14065945232](https://www.openstreetmap.org/node/14065945232)): a [2021 report quoting the metro company's manager](https://samafile.ir/fa/news/1400/02/25/2503653/) describes Marzdaran's opening and the earlier opening of the other two. Their map-to-stop separations are 284 m, 281 m and 599 m respectively.
 - **Boostan-e Laleh** ([way 1169531671](https://www.openstreetmap.org/way/1169531671)): a [2023 report quoting the line 6 project manager](https://www.sarkhat.com/fa/group/iwgfbq/) announced its opening with adjacent stations. Its map-to-stop separation is 369 m; the report is an announcement, not proof of the actual opening date.
 - **Sarbaz-e Vatan** ([node 14060820580](https://www.openstreetmap.org/node/14060820580)): a [2026 opening report](https://nournews.ir/fa/news/268656/) identifies the line 6 station between Imam Hossein and Bahar Shiraz; map-to-stop separation is 300 m.
+
+## Historical names and collisions
+
+The first map's باقرشهر point is approximately 101 m from a route-stop position associated with Palayeshgah; [a station history](https://en.wikipedia.org/wiki/Palayeshgah_Metro_Station) describes باقرشهر as Palayeshgah's former name. The distinct station شاهد–باقرشهر also includes باقرشهر in its current name. Retain the old name as a sourced search alias for Palayeshgah when the data is accepted, but allow searches for باقرشهر to return both distinct stations with their current display names. Do not merge them or infer present access from this name comparison.
+
+A [2021 Farab opening report](https://www.farab.com/fa/%D8%AF%D9%88-%D8%A7%DB%8C%D8%B3%D8%AA%DA%AF%D8%A7%D9%87-%D9%85%D9%8A%D8%AF%D8%A7%D9%86-%D9%82%DB%8C%D8%A7%D9%85-%D9%88-%D8%AF%D9%88%D9%84%D8%A7%D8%A8-%D8%AF%D8%B1-%D8%AE%D8%B7-7-%D9%85%D8%AA%D8%B1/) calls a line 7 station Dolab (Meydan Shahid Mahallati). This supports a name clue for the first map's میدان شهید محلاتی and the schematic's چهل تن دولاب, but their map-to-stop separation is 344 m; retain the location case for follow-up and confirm the exact identity before accepting that alias.
 
 ## Historical name to retain
 

@@ -122,7 +122,7 @@ node,14061094940,نوبنیاد,Nobonyad,name_and_nearby_position_match,3,ایس
 node,5162910441,نیرو هوایی,Nirou Havayi metro station,manual_alias_and_nearby_position_match,4,ایستگاه مترو نیروی هوایی,19,operational status; service; entrances; source independence
 node,3784645954,هلال احمر,Helal Ahmar metro station,schematic_name_only,7,user-supplied schematic: هلال احمر,,location; operational status; service; entrances; source independence
 node,13817588094,ورزشگاه تختی,Varzeshgah-e Takhti,schematic_name_only,7,user-supplied schematic: ورزشگاه تختی,,location; operational status; service; entrances; source independence
-node,11281445852,پالایشگاه,Palayeshgah,schematic_name_only,1,user-supplied schematic: پالایشگاه,,location; operational status; service; entrances; source independence
+node,11281445852,پالایشگاه,Palayeshgah,manual_alias_and_nearby_position_match,1,user-supplied schematic: پالایشگاه; first map: ایستگاه مترو باقرشهر,101,operational status; service; entrances; historical name collision; source independence
 node,4396461099,پانزده خرداد,Panzdah-e Khordad,name_and_nearby_position_match,1,ایستگاه مترو پانزده خرداد‎,41,operational status; service; entrances; source independence
 node,13380425818,پایانه جنوب,Payaneh Jonoub,name_and_nearby_position_match,1,ایستگاه مترو پایانه جنوب,13,operational status; service; entrances; source independence
 node,14075125227,پیروزی,Pirouzi metro station,name_and_nearby_position_match,4,ایستگاه مترو پیروزی,10,operational status; service; entrances; source independence

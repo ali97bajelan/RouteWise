@@ -1,5 +1,4 @@
 line,map_name,nearest_osm,nearest_name,distance_m,reason
-1,ایستگاه مترو باقرشهر,node/11281445852,پالایشگاه,101,name differs
 1,ایستگاه مترو واوان,node/5212515304,شهر آفتاب,11106,distance exceeds 200 m; name or identity needs review
 1,فرودگاه بین المللی امام خمینی,node/5162855464,فرودگاه امام خمینی(ره),181,name differs
 3,ایستگاه مترو نیاوران,node/8738914819,اقدسیه,1325,distance exceeds 200 m; name or identity needs review
@@ -24,7 +23,7 @@ line,map_name,nearest_osm,nearest_name,distance_m,reason
 6,پایانه مترو شهدای کن (سولقان)‎,node/13230283736,شهید آرمان علی وردی,450,distance exceeds 200 m; name or identity needs review
 7,پایانه مترو ورزشگاه تختی‎,node/13817588094,ورزشگاه تختی,389,distance exceeds 200 m; name or identity needs review
 7,ایستگاه مترو بسیج,node/11750922029,بسیج,221,distance exceeds 200 m; name or identity needs review
-7,ایستگاه مترو میدان شهید محلاتی‎,node/14059828792,چهل تن دولاب,344,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو میدان شهید محلاتی‎,node/14059828792,چهل تن دولاب,344,historical Dolab / Meydan Shahid Mahallati naming clue; candidate Chehel Tan Doulab; 344 m position discrepancy unresolved
 7,ایستگاه مترو مخبر,node/13284688255,شهدای هفده شهریور,667,distance exceeds 200 m; name or identity needs review
 7,ایستگاه مترو آهنگ,node/14075125225,آهنگ,704,distance exceeds 200 m; name or identity needs review
 7,ایستگاه مترو وحدت اسلامی,node/11417020371,مهدیه,677,distance exceeds 200 m; name or identity needs review

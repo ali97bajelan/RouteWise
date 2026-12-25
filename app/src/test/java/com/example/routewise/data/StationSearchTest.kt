@@ -20,6 +20,12 @@ class StationSearchTest {
         }
     }
 
+    @Test fun sharedHistoricalAndCurrentNameReturnsBothStations() {
+        val formerName = station.copy(id = "a", nameFa = "پالایشگاه", aliases = listOf("باقرشهر"))
+        val currentName = station.copy(id = "b", nameFa = "شاهد - باقرشهر", aliases = emptyList())
+        assertEquals(listOf(formerName, currentName), searchStations(listOf(formerName, currentName), "باقرشهر"))
+    }
+
     @Test fun normalizesPersianAndArabicVariantsAndRejectsEmptyQuery() {
         assertEquals(listOf(station), searchStations(listOf(station), "باقر\u200cخان"))
         val variant = station.copy(aliases = listOf("کریم"))
