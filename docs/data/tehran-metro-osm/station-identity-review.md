@@ -21,6 +21,18 @@ Eight previously deferred map entries were associated with seven OSM station obj
 | [14064336782](https://www.openstreetmap.org/node/14064336782) | Jannat Abad / Ayatollah Kashani, line 6: the [city council naming report](https://www.sarkhat.com/fa/news/146967834/) places the station at the Jannat Abad South intersection; the map uses the area name | 72 m |
 | [14064708967](https://www.openstreetmap.org/node/14064708967) | Shahid Abshenasan / Shohada-ye Kan, line 6: the [line 6 project manager](https://www.sarkhat.com/fa/news/146969923/) used Abshenasan and Shohada-ye Kan for the same planned station | 7 m |
 
+## User-supplied network schematic
+
+On 2026-12-25 a second map was supplied as an image in the conversation. It bears Tehran Urban & Suburban Railway Operation Co. branding, but the image's original URL, publication date, edition and redistribution rights were not supplied or independently confirmed. It is a schematic: positions and distances on the drawing are not geographic evidence. Its legend marks dotted circles or outlines as under construction. Its symbols describe that edition and do not prove present-day service. The image is not included in this repository.
+
+The schematic provides the following name and network evidence for deferred cases:
+
+- It shows distinct line 4 stations for Mehrabad terminals **1 & 2** and **4 & 6**. The extract also has separate station nodes [11417054161](https://www.openstreetmap.org/node/11417054161) and [11417054143](https://www.openstreetmap.org/node/11417054143). The nearest-point results for the map's 4 & 6 entries instead point to the 1 & 2 station; they must not be accepted as associations. The name candidate and unresolved location check are recorded in the follow-up list.
+- It shows **Shahr-e Ziba** and **Shahran** as distinct line 6 stations, and **Helal Ahmar** and **Beryanak** as distinct line 7 stations. The nearest-point result chose the latter in each pair. The follow-up now identifies the corresponding OSM name candidates [14072135587](https://www.openstreetmap.org/node/14072135587) and [3784645954](https://www.openstreetmap.org/node/3784645954); the map-point distance to those candidates has not been measured in this review.
+- Its line 5 shows Shahid Fakhrizadeh and Shahid Sepahbod Ghasem Soleimani beyond Golshahr; the first supplied map's line 5 layer stops at Golshahr. This supports reviewing those named extension stations; the schematic does not establish current stopping patterns or whether a change of trains is needed.
+- It shows **Vavan** on line 1 and **Cheshmeh Ali**, **Ebn-e Babviyeh** and the southern Hazrat Abdolazim extension on line 6 with construction styling. It also shows **Sarbaz** with construction styling, whereas the later [2026 opening report](https://nournews.ir/fa/news/268656/) identifies Sarbaz-e Vatan as opened. These differences illustrate why the drawing cannot be used alone as a current operational inventory. No current status is inferred for the other stations.
+- It identifies line 7 **Modafean-e Salamat** and line 6 **Maryam-e Moghaddas (Shahid Nejatollahi)**. Preserve the documented earlier names as search aliases, subject to source review. The Baqerkhan map-point discrepancy remains unresolved.
+
 ## Historical opening evidence for deferred cases
 
 These reports establish historical station openings or announced passenger service by name, not that the map coordinates are correct or that the stations are operating today. Their location discrepancies remain in the follow-up list; obtain current operator and entrance information before using them for directions.
