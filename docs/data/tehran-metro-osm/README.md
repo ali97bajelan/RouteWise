@@ -8,7 +8,7 @@ All coordinate columns are WGS84 decimal degrees, in **latitude, longitude** ord
 
 The [2026-12-25 validation review](validation-review-2026-12-25.md) records a limited comparison of line 5 candidates, source dependencies, and remaining operational and entrance evidence gaps.
 
-The [station identity comparison](station-identity-review.md) separates straightforward map/name matches from cases deferred for follow-up. Operational status and access remain unverified.
+The [station identity comparison](station-identity-review.md) separates straightforward map/name matches from cases deferred for follow-up. The [interchange review](interchange-review.md) compares shared station candidates and schematic transfer symbols. Operational status and access remain unverified.
 
 ## Files
 

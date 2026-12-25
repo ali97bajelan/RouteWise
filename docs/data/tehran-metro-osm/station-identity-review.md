@@ -240,6 +240,37 @@ The table follows the schematic from Kohsar toward Shohada-ye Dowlat Abad. The s
 | کیان شهر | [node 8273593826](https://www.openstreetmap.org/node/8273593826) | Line 6 name and position match |
 | شهدای دولت آباد | [node 6390530105](https://www.openstreetmap.org/node/6390530105) | Schematic name only; location unresolved |
 
+## Line 7 station-by-station name comparison
+
+The selected OSM line 7 route stops reference the 22 station candidates below, and their names appear on the user-supplied schematic. Fourteen have a line 7 name-and-position match in the first-map screening; eight have schematic name evidence only. The first-map location discrepancies for those eight remain on the follow-up list. The mapped ways for Towhid and Beryanak represent station areas; their boundary vertices are not station entrances or representative coordinates.
+
+The table follows the schematic from Meydan-e Ketab toward Varzeshgah-e Takhti. The schematic marks Takhti as under construction, while a later opening report is recorded below. It also depicts the line 6 side of the Shohada-ye Hefdah-e Shahrivar interchange with construction styling. Neither the schematic nor historical opening reports establish current operation, transfer access or train service. The two maps' source independence and the OSM stop-to-station associations remain unverified.
+
+| Station name | Candidate OSM station object | First-map comparison |
+| --- | --- | --- |
+| میدان کتاب | [node 14075284477](https://www.openstreetmap.org/node/14075284477) | Line 7 name and position match |
+| شهید دادمان | [node 14075284476](https://www.openstreetmap.org/node/14075284476) | Line 7 name and position match |
+| میدان صنعت | [node 14075284475](https://www.openstreetmap.org/node/14075284475) | Line 7 name and position match |
+| برج میلاد تهران | [node 12157511978](https://www.openstreetmap.org/node/12157511978) | Line 7 name and position match |
+| بوستان گفتگو | [node 14075284474](https://www.openstreetmap.org/node/14075284474) | Schematic name only; location unresolved |
+| دانشگاه تربیت مدرس | [node 5190423568](https://www.openstreetmap.org/node/5190423568) | Line 7 name and position match |
+| مدافعان سلامت | [node 14075053790](https://www.openstreetmap.org/node/14075053790) | Schematic name only; first-map old-name location unresolved |
+| توحید | [way 671794339](https://www.openstreetmap.org/way/671794339) | Line 7 name and stop-position match |
+| شهید نواب صفوی | [node 5165422503](https://www.openstreetmap.org/node/5165422503) | Line 7 name and position match |
+| رودکی | [node 5165422504](https://www.openstreetmap.org/node/5165422504) | Line 7 name and position match |
+| کمیل | [node 5190423570](https://www.openstreetmap.org/node/5190423570) | Line 7 name and position match |
+| بریانک | [way 678594658](https://www.openstreetmap.org/way/678594658) | Schematic name only; location unresolved |
+| هلال احمر | [node 3784645954](https://www.openstreetmap.org/node/3784645954) | Schematic name only; location unresolved |
+| مهدیه | [node 11417020371](https://www.openstreetmap.org/node/11417020371) | Line 7 name and position match |
+| میدان محمدیه | [node 6737096941](https://www.openstreetmap.org/node/6737096941) | Line 7 name and position match |
+| مولوی | [node 14071125007](https://www.openstreetmap.org/node/14071125007) | Line 7 name and position match |
+| میدان قیام | [node 14059862414](https://www.openstreetmap.org/node/14059862414) | Line 7 name and position match |
+| شهدای هفده شهریور | [node 13284688255](https://www.openstreetmap.org/node/13284688255) | Line 7 name and position match |
+| چهل تن دولاب | [node 14059828792](https://www.openstreetmap.org/node/14059828792) | Schematic name only; first-map name and location unresolved |
+| آهنگ | [node 14075125225](https://www.openstreetmap.org/node/14075125225) | Schematic name only; location unresolved |
+| بسیج | [node 11750922029](https://www.openstreetmap.org/node/11750922029) | Schematic name only; location unresolved |
+| ورزشگاه تختی | [node 13817588094](https://www.openstreetmap.org/node/13817588094) | Schematic name only; location unresolved |
+
 ## Historical opening evidence for deferred cases
 
 These reports establish historical station openings or announced passenger service by name, not that the map coordinates are correct or that the stations are operating today. Their location discrepancies remain in the follow-up list; obtain current operator and entrance information before using them for directions.
