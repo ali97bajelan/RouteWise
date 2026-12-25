@@ -1,7 +1,7 @@
 line,map_name,nearest_osm,nearest_name,distance_m,reason
-1,ایستگاه مترو واوان,node/5212515304,شهر آفتاب,11106,distance exceeds 200 m; name or identity needs review
+1,ایستگاه مترو واوان,node/5212515304,شهر آفتاب,11106,distance exceeds 200 m; name or identity needs review; 2026 report describes incomplete station project; current status unconfirmed
 1,فرودگاه بین المللی امام خمینی,node/5162855464,فرودگاه امام خمینی(ره),181,name differs
-3,ایستگاه مترو نیاوران,node/8738914819,اقدسیه,1325,distance exceeds 200 m; name or identity needs review
+3,ایستگاه مترو نیاوران,node/8738914819,اقدسیه,1325,distance exceeds 200 m; name or identity needs review; 2018 report describes planned branch; current status unconfirmed
 3,ایستگاه مترو باهنر,node/8738914819,اقدسیه,2491,distance exceeds 200 m; name or identity needs review
 4,ایستگاه مترو ارم سبز,node/5602579936,ارم سبز,517,distance exceeds 200 m; name or identity needs review
 4,ایستگاه مترو پایانه 1 و 2 فرودگاه مهرآباد‎,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,503,distance exceeds 200 m; name or identity needs review
@@ -21,13 +21,13 @@ line,map_name,nearest_osm,nearest_name,distance_m,reason
 6,ایستگاه مترو شهید ستاری,node/14065945232,شهید ستاری,599,distance exceeds 200 m; name or identity needs review
 6,ایستگاه مترو شهرزیبا,node/14064708968,شهران,411,Nearest stop differs; name candidate node/14072135587; distance to candidate stop 744 m; location unresolved
 6,پایانه مترو شهدای کن (سولقان)‎,node/13230283736,شهید آرمان علی وردی,450,distance exceeds 200 m; name or identity needs review
-7,پایانه مترو ورزشگاه تختی‎,node/13817588094,ورزشگاه تختی,389,distance exceeds 200 m; name or identity needs review
+7,پایانه مترو ورزشگاه تختی‎,node/13817588094,ورزشگاه تختی,389,distance exceeds 200 m; name or identity needs review; 2026 opening reported; location unresolved
 7,ایستگاه مترو بسیج,node/11750922029,بسیج,221,distance exceeds 200 m; name or identity needs review
 7,ایستگاه مترو میدان شهید محلاتی‎,node/14059828792,چهل تن دولاب,344,historical Dolab / Meydan Shahid Mahallati naming clue; candidate Chehel Tan Doulab; 344 m position discrepancy unresolved
-7,ایستگاه مترو مخبر,node/13284688255,شهدای هفده شهریور,667,distance exceeds 200 m; name or identity needs review
-7,ایستگاه مترو آهنگ,node/14075125225,آهنگ,704,distance exceeds 200 m; name or identity needs review
-7,ایستگاه مترو وحدت اسلامی,node/11417020371,مهدیه,677,distance exceeds 200 m; name or identity needs review
-7,ایستگاه مترو هلال احمر,way/678594658,بریانک,272,Nearest stop differs; name candidate node/3784645954; distance to candidate stop 552 m; location unresolved
-7,ایستگاه مترو بریانک,way/678594658,بریانک,458,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو مخبر,node/13284688255,شهدای هفده شهریور,667,distance exceeds 200 m; name or identity needs review; name also appears on BRT line 2; metro identity unconfirmed
+7,ایستگاه مترو آهنگ,node/14075125225,آهنگ,704,distance exceeds 200 m; name or identity needs review; 2021 opening reported; location unresolved
+7,ایستگاه مترو وحدت اسلامی,node/11417020371,مهدیه,677,distance exceeds 200 m; name or identity needs review; name also appears on BRT line 2; metro identity unconfirmed
+7,ایستگاه مترو هلال احمر,way/678594658,بریانک,272,Nearest stop differs; name candidate node/3784645954; distance to candidate stop 552 m; 2019 opening reported; location unresolved
+7,ایستگاه مترو بریانک,way/678594658,بریانک,458,distance exceeds 200 m; name or identity needs review; 2018 reopening reported; location unresolved
 7,ایستگاه مترو باقرخان,node/14075053790,مدافعان سلامت,427,distance exceeds 200 m; name or identity needs review
-7,ایستگاه مترو بوستان گفتگو,node/14075284474,بوستان گفتگو,391,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو بوستان گفتگو,node/14075284474,بوستان گفتگو,391,distance exceeds 200 m; name or identity needs review; 2022 opening reported; location unresolved

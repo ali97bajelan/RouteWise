@@ -79,6 +79,28 @@ These reports establish historical station openings or announced passenger servi
 - **Boostan-e Laleh** ([way 1169531671](https://www.openstreetmap.org/way/1169531671)): a [2023 report quoting the line 6 project manager](https://www.sarkhat.com/fa/group/iwgfbq/) announced its opening with adjacent stations. Its map-to-stop separation is 369 m; the report is an announcement, not proof of the actual opening date.
 - **Sarbaz-e Vatan** ([node 14060820580](https://www.openstreetmap.org/node/14060820580)): a [2026 opening report](https://nournews.ir/fa/news/268656/) identifies the line 6 station between Imam Hossein and Bahar Shiraz; map-to-stop separation is 300 m.
 
+## Unmatched map labels: project and mode checks
+
+These first-map entries remain in [map-station-follow-up.csv](map-station-follow-up.csv); the distances there are to the nearest selected OSM route stop, not proof that it is the same station.
+
+- **Vavan, line 1:** the user-supplied schematic marks Vavan as under construction. An [October 2026 Tasnim report](https://www.samafile.ir/fa/news/1405/07/28/3727252/%D8%A7%DB%8C%D8%B3%D8%AA%DA%AF%D8%A7%D9%87-%D9%88%D8%A7%D9%88%D8%A7%D9%86-%D8%AD%D9%84%D9%82%D9%87-%DA%AF%D9%85%D8%B4%D8%AF%D9%87-%D9%85%D8%AA%D8%B1%D9%88%DB%8C-%D8%AA%D9%87%D8%B1%D8%A7%D9%86-%D9%BE%D8%B1%D9%86%D8%AF) describes the station project as incomplete. Its 11,106 m nearest-stop result is not a match; do not add Vavan as an operational stop without current confirmation.
+- **Niavaran, line 3:** a [2018 report quoting the metro company's manager](https://www.sarpoosh.com/society/city-village/city-village971005428.html) discusses a proposed branch and work at a planned Niavaran station. It does not establish present service, the map point's identity, or the status of the separate Bahonar label. Keep both entries for review.
+- **Mokhber and Vahdat-e Eslami, labeled line 7 on the first map:** a [third-party BRT line 2 list](https://reylo.ir/brt-line/tehran-brt-line-2/) contains both names as bus stops. This suggests a possible mode-label mix-up, but does not prove what the first-map points represent. Neither should be assigned to the nearby metro station by proximity alone.
+
+The BRT source reports using open city map data; independence from OSM is unknown. No coordinates or service schedules were imported from these sources. Confirm present station and service status with the operator before including these labels in the operational metro graph.
+
+## Line 7 historical opening evidence
+
+The following sources record historical openings or reopening by station name. They do not establish that a particular OSM object or map point is correct, that the entrance is accessible, or that passenger service is currently running. The map-location discrepancies remain in [map-station-follow-up.csv](map-station-follow-up.csv).
+
+| Station candidate | Historical evidence | Map-to-stop separation |
+| --- | --- | --- |
+| [Varzeshgah-e Takhti](https://www.openstreetmap.org/node/13817588094) | A [May 2026 opening report](https://agah.news/news/248104/detail) quotes the mayor on the station's opening. The supplied schematic shows it with construction styling, so the schematic alone cannot establish the later status. | 389 m to this named candidate |
+| [Ahang](https://www.openstreetmap.org/node/14075125225) | A [2021 Farab report](https://www.farab.com/fa/wp-content/uploads/2021/06/No73-Magazine-2.pdf#page=10) quotes the metro company's manager describing Ahang as made available to passengers. | 704 m to this named candidate |
+| [Boostan-e Goftegu](https://www.openstreetmap.org/node/14075284474) | A [2022 report](https://spnfa.ir/20220317/%D9%BE%D8%B0%DB%8C%D8%B1%D8%B4-%D9%85%D8%B3%D8%A7%D9%81%D8%B1-%D8%AF%D8%B1-%D8%A7%DB%8C%D8%B3%D8%AA%DA%AF%D8%A7%D9%87-%D8%AC%D8%AF%DB%8C%D8%AF-%D8%A8%D9%88%D8%B3%D8%AA%D8%A7%D9%86-%DA%AF%D9%81%D8%AA%DA%AF%D9%88-%D9%85%D8%AA%D8%B1%D9%88%DB%8C-%D8%AA%D9%87%D8%B1%D8%A7%D9%86--%D8%A2%D8%BA%D8%A7%D8%B2-%D8%B4%D8%AF-10444246.html) quotes the operating company's manager on its opening and passenger service. | 391 m to this named candidate |
+| [Beryanak](https://www.openstreetmap.org/way/678594658) | [UrbanRail's line chronology](https://www.urbanrail.net/as/ir/tehr/tehran.htm) lists Beryanak among stations reopened in July 2018. | 458 m to an associated stop position |
+| [Helal Ahmar](https://www.openstreetmap.org/node/3784645954) | A [2019 Farab report](https://www.farab.com/fa/wp-content/uploads/2019/06/63.pdf#page=7) describes its opening. | 552 m to this named candidate; the 272 m nearest stop belongs to a different candidate |
+
 ## Historical names and collisions
 
 The first map's باقرشهر point is approximately 101 m from a route-stop position associated with Palayeshgah; [a station history](https://en.wikipedia.org/wiki/Palayeshgah_Metro_Station) describes باقرشهر as Palayeshgah's former name. The distinct station شاهد–باقرشهر also includes باقرشهر in its current name. Retain the old name as a sourced search alias for Palayeshgah when the data is accepted, but allow searches for باقرشهر to return both distinct stations with their current display names. Do not merge them or infer present access from this name comparison.
