@@ -1,0 +1,11 @@
+# Metro dataset staging contract
+
+The Kotlin version 1 model in `app/src/main/java/com/example/routewise/data/MetroDataset.kt` defines a staging contract for future dataset ingestion. No operational Tehran data is included, and the fixture demonstration does not consume this model. The wire format, generator, Room representation and upgrade procedure are not implemented.
+
+Metadata records the schema version, a dataset version and generation instant. Source records retain an identifier, URL, licence description and extraction instant; every data record references at least one source. These fields record claims about provenance and do not establish permission or accuracy. Review original source terms and ODbL obligations before distribution.
+
+Stations have WGS84 latitude and longitude, Persian and optional English names, and an explicit operational status. Entrances refer to physical stations and use an explicit accessibility status. Lines have optional colors; directed patterns provide optional direction labels and ordered station IDs. Ride records connect consecutive stops on a pattern; transfers refer to directed pattern/station states. Ride and transfer durations are nullable, with present values labeled sourced, estimated or synthetic; estimates require a written assumption and all values retain source references.
+
+Service timing may specify a local window, days of week, inclusive validity dates and a headway. Missing values mean unknown, not unrestricted service. Window times use Asia/Tehran; a window ending before it starts crosses midnight, and equal endpoints are rejected as ambiguous. A headway is positive seconds, not a claim about exact departures. Operational status and accessibility marked unknown must not be treated as affirmative.
+
+`validateStructure()` catches malformed IDs, coordinates, references, directed ride ordering, duplicate edges, invalid durations, and invalid timing ranges. It does not establish real-world status, access, source rights, network completeness, connectivity or legitimate disconnected services. A successful structural check is **not** permission to import or route with a dataset. Future validation must explicitly address complete coverage, verified operating status and source review, including cross-station transfers and production exclusion of synthetic values.
