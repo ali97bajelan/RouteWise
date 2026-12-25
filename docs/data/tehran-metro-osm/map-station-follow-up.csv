@@ -6,9 +6,9 @@ line,map_name,nearest_osm,nearest_name,distance_m,reason
 3,ایستگاه مترو باهنر,node/8738914819,اقدسیه,2491,distance exceeds 200 m; name or identity needs review
 4,ایستگاه مترو ارم سبز,node/5602579936,ارم سبز,517,distance exceeds 200 m; name or identity needs review
 4,ایستگاه مترو پایانه 1 و 2 فرودگاه مهرآباد‎,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,503,distance exceeds 200 m; name or identity needs review
-4,ایستگاه مترو پایانه 4 و 6 فرودگاه مهرآباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,285,Nearest stop differs; name candidate node/11417054143; distance to candidate not established
+4,ایستگاه مترو پایانه 4 و 6 فرودگاه مهرآباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,285,Nearest stop differs; name candidate node/11417054143; distance to candidate stop 846 m; location unresolved
 4,ترمینال 1 و 2 فرودگاه مهراباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,529,distance exceeds 200 m; name or identity needs review
-4,ترمینال 4 و 6 فرودگاه مهراباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,358,Nearest stop differs; name candidate node/11417054143; distance to candidate not established
+4,ترمینال 4 و 6 فرودگاه مهراباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,358,Nearest stop differs; name candidate node/11417054143; distance to candidate stop 868 m; location unresolved
 6,ایستگاه مترو حضرت عبدالعظیم,node/6390530105,شهدای دولت آباد,4571,distance exceeds 200 m; name or identity needs review
 6,ایستگاه مترو ابن بابویه,node/6390530105,شهدای دولت آباد,2555,distance exceeds 200 m; name or identity needs review
 6,ایستگاه مترو دولت آباد,node/6390530105,شهدای دولت آباد,1573,distance exceeds 200 m; name or identity needs review
@@ -20,7 +20,7 @@ line,map_name,nearest_osm,nearest_name,distance_m,reason
 6,ایستگاه مترو مرزداران,node/8890549263,مرزداران,284,distance exceeds 200 m; name or identity needs review
 6,ایستگاه مترو اشرفی اصفهانی,node/14072135586,شهید اشرفی اصفهانی,281,distance exceeds 200 m; name or identity needs review
 6,ایستگاه مترو شهید ستاری,node/14065945232,شهید ستاری,599,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو شهرزیبا,node/14064708968,شهران,411,Nearest stop differs; name candidate node/14072135587; distance to candidate not established
+6,ایستگاه مترو شهرزیبا,node/14064708968,شهران,411,Nearest stop differs; name candidate node/14072135587; distance to candidate stop 744 m; location unresolved
 6,پایانه مترو شهدای کن (سولقان)‎,node/13230283736,شهید آرمان علی وردی,450,distance exceeds 200 m; name or identity needs review
 7,پایانه مترو ورزشگاه تختی‎,node/13817588094,ورزشگاه تختی,389,distance exceeds 200 m; name or identity needs review
 7,ایستگاه مترو بسیج,node/11750922029,بسیج,221,distance exceeds 200 m; name or identity needs review
@@ -28,7 +28,7 @@ line,map_name,nearest_osm,nearest_name,distance_m,reason
 7,ایستگاه مترو مخبر,node/13284688255,شهدای هفده شهریور,667,distance exceeds 200 m; name or identity needs review
 7,ایستگاه مترو آهنگ,node/14075125225,آهنگ,704,distance exceeds 200 m; name or identity needs review
 7,ایستگاه مترو وحدت اسلامی,node/11417020371,مهدیه,677,distance exceeds 200 m; name or identity needs review
-7,ایستگاه مترو هلال احمر,way/678594658,بریانک,272,Nearest stop differs; name candidate node/3784645954; distance to candidate not established
+7,ایستگاه مترو هلال احمر,way/678594658,بریانک,272,Nearest stop differs; name candidate node/3784645954; distance to candidate stop 552 m; location unresolved
 7,ایستگاه مترو بریانک,way/678594658,بریانک,458,distance exceeds 200 m; name or identity needs review
 7,ایستگاه مترو باقرخان,node/14075053790,مدافعان سلامت,427,distance exceeds 200 m; name or identity needs review
 7,ایستگاه مترو بوستان گفتگو,node/14075284474,بوستان گفتگو,391,distance exceeds 200 m; name or identity needs review
