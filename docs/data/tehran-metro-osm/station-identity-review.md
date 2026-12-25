@@ -50,6 +50,141 @@ These five remain deferred: matching a reported name to a geographic OSM object 
 
 The sources above are linked for review; their reuse licences, current operational schedules and the stations' entrance access are not established. The dated opening reports do not establish uninterrupted service today.
 
+## Line 1 station-by-station name comparison
+
+The selected OSM line 1 route stops reference the 32 station objects below, and their names appear on the user-supplied schematic. Thirty-one have line 1 name-and-position matches in the first-map screening; Shahr-e Parand has schematic name evidence only. The schematic depicts a branch toward the airport and Parand, as well as Vavan with construction styling. Vavan is not among the selected route-stop candidates and remains on the follow-up list. The station named پالایشگاه previously carried the name باقرشهر, which is also part of the distinct current name شاهد–باقرشهر; retain this ambiguity for search rather than merging the stations.
+
+The table follows the schematic's main corridor from Tajrish to Kahrizak, then lists the three selected branch candidates. The schematic does not establish geographic location, current service, through trains, transfers, schedules or entrance access. The sources' independence is unknown and the mapped stop-area associations remain unverified.
+
+| Station name | Candidate OSM station object | First-map comparison |
+| --- | --- | --- |
+| تجریش | [node 13381264374](https://www.openstreetmap.org/node/13381264374) | Line 1 name and position match |
+| قیطریه | [node 13381264373](https://www.openstreetmap.org/node/13381264373) | Line 1 name and position match |
+| شهید صدر | [node 13381123770](https://www.openstreetmap.org/node/13381123770) | Line 1 name and position match |
+| قلهک | [node 2169380700](https://www.openstreetmap.org/node/2169380700) | Line 1 name and position match |
+| دکتر شریعتی | [node 13381123759](https://www.openstreetmap.org/node/13381123759) | Line 1 name and position match |
+| میرداماد | [node 13381123758](https://www.openstreetmap.org/node/13381123758) | Line 1 name and position match |
+| شهید حقانی | [node 13381123745](https://www.openstreetmap.org/node/13381123745) | Line 1 name and position match |
+| شهید همت | [node 660658572](https://www.openstreetmap.org/node/660658572) | Line 1 name and position match |
+| مصلی امام خمینی | [node 13381123730](https://www.openstreetmap.org/node/13381123730) | Line 1 name and position match |
+| شهید بهشتی | [node 5540220849](https://www.openstreetmap.org/node/5540220849) | Line 1 name and position match |
+| شهید مفتح | [node 13381123725](https://www.openstreetmap.org/node/13381123725) | Line 1 name and position match |
+| شهدای هفتم تیر | [node 5183508081](https://www.openstreetmap.org/node/5183508081) | Line 1 name and position match |
+| آیت‌الله طالقانی | [node 13380785625](https://www.openstreetmap.org/node/13380785625) | Line 1 name and position match |
+| دروازه دولت | [node 5188247275](https://www.openstreetmap.org/node/5188247275) | Line 1 name and position match |
+| سعدی | [node 13380785610](https://www.openstreetmap.org/node/13380785610) | Line 1 name and position match |
+| امام خمینی | [node 5186262276](https://www.openstreetmap.org/node/5186262276) | Line 1 name and position match |
+| پانزده خرداد | [node 4396461099](https://www.openstreetmap.org/node/4396461099) | Line 1 name and position match |
+| خیام | [node 5162855447](https://www.openstreetmap.org/node/5162855447) | Line 1 name and position match |
+| میدان محمدیه | [node 6737096941](https://www.openstreetmap.org/node/6737096941) | Line 1 name and position match |
+| شوش | [node 13380425834](https://www.openstreetmap.org/node/13380425834) | Line 1 name and position match |
+| پایانه جنوب | [node 13380425818](https://www.openstreetmap.org/node/13380425818) | Line 1 name and position match |
+| شهید بخارایی | [node 13380425728](https://www.openstreetmap.org/node/13380425728) | Line 1 name and position match |
+| علی آباد | [node 5183513583](https://www.openstreetmap.org/node/5183513583) | Line 1 name and position match |
+| جوانمرد قصاب | [node 13380418873](https://www.openstreetmap.org/node/13380418873) | Line 1 name and position match |
+| شهرری | [node 8907277818](https://www.openstreetmap.org/node/8907277818) | Line 1 name and position match |
+| پالایشگاه | [node 11281445852](https://www.openstreetmap.org/node/11281445852) | First-map former-name and position match |
+| شاهد–باقرشهر | [node 5162855462](https://www.openstreetmap.org/node/5162855462) | Line 1 name and position match |
+| حرم مطهر امام خمینی | [node 5194776019](https://www.openstreetmap.org/node/5194776019) | Line 1 name and position match |
+| کهریزک | [node 5162855457](https://www.openstreetmap.org/node/5162855457) | Line 1 name and position match |
+| شهر آفتاب | [node 5212515304](https://www.openstreetmap.org/node/5212515304) | Line 1 name and position match |
+| فرودگاه امام خمینی | [node 5162855464](https://www.openstreetmap.org/node/5162855464) | Line 1 station name and position match |
+| شهر پرند | [node 7934844452](https://www.openstreetmap.org/node/7934844452) | Schematic name only; location unresolved |
+
+## Line 2 station-by-station name comparison
+
+The selected OSM line 2 route stops reference the 22 station objects below. Their names appear on the user-supplied schematic, and all 22 also have a line 2 name-and-position match in the separate first-map screening. The table follows the schematic from Farhangsara to Sadeghiyeh; the extract associates track stops with station candidates using mapped stop areas. The schematic is not geographic evidence, the two map sources' independence is unknown, and the first-map proximity match is not an entrance or walking route. This comparison does not establish current operation, service patterns, transfer access or complete network coverage.
+
+| Station name | Candidate OSM station object |
+| --- | --- |
+| فرهنگسرا | [5163103600](https://www.openstreetmap.org/node/5163103600) |
+| تهرانپارس | [5163103601](https://www.openstreetmap.org/node/5163103601) |
+| شهیدان باقری | [5163103599](https://www.openstreetmap.org/node/5163103599) |
+| دانشگاه علم و صنعت | [14058409032](https://www.openstreetmap.org/node/14058409032) |
+| سرسبز | [14058409031](https://www.openstreetmap.org/node/14058409031) |
+| جانبازان | [14058409030](https://www.openstreetmap.org/node/14058409030) |
+| فدک | [14058409029](https://www.openstreetmap.org/node/14058409029) |
+| سبلان | [14058409028](https://www.openstreetmap.org/node/14058409028) |
+| شهید مدنی | [14058409027](https://www.openstreetmap.org/node/14058409027) |
+| امام حسین | [13426743990](https://www.openstreetmap.org/node/13426743990) |
+| دروازه شمیران | [5188341403](https://www.openstreetmap.org/node/5188341403) |
+| بهارستان | [14058409026](https://www.openstreetmap.org/node/14058409026) |
+| ملت | [14058409025](https://www.openstreetmap.org/node/14058409025) |
+| امام خمینی | [5186262276](https://www.openstreetmap.org/node/5186262276) |
+| حسن‌آباد | [14058145515](https://www.openstreetmap.org/node/14058145515) |
+| دانشگاه امام علی | [14058145514](https://www.openstreetmap.org/node/14058145514) |
+| میدان حر | [14058146709](https://www.openstreetmap.org/node/14058146709) |
+| شهید نواب صفوی | [5165422503](https://www.openstreetmap.org/node/5165422503) |
+| شادمان | [5183625750](https://www.openstreetmap.org/node/5183625750) |
+| دانشگاه شریف | [14058145512](https://www.openstreetmap.org/node/14058145512) |
+| طرشت | [14058145513](https://www.openstreetmap.org/node/14058145513) |
+| صادقیه | [5604727197](https://www.openstreetmap.org/node/5604727197) |
+
+## Line 3 station-by-station name comparison
+
+The selected OSM line 3 route stops reference the 25 station candidates below. Their names appear on the user-supplied schematic, and all 25 have a line 3 name-and-position match in the separate first-map screening. The table follows the schematic from Gha'em to Azadegan. Javadiyeh is represented by an OSM **way**; its route-stop association uses a mapped stop area, and its area vertices are not a station coordinate or entrance. Niavaran and Bahonar appear in the first map but not among these selected route-stop candidates; their entries remain on the follow-up list.
+
+The schematic is not geographic evidence, and the independence of the two map sources is unknown. A name-and-position comparison does not establish present operation, full coverage, entrance access, directed service or a walking route.
+
+| Station name | Candidate OSM station object |
+| --- | --- |
+| قائم | [node 5163103598](https://www.openstreetmap.org/node/5163103598) |
+| شهید محلاتی | [node 5163103597](https://www.openstreetmap.org/node/5163103597) |
+| اقدسیه | [node 8738914819](https://www.openstreetmap.org/node/8738914819) |
+| نوبنیاد | [node 14061094940](https://www.openstreetmap.org/node/14061094940) |
+| حسین آباد | [node 14072135591](https://www.openstreetmap.org/node/14072135591) |
+| میدان هروی | [node 3778822187](https://www.openstreetmap.org/node/3778822187) |
+| شهید زین الدین | [node 14072135590](https://www.openstreetmap.org/node/14072135590) |
+| خواجه عبدالله انصاری | [node 3778861787](https://www.openstreetmap.org/node/3778861787) |
+| شهید صیاد شیرازی | [node 14072135588](https://www.openstreetmap.org/node/14072135588) |
+| شهید قدوسی | [node 3778821747](https://www.openstreetmap.org/node/3778821747) |
+| سهروردی | [node 3778861785](https://www.openstreetmap.org/node/3778861785) |
+| شهید بهشتی | [node 5540220849](https://www.openstreetmap.org/node/5540220849) |
+| میرزای شیرازی | [node 8730248893](https://www.openstreetmap.org/node/8730248893) |
+| میدان جهاد | [node 14060804178](https://www.openstreetmap.org/node/14060804178) |
+| میدان حضرت ولی عصر | [node 10760685493](https://www.openstreetmap.org/node/10760685493) |
+| تئاتر شهر | [node 5162910432](https://www.openstreetmap.org/node/5162910432) |
+| منیریه | [node 14084275563](https://www.openstreetmap.org/node/14084275563) |
+| مهدیه | [node 11417020371](https://www.openstreetmap.org/node/11417020371) |
+| راه آهن | [node 3635251445](https://www.openstreetmap.org/node/3635251445) |
+| جوادیه | [way 1041344025](https://www.openstreetmap.org/way/1041344025) |
+| زمزم | [node 14084275564](https://www.openstreetmap.org/node/14084275564) |
+| شهرک شریعتی | [node 14084275565](https://www.openstreetmap.org/node/14084275565) |
+| عبدل آباد | [node 14089610125](https://www.openstreetmap.org/node/14089610125) |
+| نعمت آباد | [node 5165462147](https://www.openstreetmap.org/node/5165462147) |
+| آزادگان | [node 5165462148](https://www.openstreetmap.org/node/5165462148) |
+
+## Line 4 station-by-station name comparison
+
+The selected OSM line 4 route stops reference the 22 station objects below, and their names appear on the user-supplied schematic. The first 18 rows have a line 4 name-and-position match in the separate first-map screening. The remaining four require separate treatment: the first map's line 4 Eram-e Sabz point has a location discrepancy even though its line 5 point matched; Allameh Jafari and the two airport stations have schematic name evidence only. The first-map airport points and line 4 Eram-e Sabz point remain on the follow-up list.
+
+The schematic shows a main corridor and a Mehrabad airport branch around Bimeh. It also shows the planned extension toward Ayatollah Kashani and Chaharbagh with construction styling; those are not among the selected line 4 stop candidates below. This drawing does not establish current service, train patterns, connection paths or operational status. The two way objects are station-area candidates; their boundary vertices are not entrance coordinates. Source independence and exact locations remain unverified.
+
+| Station name | Candidate OSM station object | First-map comparison |
+| --- | --- | --- |
+| شهید کلاهدوز | [node 5162910442](https://www.openstreetmap.org/node/5162910442) | Line 4 name and position match |
+| نیرو هوایی | [node 5162910441](https://www.openstreetmap.org/node/5162910441) | Line 4 name and position match |
+| نبرد | [node 5162910430](https://www.openstreetmap.org/node/5162910430) | Line 4 name and position match |
+| پیروزی | [node 14075125227](https://www.openstreetmap.org/node/14075125227) | Line 4 name and position match |
+| ابن سینا | [node 2169732971](https://www.openstreetmap.org/node/2169732971) | Line 4 name and position match |
+| میدان شهدا | [node 6390530109](https://www.openstreetmap.org/node/6390530109) | Line 4 name and position match |
+| دروازه شمیران | [node 5188341403](https://www.openstreetmap.org/node/5188341403) | Line 4 name and position match |
+| دروازه دولت | [node 5188247275](https://www.openstreetmap.org/node/5188247275) | Line 4 name and position match |
+| فردوسی | [node 13202066659](https://www.openstreetmap.org/node/13202066659) | Line 4 name and position match |
+| تئاتر شهر | [node 5162910432](https://www.openstreetmap.org/node/5162910432) | Line 4 name and position match |
+| میدان انقلاب اسلامی | [node 5162910431](https://www.openstreetmap.org/node/5162910431) | Line 4 name and position match |
+| توحید | [way 671794339](https://www.openstreetmap.org/way/671794339) | Line 4 name and stop-position match |
+| شادمان | [node 5183625750](https://www.openstreetmap.org/node/5183625750) | Line 4 name and position match |
+| دکتر حبیب اله | [node 14065977511](https://www.openstreetmap.org/node/14065977511) | Line 4 name and position match |
+| استاد معین | [way 1314615868](https://www.openstreetmap.org/way/1314615868) | Line 4 name and stop-position match |
+| میدان آزادی | [node 5186234550](https://www.openstreetmap.org/node/5186234550) | Line 4 name and position match |
+| بیمه | [node 5183520307](https://www.openstreetmap.org/node/5183520307) | Line 4 name and position match |
+| شهرک اکباتان | [node 13230313218](https://www.openstreetmap.org/node/13230313218) | Line 4 name and position match |
+| ارم سبز | [node 5602579936](https://www.openstreetmap.org/node/5602579936) | First-map line 5 match; line 4 position unresolved |
+| علامه جعفری | [node 10861347776](https://www.openstreetmap.org/node/10861347776) | Schematic name only; location unresolved |
+| فرودگاه مهرآباد، پایانه ۱ و ۲ | [node 11417054161](https://www.openstreetmap.org/node/11417054161) | Schematic name only; location unresolved |
+| فرودگاه مهرآباد، پایانه ۴ و ۶ | [node 11417054143](https://www.openstreetmap.org/node/11417054143) | Schematic name only; location unresolved |
+
 ## Line 5 station-by-station name comparison
 
 The user-supplied schematic labels each of the following 13 station names on line 5. IDs are candidate OSM station objects, not coordinates extracted from the schematic. The first 11 also have name-and-position matches against the separate Google My Maps screening. The last two are labeled `schematic_name_only` in the station review: that map has no points for them, and the schematic has no geographic coordinates. Names and schematic order do not establish current operation, stop patterns, through service or entrance access; those remain open for every row. The schematic's publication date and source independence remain unknown.
@@ -69,6 +204,41 @@ The user-supplied schematic labels each of the following 13 station names on lin
 | گلشهر | [5602562105](https://www.openstreetmap.org/node/5602562105) | Name and first-map position match |
 | شهید فخری زاده | [11737927451](https://www.openstreetmap.org/node/11737927451) | Schematic name only; location unresolved |
 | شهید قاسم سلیمانی | [5230301190](https://www.openstreetmap.org/node/5230301190) | Schematic name only; location unresolved |
+
+## Line 6 station-by-station name comparison
+
+The selected OSM line 6 route stops reference the 26 station candidates below, and their names appear on the user-supplied schematic. Seventeen have a line 6 name-and-position match in the first-map screening; nine have schematic name evidence only. Several first-map points for the latter have substantial location discrepancies and remain in the follow-up list. An OSM way, Boostan-e Laleh, is a mapped area rather than a representative coordinate or entrance.
+
+The table follows the schematic from Kohsar toward Shohada-ye Dowlat Abad. The schematic also depicts a construction-marked line 6 interchange at Shohada-ye Hefdah-e Shahrivar and a construction-marked southern extension; these are not among the selected line 6 route-stop candidates below. Its Sarbaz symbol is construction-marked, while a later opening report is recorded below. No conclusion about current status, train service or transfer access follows from the schematic alone; map-source independence and station-to-stop associations also remain unverified.
+
+| Station name | Candidate OSM station object | First-map comparison |
+| --- | --- | --- |
+| شهید آرمان علی وردی (کوهسار) | [node 13230283736](https://www.openstreetmap.org/node/13230283736) | Schematic name only; location unresolved |
+| شهدای کن | [node 14064708967](https://www.openstreetmap.org/node/14064708967) | Line 6 name and position match |
+| شهران | [node 14064708968](https://www.openstreetmap.org/node/14064708968) | Line 6 name and position match |
+| شهر زیبا | [node 14072135587](https://www.openstreetmap.org/node/14072135587) | Schematic name only; location unresolved |
+| آیت الله کاشانی | [node 14064336782](https://www.openstreetmap.org/node/14064336782) | Line 6 name and position match |
+| شهید ستاری | [node 14065945232](https://www.openstreetmap.org/node/14065945232) | Schematic name only; location unresolved |
+| شهید اشرفی اصفهانی | [node 14072135586](https://www.openstreetmap.org/node/14072135586) | Schematic name only; location unresolved |
+| یادگار امام | [node 14072135585](https://www.openstreetmap.org/node/14072135585) | Line 6 name and position match |
+| مرزداران | [node 8890549263](https://www.openstreetmap.org/node/8890549263) | Schematic name only; location unresolved |
+| شهرک آزمایش | [node 14072135584](https://www.openstreetmap.org/node/14072135584) | Schematic name only; location unresolved |
+| دانشگاه تربیت مدرس | [node 5190423568](https://www.openstreetmap.org/node/5190423568) | Line 6 name and position match |
+| کارگر | [node 10746895093](https://www.openstreetmap.org/node/10746895093) | Line 6 name and position match |
+| بوستان لاله | [way 1169531671](https://www.openstreetmap.org/way/1169531671) | Schematic name only; location unresolved |
+| میدان حضرت ولی عصر | [node 10760685493](https://www.openstreetmap.org/node/10760685493) | Line 6 name and position match |
+| مریم مقدس (نجات اللهی) | [node 13279314257](https://www.openstreetmap.org/node/13279314257) | Line 6 name and position match |
+| شهدای هفتم تیر | [node 5183508081](https://www.openstreetmap.org/node/5183508081) | Line 6 name and position match |
+| بهار شیراز | [node 14071125009](https://www.openstreetmap.org/node/14071125009) | Line 6 name and position match |
+| سرباز وطن | [node 14060820580](https://www.openstreetmap.org/node/14060820580) | Schematic name only; location unresolved |
+| امام حسین | [node 13426743990](https://www.openstreetmap.org/node/13426743990) | Line 6 name and position match |
+| میدان شهدا | [node 6390530109](https://www.openstreetmap.org/node/6390530109) | Line 6 name and position match |
+| امیرکبیر | [node 8243426038](https://www.openstreetmap.org/node/8243426038) | Line 6 name and position match |
+| میدان خراسان | [node 12659430599](https://www.openstreetmap.org/node/12659430599) | Line 6 name and position match |
+| شهید رضایی | [node 9149513248](https://www.openstreetmap.org/node/9149513248) | Line 6 name and position match |
+| بعثت | [node 6444462277](https://www.openstreetmap.org/node/6444462277) | Line 6 name and position match |
+| کیان شهر | [node 8273593826](https://www.openstreetmap.org/node/8273593826) | Line 6 name and position match |
+| شهدای دولت آباد | [node 6390530105](https://www.openstreetmap.org/node/6390530105) | Schematic name only; location unresolved |
 
 ## Historical opening evidence for deferred cases
 
