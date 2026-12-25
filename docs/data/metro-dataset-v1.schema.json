@@ -82,6 +82,14 @@
               }
             ]
           },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
           "coordinate": {
             "$ref": "#/$defs/coordinate"
           },

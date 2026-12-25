@@ -55,6 +55,7 @@ data class DatasetStation(
     val coordinate: DatasetCoordinate,
     val status: OperationalStatus,
     val sourceIds: List<String>,
+    val aliases: List<String> = emptyList(),
 )
 
 data class DatasetEntrance(
@@ -150,6 +151,7 @@ fun MetroDataset.validateStructure(): List<String> {
     sources.forEach { check(it.url.isNotBlank() && it.license.isNotBlank(), "Source ${it.id} lacks URL or license") }
     stations.forEach {
         check(it.nameFa.isNotBlank(), "Station ${it.id} lacks a Persian name")
+        check(it.aliases.all { alias -> alias.isNotBlank() } && it.aliases.distinct().size == it.aliases.size, "Station ${it.id} has blank or duplicate aliases")
         coordinateValid(it.coordinate, "Station ${it.id}")
         sourcesValid(it.sourceIds, "Station ${it.id}")
     }

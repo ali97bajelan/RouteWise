@@ -1,0 +1,34 @@
+line,map_name,nearest_osm,nearest_name,distance_m,reason
+1,ایستگاه مترو باقرشهر,node/11281445852,پالایشگاه,101,name differs
+1,ایستگاه مترو واوان,node/5212515304,شهر آفتاب,11106,distance exceeds 200 m; name or identity needs review
+1,فرودگاه بین المللی امام خمینی,node/5162855464,فرودگاه امام خمینی(ره),181,name differs
+3,ایستگاه مترو نیاوران,node/8738914819,اقدسیه,1325,distance exceeds 200 m; name or identity needs review
+3,ایستگاه مترو باهنر,node/8738914819,اقدسیه,2491,distance exceeds 200 m; name or identity needs review
+4,ایستگاه مترو ارم سبز,node/5602579936,ارم سبز,517,distance exceeds 200 m; name or identity needs review
+4,ایستگاه مترو پایانه 1 و 2 فرودگاه مهرآباد‎,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,503,distance exceeds 200 m; name or identity needs review
+4,ایستگاه مترو پایانه 4 و 6 فرودگاه مهرآباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,285,distance exceeds 200 m; name or identity needs review
+4,ترمینال 1 و 2 فرودگاه مهراباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,529,distance exceeds 200 m; name or identity needs review
+4,ترمینال 4 و 6 فرودگاه مهراباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,358,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو حضرت عبدالعظیم,node/6390530105,شهدای دولت آباد,4571,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو ابن بابویه,node/6390530105,شهدای دولت آباد,2555,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو دولت آباد,node/6390530105,شهدای دولت آباد,1573,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو شهدای هفده شهریور,node/12659430599,میدان خراسان,334,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو چشمه علی,node/6390530105,شهدای دولت آباد,1970,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو سرباز‎,node/14060820580,سرباز وطن,300,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو بوستان لاله‎,way/1169531671,بوستان لاله,369,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو شهرک آزمایش,node/14072135584,شهرک آزمایش,342,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو مرزداران,node/8890549263,مرزداران,284,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو اشرفی اصفهانی,node/14072135586,شهید اشرفی اصفهانی,281,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو شهید ستاری,node/14065945232,شهید ستاری,599,distance exceeds 200 m; name or identity needs review
+6,ایستگاه مترو شهرزیبا,node/14064708968,شهران,411,distance exceeds 200 m; name or identity needs review
+6,پایانه مترو شهدای کن (سولقان)‎,node/13230283736,شهید آرمان علی وردی,450,distance exceeds 200 m; name or identity needs review
+7,پایانه مترو ورزشگاه تختی‎,node/13817588094,ورزشگاه تختی,389,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو بسیج,node/11750922029,بسیج,221,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو میدان شهید محلاتی‎,node/14059828792,چهل تن دولاب,344,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو مخبر,node/13284688255,شهدای هفده شهریور,667,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو آهنگ,node/14075125225,آهنگ,704,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو وحدت اسلامی,node/11417020371,مهدیه,677,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو هلال احمر,way/678594658,بریانک,272,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو بریانک,way/678594658,بریانک,458,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو باقرخان,node/14075053790,مدافعان سلامت,427,distance exceeds 200 m; name or identity needs review
+7,ایستگاه مترو بوستان گفتگو,node/14075284474,بوستان گفتگو,391,distance exceeds 200 m; name or identity needs review

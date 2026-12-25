@@ -6,6 +6,10 @@ The source is © OpenStreetMap contributors, distributed under the [Open Databas
 
 All coordinate columns are WGS84 decimal degrees, in **latitude, longitude** order. A blank value means unavailable under this extraction, not that a station or entrance has no coordinate.
 
+The [2026-12-25 validation review](validation-review-2026-12-25.md) records a limited comparison of line 5 candidates, source dependencies, and remaining operational and entrance evidence gaps.
+
+The [station identity comparison](station-identity-review.md) separates straightforward map/name matches from cases deferred for follow-up. Operational status and access remain unverified.
+
 ## Files
 
 - [station-entrance-review.csv](station-entrance-review.csv): convenient station-and-gate review table. Each row contains a mapped station-node coordinate and a candidate entrance-node coordinate when a candidate exists. Multiple rows for a station represent multiple *possible* entrances. Join evidence is labeled:

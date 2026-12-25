@@ -135,8 +135,10 @@ object MetroDatasetDecoder {
             DatasetSource(text(o["id"]), text(o["url"]), text(o["license"]), instant(o["extractedAt"]))
         }
         val stations = array(root["stations"]).map {
-            val o = obj(it, "id", "nameFa", "nameEn", "coordinate", "status", "sourceIds")
-            DatasetStation(text(o["id"]), text(o["nameFa"]), optionalText(o["nameEn"]), coordinate(o["coordinate"]), enum(o["status"]), strings(o["sourceIds"]))
+            val fields = arrayOf("id", "nameFa", "nameEn", "coordinate", "status", "sourceIds")
+            val hasAliases = it is Map<*, *> && it.containsKey("aliases")
+            val o = obj(it, *(if (hasAliases) fields + "aliases" else fields))
+            DatasetStation(text(o["id"]), text(o["nameFa"]), optionalText(o["nameEn"]), coordinate(o["coordinate"]), enum(o["status"]), strings(o["sourceIds"]), if (hasAliases) strings(o["aliases"]) else emptyList())
         }
         val entrances = array(root["entrances"]).map {
             val o = obj(it, "id", "stationId", "coordinate", "accessibility", "sourceIds")

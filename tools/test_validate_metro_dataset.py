@@ -25,6 +25,15 @@ class DatasetValidationTest(unittest.TestCase):
         Draft202012Validator.check_schema(load_json(SCHEMA))
         self.assertEqual([], validate(self.data))
 
+    def test_station_aliases_are_optional_and_validate_contents(self):
+        station = self.data["stations"][0]
+        station["aliases"] = ["Old name", "نام قدیمی"]
+        self.assertEqual([], validate(self.data))
+        for aliases in ([""], ["same", "same"], None):
+            with self.subTest(aliases=aliases):
+                station["aliases"] = aliases
+                self.assertTrue(validate(self.data))
+
     def test_requires_explicit_nullable_fields_and_supported_version(self):
         del self.data["stations"][0]["nameEn"]
         self.data["metadata"]["schemaVersion"] = 2

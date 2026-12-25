@@ -28,6 +28,16 @@ class MetroDatasetDecoderTest {
         assertEquals(OperationalStatus.UNKNOWN, result.stations.first().status)
     }
 
+    @Test fun decodesOptionalAliasesAndRejectsInvalidAliases() {
+        assertTrue(MetroDatasetDecoder.decode(fixture()).stations.first().aliases.isEmpty())
+        val input = changed { it.getAsJsonArray("stations")[0].asJsonObject.add("aliases", JsonParser.parseString("""["Old name", "نام قدیمی"]""")) }
+        assertEquals(listOf("Old name", "نام قدیمی"), MetroDatasetDecoder.decode(input).stations.first().aliases)
+        listOf("[\"\"]", "[\"same\",\"same\"]", "null").forEach { value ->
+            val invalid = changed { it.getAsJsonArray("stations")[0].asJsonObject.add("aliases", JsonParser.parseString(value)) }
+            assertThrows(DatasetDecodeException::class.java) { MetroDatasetDecoder.decode(invalid) }
+        }
+    }
+
     @Test fun rejectsDuplicateKeysUnknownAndMissingFields() {
         val original = fixture()
         val duplicate = original.replace("\"schemaVersion\": 1", "\"schemaVersion\": 1, \"schemaVersion\": 1")
