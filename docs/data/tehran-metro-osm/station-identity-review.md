@@ -2,7 +2,7 @@
 
 This is a screening of station identity evidence, not validation for real directions. The supplied [Tehran metro map](https://www.google.com/maps/d/viewer?mid=1cq4EhuPeiD53AYQbw3xllM6_EM9n4Eqd) has unknown update date, data lineage and reuse licence. Its description links to a third-party article; independence from OSM has not been established. Its inclusion of a station does not show that it is operating. Do not import its coordinates or geometry into the app.
 
-- [station-identity-review.csv](station-identity-review.csv) lists all 150 extracted candidate station objects. **114** have an automated same-line normalized Persian name match to a map point within 200 m of an OSM route-stop position, and **7** more have a manually reviewed spelling or name match under the same distance limit. The remaining **29** are deferred. This counts OSM objects, not deduplicated physical stations.
+- [station-identity-review.csv](station-identity-review.csv) lists all 150 extracted candidate station objects. **114** have an automated same-line normalized Persian name match to a map point within 200 m of an OSM route-stop position, and **7** more have a manually reviewed spelling or name match under the same distance limit. **24** additional objects have a schematic name match only; their locations remain unverified. The remaining **5** have no accepted match in this screening and are deferred. This counts OSM objects, not deduplicated physical stations.
 - [map-station-follow-up.csv](map-station-follow-up.csv) lists **33 map placemarks** remaining after that review. This is a separate, overlapping list of map entries, not 33 additional OSM stations. The nearest OSM stop may be unrelated; it is included only to aid review.
 
 The matched rows are evidence of matching names and approximate locations, not proof of current service, entrance accessibility, exact coordinate accuracy, unique identity, or independent corroboration. Some mapped points could represent planned or closed stations. The station and follow-up lists should be checked manually before treating any association as verified. All rows retain outstanding checks for operational status, service, entrances, and source independence. In particular, consult a current operator source before marking a station operational.
@@ -32,6 +32,32 @@ The schematic provides the following name and network evidence for deferred case
 - Its line 5 shows Shahid Fakhrizadeh and Shahid Sepahbod Ghasem Soleimani beyond Golshahr; the first supplied map's line 5 layer stops at Golshahr. This supports reviewing those named extension stations; the schematic does not establish current stopping patterns or whether a change of trains is needed.
 - It shows **Vavan** on line 1 and **Cheshmeh Ali**, **Ebn-e Babviyeh** and the southern Hazrat Abdolazim extension on line 6 with construction styling. It also shows **Sarbaz** with construction styling, whereas the later [2026 opening report](https://nournews.ir/fa/news/268656/) identifies Sarbaz-e Vatan as opened. These differences illustrate why the drawing cannot be used alone as a current operational inventory. No current status is inferred for the other stations.
 - It identifies line 7 **Modafean-e Salamat** and line 6 **Maryam-e Moghaddas (Shahid Nejatollahi)**. Preserve the documented earlier names as search aliases, subject to source review. The Baqerkhan map-point discrepancy remains unresolved.
+
+## Further schematic name matches
+
+The station review also records 22 other previously deferred objects whose names appear on the supplied schematic: Shahr-e Parand and Palayeshgah on line 1; Allameh Jafari and both Mehrabad airport terminal stations on line 4; Shahr-e Ziba, Shohada-ye Dowlat Abad, Sarbaz, Shahrak-e Azmayesh, Shahid Arman Aliverdi (Kohsar), Shahid Ashrafi Esfahani, Shahid Sattari, Marzdaran and Boostan-e Laleh on line 6; and Ahang, Basij, Boostan-e Goftegu, Modafean-e Salamat, Helal Ahmar, Varzeshgah-e Takhti, Chehel Tan-e Doulab and Beryanak on line 7. Sarbaz is shown with construction styling in the schematic; the historical opening report below is more recent evidence of an opening. The schematic also uses the shortened name Kohsar for Shahid Arman Aliverdi.
+
+These are **name-only** matches, not geographic matches. Several still have large first-map position discrepancies, and their map entries remain on the follow-up list. The five objects still deferred are Rajaei Shahr, Shahid Soltani, Chaharrah Taleghani, 45 Metri Golshahr and Chahardangeh; the schematic did not provide an accepted name match for them in this review. Their inclusion in this extract is not proof that they belong to the selected operational network.
+
+## Line 5 station-by-station name comparison
+
+The user-supplied schematic labels each of the following 13 station names on line 5. IDs are candidate OSM station objects, not coordinates extracted from the schematic. The first 11 also have name-and-position matches against the separate Google My Maps screening. The last two are labeled `schematic_name_only` in the station review: that map has no points for them, and the schematic has no geographic coordinates. Names and schematic order do not establish current operation, stop patterns, through service or entrance access; those remain open for every row. The schematic's publication date and source independence remain unknown.
+
+| Station in schematic order | OSM station candidate | Comparison |
+| --- | --- | --- |
+| صادقیه | [5604727197](https://www.openstreetmap.org/node/5604727197) | Name and first-map position match |
+| ارم سبز | [5602579936](https://www.openstreetmap.org/node/5602579936) | Name and first-map position match |
+| ورزشگاه آزادی | [5604726880](https://www.openstreetmap.org/node/5604726880) | Name and first-map position match |
+| چیتگر | [5604726917](https://www.openstreetmap.org/node/5604726917) | Name and first-map position match |
+| ایران خودرو | [5604727187](https://www.openstreetmap.org/node/5604727187) | Name and first-map position match |
+| وردآورد | [5604713689](https://www.openstreetmap.org/node/5604713689) | Name and first-map position match |
+| گرمدره | [5606659846](https://www.openstreetmap.org/node/5606659846) | Name and first-map position match |
+| اتمسفر | [5602602180](https://www.openstreetmap.org/node/5602602180) | Name and first-map position match; map also uses البرز |
+| کرج | [5607263132](https://www.openstreetmap.org/node/5607263132) | Name and first-map position match |
+| محمد شهر | [5607262986](https://www.openstreetmap.org/node/5607262986) | Name and first-map position match |
+| گلشهر | [5602562105](https://www.openstreetmap.org/node/5602562105) | Name and first-map position match |
+| شهید فخری زاده | [11737927451](https://www.openstreetmap.org/node/11737927451) | Schematic name only; location unresolved |
+| شهید قاسم سلیمانی | [5230301190](https://www.openstreetmap.org/node/5230301190) | Schematic name only; location unresolved |
 
 ## Historical opening evidence for deferred cases
 

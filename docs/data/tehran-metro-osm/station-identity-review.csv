@@ -1,6 +1,6 @@
 osm_type,osm_id,station_name_fa,station_name_en,identity_review,matching_lines,map_name_evidence,nearest_stop_distance_m,remaining_checks
 node,5165462148,آزادگان,Azadegan,name_and_nearby_position_match,3,پایانه مترو آزادگان,37,operational status; service; entrances; source independence
-node,14075125225,آهنگ,Ahang metro station,deferred,,,,operational status; service; entrances; source independence
+node,14075125225,آهنگ,Ahang metro station,schematic_name_only,7,user-supplied schematic: آهنگ,,location; operational status; service; entrances; source independence
 node,14064336782,آیت الله کاشانی,Ayatollah Kashani,manual_alias_and_nearby_position_match,6,ایستگاه مترو جنت آباد,72,operational status; service; entrances; source independence
 node,13380785625,آیت‌الله طالقانی,Ayatollah Taleghani,name_and_nearby_position_match,1,ایستگاه مترو طالقانی,8,operational status; service; entrances; source independence
 node,2169732971,ابن سینا,Ebn-e Sina metro station,name_and_nearby_position_match,4,ایستگاه مترو ابن سینا,25,operational status; service; entrances; source independence
@@ -10,11 +10,11 @@ node,13426743990,امام حسین(ع),Emam Hossein,name_and_nearby_position_mat
 node,5186262276,امام خمینی(ره),Emam Khomeini,name_and_nearby_position_match,1;2,ایستگاه مترو امام خمینی‎; ایستگاه مترو امام خمینی,147;43,operational status; service; entrances; source independence
 node,8243426038,امیرکبیر,Amir Kabir Metro Station,name_and_nearby_position_match,6,ایستگاه مترو امیرکبیر,11,operational status; service; entrances; source independence
 node,12157511978,برج میلاد تهران,Borj-e Milad-e Tehran,name_and_nearby_position_match,7,ایستگاه مترو برج میلاد,175,operational status; service; entrances; source independence
-node,11750922029,بسیج,Basij,deferred,,,,operational status; service; entrances; source independence
+node,11750922029,بسیج,Basij,schematic_name_only,7,user-supplied schematic: بسیج,,location; operational status; service; entrances; source independence
 node,6444462277,بعثت,Be'sat metro station,name_and_nearby_position_match,6,ایستگاه مترو بعثت,51,operational status; service; entrances; source independence
 node,14071125009,بهار شیراز,Bahar Shiraz,name_and_nearby_position_match,6,ایستگاه مترو بهار شیراز‎‎‎,58,operational status; service; entrances; source independence
 node,14058409026,بهارستان,Baharestan,name_and_nearby_position_match,2,ایستگاه مترو بهارستان,56,operational status; service; entrances; source independence
-node,14075284474,بوستان گفتگو,Boostan-e Goftegou,deferred,,,,operational status; service; entrances; source independence
+node,14075284474,بوستان گفتگو,Boostan-e Goftegou,schematic_name_only,7,user-supplied schematic: بوستان گفتگو,,location; operational status; service; entrances; source independence
 node,5183520307,بیمه,Bimeh,name_and_nearby_position_match,4,ایستگاه مترو بیمه,160,operational status; service; entrances; source independence
 node,5162910432,تئاتر شهر,Teatr-e Shahr,name_and_nearby_position_match,3;4,ایستگاه مترو تئاتر شهر; ایستگاه مترو تئاتر شهر,46;115,operational status; service; entrances; source independence
 node,13381264374,تجریش,Tajrish,name_and_nearby_position_match,1,پایانه مترو تجریش,13,operational status; service; entrances; source independence
@@ -39,37 +39,37 @@ node,11528229167,رجایی‌شهر,Rajaei Shahr Metro Station,deferred,,,,oper
 node,5165422504,رودکی,Roudaki metro station,name_and_nearby_position_match,7,ایستگاه مترو رودکی,28,operational status; service; entrances; source independence
 node,14084275564,زمزم,Zamzam,name_and_nearby_position_match,3,ایستگاه مترو زمزم‎,23,operational status; service; entrances; source independence
 node,14058409028,سبلان,Sabalan,name_and_nearby_position_match,2,ایستگاه مترو سبلان,35,operational status; service; entrances; source independence
-node,14060820580,سرباز وطن,Sarbaz-e Vatan,deferred,,,,operational status; service; entrances; source independence
+node,14060820580,سرباز وطن,Sarbaz-e Vatan,schematic_name_only,6,user-supplied schematic: سرباز,,location; operational status; service; entrances; source independence
 node,14058409031,سرسبز,Sarsabz,name_and_nearby_position_match,2,ایستگاه مترو سرسبز,45,operational status; service; entrances; source independence
 node,13380785610,سعدی,Sa'di,name_and_nearby_position_match,1,ایستگاه مترو سعدی,23,operational status; service; entrances; source independence
 node,3778861785,سهروردی,Sohrevardi,name_and_nearby_position_match,3,ایستگاه مترو سهروردی,109,operational status; service; entrances; source independence
 node,5183625750,شادمان,Shademan,name_and_nearby_position_match,2;4,ایستگاه مترو شادمان; ایستگاه مترو شادمان,92;40,operational status; service; entrances; source independence
 node,5162855462,شاهد - باقرشهر,Shahed - Bagher Shahr,name_and_nearby_position_match,1,ایستگاه مترو شاهد,51,operational status; service; entrances; source independence
-node,6390530105,شهدای دولت آباد,Shohada-ye Dowlat Abad,deferred,,,,operational status; service; entrances; source independence
+node,6390530105,شهدای دولت آباد,Shohada-ye Dowlat Abad,schematic_name_only,6,user-supplied schematic: شهدای دولت آباد,,location; operational status; service; entrances; source independence
 node,5183508081,شهدای هفتم تیر,Shohada-ye Haftom-e Tir,name_and_nearby_position_match,1;6,ایستگاه مترو شهدای هفتم تیر; ایستگاه مترو شهدای هفتم تیر,27;167,operational status; service; entrances; source independence
 node,13284688255,شهدای هفده شهریور,Shohada-ye Hefdah-e Shahrivar,name_and_nearby_position_match,7,ایستگاه مترو شهدای هفده شهریور‎,19,operational status; service; entrances; source independence
 node,14064708967,شهدای کن,Shohada-ye Kan,manual_alias_and_nearby_position_match,6,ایستگاه مترو شهید آبشناسان‎,7,operational status; service; entrances; source independence
 node,5212515304,شهر آفتاب,Shahr-e Aftab metro station,name_and_nearby_position_match,1,ایستگاه مترو نمایشگاه شهر آفتاب‎‎,24,operational status; service; entrances; source independence
-node,14072135587,شهر زیبا,Shahr-e Ziba,deferred,,,,operational status; service; entrances; source independence
-node,7934844452,شهر پرند,Shahr-e Parand,deferred,,,,operational status; service; entrances; source independence
+node,14072135587,شهر زیبا,Shahr-e Ziba,schematic_name_only,6,user-supplied schematic: شهر زیبا,,location; operational status; service; entrances; source independence
+node,7934844452,شهر پرند,Shahr-e Parand,schematic_name_only,1,user-supplied schematic: شهر پرند,,location; operational status; service; entrances; source independence
 node,14064708968,شهران,Shahran,name_and_nearby_position_match,6,ایستگاه مترو شهران,36,operational status; service; entrances; source independence
 node,8907277818,شهرری,Shahr-e Rey,name_and_nearby_position_match,1,ایستگاه مترو شهرری,9,operational status; service; entrances; source independence
-node,14072135584,شهرک آزمایش,Shahrak-e Azmayesh,deferred,,,,operational status; service; entrances; source independence
+node,14072135584,شهرک آزمایش,Shahrak-e Azmayesh,schematic_name_only,6,user-supplied schematic: شهرک آزمایش,,location; operational status; service; entrances; source independence
 node,13230313218,شهرک اکباتان,Sharak-e Ekbatan Metro Station,name_and_nearby_position_match,4,ایستگاه مترو شهرک اکباتان,14,operational status; service; entrances; source independence
 node,14084275565,شهرک شریعتی,Shahrak-e Shariati,name_and_nearby_position_match,3,ایستگاه مترو شهرک شریعتی,73,operational status; service; entrances; source independence
-node,13230283736,شهید آرمان علی وردی,Shahid Arman Aliverdi,deferred,,,,operational status; service; entrances; source independence
-node,14072135586,شهید اشرفی اصفهانی,Shahid Ashrafi Esfahani,deferred,,,,operational status; service; entrances; source independence
+node,13230283736,شهید آرمان علی وردی,Shahid Arman Aliverdi,schematic_name_only,6,user-supplied schematic: شهید آرمان علی وردی (کوهسار),,location; operational status; service; entrances; source independence
+node,14072135586,شهید اشرفی اصفهانی,Shahid Ashrafi Esfahani,schematic_name_only,6,user-supplied schematic: شهید اشرفی اصفهانی,,location; operational status; service; entrances; source independence
 node,13380425728,شهید بخارایی,Shahid Bokharaei,name_and_nearby_position_match,1,ایستگاه مترو شهید بخارایی (خزانه)‎,11,operational status; service; entrances; source independence
 node,5540220849,شهید بهشتی,Shahid Beheshti,name_and_nearby_position_match,1;3,ایستگاه مترو شهید بهشتی; ایستگاه مترو شهید بهشتی‎,47;67,operational status; service; entrances; source independence
 node,13381123745,شهید حقانی,Shahid Haghani,name_and_nearby_position_match,1,ایستگاه مترو حقانی,72,operational status; service; entrances; source independence
 node,14075284476,شهید دادمان,Shahid Dadman,name_and_nearby_position_match,7,ایستگاه مترو شهید دادمان,77,operational status; service; entrances; source independence
 node,9149513248,شهید رضایی,Shahid Rezaei Metro Station,manual_alias_and_nearby_position_match,6,ایستگاه مترو شهید رضائی,44,operational status; service; entrances; source independence
 node,14072135590,شهید زین الدین,Shahid Zeyn-e-ddin,name_and_nearby_position_match,3,ایستگاه مترو شهید زین الدین,67,operational status; service; entrances; source independence
-node,14065945232,شهید ستاری,Shahid Sattari,deferred,,,,operational status; service; entrances; source independence
+node,14065945232,شهید ستاری,Shahid Sattari,schematic_name_only,6,user-supplied schematic: شهید ستاری,,location; operational status; service; entrances; source independence
 node,13127975089,شهید سلطانی,Shahid Soltani Metro Station,deferred,,,,operational status; service; entrances; source independence
 node,13381123770,شهید صدر,Shahid Sadr,name_and_nearby_position_match,1,ایستگاه مترو شهید صدر,13,operational status; service; entrances; source independence
 node,14072135588,شهید صیاد شیرازی,Shahid Sayyad-e Shirazi,name_and_nearby_position_match,3,ایستگاه مترو شهید صیاد شیرازی,18,operational status; service; entrances; source independence
-node,11737927451,شهید فخری زاده,Shahid Fakhrizadeh,deferred,,,,operational status; service; entrances; source independence
+node,11737927451,شهید فخری زاده,Shahid Fakhrizadeh,schematic_name_only,5,user-supplied schematic: شهید فخری زاده,,location; operational status; service; entrances; source independence
 node,3778821747,شهید قدوسی,Shahid Ghodousi,name_and_nearby_position_match,3,ایستگاه مترو شهید قدوسی,34,operational status; service; entrances; source independence
 node,5163103597,شهید محلاتی,Shahid Mahallati,name_and_nearby_position_match,3,ایستگاه مترو شهید محلاتی,143,operational status; service; entrances; source independence
 node,14058409027,شهید مدنی,Shahid Madani,name_and_nearby_position_match,2,ایستگاه مترو شهید مدنی,44,operational status; service; entrances; source independence
@@ -82,20 +82,20 @@ node,13380425834,شوش,Shoush,name_and_nearby_position_match,1,ایستگاه �
 node,5604727197,صادقیه,Sadeghiyeh,manual_alias_and_nearby_position_match,2;5,ایستگاه مترو تهران (صادقیه); پایانه مترو تهران (صادقیه),29;75,operational status; service; entrances; source independence
 node,14058145513,طرشت,Tarasht,name_and_nearby_position_match,2,ایستگاه مترو طرشت,47,operational status; service; entrances; source independence
 node,14089610125,عبدل آباد,Abdol Abad,name_and_nearby_position_match,3,ایستگاه مترو عبدل آباد,30,operational status; service; entrances; source independence
-node,10861347776,علامه جعفری,Allameh Ja'fari,deferred,,,,operational status; service; entrances; source independence
+node,10861347776,علامه جعفری,Allameh Ja'fari,schematic_name_only,4,user-supplied schematic: علامه جعفری,,location; operational status; service; entrances; source independence
 node,5183513583,علی آباد,Ali Abad,name_and_nearby_position_match,1,ایستگاه مترو علی آباد,22,operational status; service; entrances; source independence
 node,14058409029,فدک,Fadak,name_and_nearby_position_match,2,ایستگاه مترو فدک,20,operational status; service; entrances; source independence
 node,13202066659,فردوسی,Ferdowsi,name_and_nearby_position_match,4,ایستگاه مترو فردوسی,60,operational status; service; entrances; source independence
 node,5163103600,فرهنگسرا,Farhangsara,name_and_nearby_position_match,2,پایانه مترو فرهنگسرا,21,operational status; service; entrances; source independence
 node,5162855464,فرودگاه امام خمینی(ره),Imam Khomeini Airport,name_and_nearby_position_match,1,پایانه مترو فرودگاه امام خمینی‎,11,operational status; service; entrances; source independence
-node,11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,Mehrabad Airport Terminals 1 & 2 Metro Station,deferred,,,,operational status; service; entrances; source independence
-node,11417054143,فرودگاه مهرآباد ترمینال‌های ۴ و ۶,Mehrabad Airport Terminals 4 & 6 Metro Station,deferred,,,,operational status; service; entrances; source independence
+node,11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,Mehrabad Airport Terminals 1 & 2 Metro Station,schematic_name_only,4,user-supplied schematic: پایانه ۱ و ۲ فرودگاه مهرآباد,,location; operational status; service; entrances; source independence
+node,11417054143,فرودگاه مهرآباد ترمینال‌های ۴ و ۶,Mehrabad Airport Terminals 4 & 6 Metro Station,schematic_name_only,4,user-supplied schematic: پایانه ۴ و ۶ فرودگاه مهرآباد,,location; operational status; service; entrances; source independence
 node,5163103598,قائم,Ghaem,name_and_nearby_position_match,3,پایانه مترو قائم‎‎,48,operational status; service; entrances; source independence
 node,2169380700,قلهک,Gholhak,name_and_nearby_position_match,1,ایستگاه مترو قلهک,16,operational status; service; entrances; source independence
 node,13381264373,قیطریه,Gheytariyeh,name_and_nearby_position_match,1,ایستگاه مترو قیطریه,53,operational status; service; entrances; source independence
 node,5607262986,محمد شهر,Mohammad Shahr Metro Station,name_and_nearby_position_match,5,ایستگاه مترو محمد شهر,19,operational status; service; entrances; source independence
-node,14075053790,مدافعان سلامت,Modafean-e Salamat metro station,deferred,,,,operational status; service; entrances; source independence
-node,8890549263,مرزداران,Marzdaran,deferred,,,,operational status; service; entrances; source independence
+node,14075053790,مدافعان سلامت,Modafean-e Salamat metro station,schematic_name_only,7,user-supplied schematic: مدافعان سلامت,,location; operational status; service; entrances; source independence
+node,8890549263,مرزداران,Marzdaran,schematic_name_only,6,user-supplied schematic: مرزداران,,location; operational status; service; entrances; source independence
 node,13279314257,مریم مقدس(س),Maryam-e Moghaddas,manual_alias_and_nearby_position_match,6,ایستگاه مترو نجات الهی,16,operational status; service; entrances; source independence
 node,13381123730,مصلی امام خمینی(ره),Mosalla-ye Emam Khomeini metro station,name_and_nearby_position_match,1,ایستگاه مترو مصلی امام خمینی,50,operational status; service; entrances; source independence
 node,14058409025,ملت,Mellat,name_and_nearby_position_match,2,ایستگاه مترو ملت,23,operational status; service; entrances; source independence
@@ -120,14 +120,14 @@ node,5162910430,نبرد,Nabard metro station,name_and_nearby_position_match,4,�
 node,5165462147,نعمت آباد,Ne'mat Abad,name_and_nearby_position_match,3,ایستگاه مترو نعمت آباد,23,operational status; service; entrances; source independence
 node,14061094940,نوبنیاد,Nobonyad,name_and_nearby_position_match,3,ایستگاه مترو نوبنیاد,73,operational status; service; entrances; source independence
 node,5162910441,نیرو هوایی,Nirou Havayi metro station,manual_alias_and_nearby_position_match,4,ایستگاه مترو نیروی هوایی,19,operational status; service; entrances; source independence
-node,3784645954,هلال احمر,Helal Ahmar metro station,deferred,,,,operational status; service; entrances; source independence
-node,13817588094,ورزشگاه تختی,Varzeshgah-e Takhti,deferred,,,,operational status; service; entrances; source independence
-node,11281445852,پالایشگاه,Palayeshgah,deferred,,,,operational status; service; entrances; source independence
+node,3784645954,هلال احمر,Helal Ahmar metro station,schematic_name_only,7,user-supplied schematic: هلال احمر,,location; operational status; service; entrances; source independence
+node,13817588094,ورزشگاه تختی,Varzeshgah-e Takhti,schematic_name_only,7,user-supplied schematic: ورزشگاه تختی,,location; operational status; service; entrances; source independence
+node,11281445852,پالایشگاه,Palayeshgah,schematic_name_only,1,user-supplied schematic: پالایشگاه,,location; operational status; service; entrances; source independence
 node,4396461099,پانزده خرداد,Panzdah-e Khordad,name_and_nearby_position_match,1,ایستگاه مترو پانزده خرداد‎,41,operational status; service; entrances; source independence
 node,13380425818,پایانه جنوب,Payaneh Jonoub,name_and_nearby_position_match,1,ایستگاه مترو پایانه جنوب,13,operational status; service; entrances; source independence
 node,14075125227,پیروزی,Pirouzi metro station,name_and_nearby_position_match,4,ایستگاه مترو پیروزی,10,operational status; service; entrances; source independence
 node,10701601168,چهارراه طالقانی,Ayatollah Taleghani Metro Station,deferred,,,,operational status; service; entrances; source independence
-node,14059828792,چهل تن دولاب,Chehel Tan-e Doulab,deferred,,,,operational status; service; entrances; source independence
+node,14059828792,چهل تن دولاب,Chehel Tan-e Doulab,schematic_name_only,7,user-supplied schematic: چهل تن دولاب,,location; operational status; service; entrances; source independence
 node,5604726917,چیتگر,Chitgar,name_and_nearby_position_match,5,ایستگاه مترو چیتگر,6,operational status; service; entrances; source independence
 node,10746895093,کارگر,Karegar,name_and_nearby_position_match,6,ایستگاه مترو کارگر,28,operational status; service; entrances; source independence
 node,5607263132,کرج,Karaj metro station,name_and_nearby_position_match,5,ایستگاه مترو کرج,39,operational status; service; entrances; source independence
@@ -137,15 +137,15 @@ node,8273593826,کیان‌شهر,Kiyan Shahr,name_and_nearby_position_match,6,�
 node,5602562105,گلشهر,ٖGolshahr metro station,name_and_nearby_position_match,5,پایانه مترو گلشهر‎,15,operational status; service; entrances; source independence
 node,14072135585,یادگار امام(ره),Yadegar-e Emam,name_and_nearby_position_match,6,ایستگاه مترو یادگار امام,197,operational status; service; entrances; source independence
 node,10701601167,۴۵ متری گلشهر,Chehel-o-panj Metri Golshahr Metro Station,deferred,,,,operational status; service; entrances; source independence
-node,5230301190,شهید قاسم سلیمانی,Shahid Qasem Soleimani,deferred,,,,operational status; service; entrances; source independence
+node,5230301190,شهید قاسم سلیمانی,Shahid Qasem Soleimani,schematic_name_only,5,user-supplied schematic: شهید سپهبد قاسم سلیمانی,,location; operational status; service; entrances; source independence
 node,5602602180,اتمسفر,Atmosfer,manual_alias_and_nearby_position_match,5,ایستگاه مترو البرز (اتمسفر),120,operational status; service; entrances; source independence
 node,5604713689,وردآورد,Vardavard metro station,name_and_nearby_position_match,5,ایستگاه مترو ورد آورد‎,63,operational status; service; entrances; source independence
 node,5604726880,ورزشگاه آزادی,Varzeshgah-e Azadi,name_and_nearby_position_match,5,ایستگاه مترو ورزشگاه آزادی,18,operational status; service; entrances; source independence
 node,5604727187,ایران خودرو,Iran Khodro metro station,name_and_nearby_position_match,5,ایستگاه مترو ایران خودرو,5,operational status; service; entrances; source independence
 node,5606659846,گرمدره,Garmdarreh metro station,name_and_nearby_position_match,5,ایستگاه مترو گرم دره,75,operational status; service; entrances; source independence
 way,671794339,توحید,Towhid metro station,name_and_nearby_position_match,4;7,ایستگاه مترو توحید; ایستگاه مترو توحید,43;53,operational status; service; entrances; source independence
-way,678594658,بریانک,Beryanak metro station,deferred,,,,operational status; service; entrances; source independence
+way,678594658,بریانک,Beryanak metro station,schematic_name_only,7,user-supplied schematic: بریانک,,location; operational status; service; entrances; source independence
 way,1041344025,جوادیه,Javadiyeh,name_and_nearby_position_match,3,ایستگاه مترو جوادیه,43,operational status; service; entrances; source independence
-way,1169531671,بوستان لاله,Boostan-e Laleh,deferred,,,,operational status; service; entrances; source independence
+way,1169531671,بوستان لاله,Boostan-e Laleh,schematic_name_only,6,user-supplied schematic: بوستان لاله,,location; operational status; service; entrances; source independence
 way,1314615868,استاد معین,Ostad Moein,name_and_nearby_position_match,4,ایستگاه مترو استاد معین,8,operational status; service; entrances; source independence
 way,1574727404,ایستگاه مترو چهاردانگه,,deferred,,,,operational status; service; entrances; source independence
