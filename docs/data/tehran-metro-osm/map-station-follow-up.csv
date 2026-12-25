@@ -1,33 +1,33 @@
 line,map_name,nearest_osm,nearest_name,distance_m,reason
-1,ایستگاه مترو واوان,node/5212515304,شهر آفتاب,11106,distance exceeds 200 m; name or identity needs review; 2026 report describes incomplete station project; current status unconfirmed
-1,فرودگاه بین المللی امام خمینی,node/5162855464,فرودگاه امام خمینی(ره),181,airport name lacks metro station designation; may identify airport rather than station; separate station-labeled map point matched at 11 m; retain for identity review
-3,ایستگاه مترو نیاوران,node/8738914819,اقدسیه,1325,distance exceeds 200 m; name or identity needs review; 2018 report describes planned branch; current status unconfirmed
-3,ایستگاه مترو باهنر,node/8738914819,اقدسیه,2491,distance exceeds 200 m; name or identity needs review
-4,ایستگاه مترو ارم سبز,node/5602579936,ارم سبز,517,distance exceeds 200 m; name or identity needs review
-4,ایستگاه مترو پایانه 1 و 2 فرودگاه مهرآباد‎,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,503,distance exceeds 200 m; name or identity needs review
-4,ایستگاه مترو پایانه 4 و 6 فرودگاه مهرآباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,285,Nearest stop differs; name candidate node/11417054143; distance to candidate stop 846 m; location unresolved
-4,ترمینال 1 و 2 فرودگاه مهراباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,529,distance exceeds 200 m; name or identity needs review
-4,ترمینال 4 و 6 فرودگاه مهراباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,358,Nearest stop differs; name candidate node/11417054143; distance to candidate stop 868 m; location unresolved
-6,ایستگاه مترو حضرت عبدالعظیم,node/6390530105,شهدای دولت آباد,4571,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو ابن بابویه,node/6390530105,شهدای دولت آباد,2555,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو دولت آباد,node/6390530105,شهدای دولت آباد,1573,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو شهدای هفده شهریور,node/12659430599,میدان خراسان,334,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو چشمه علی,node/6390530105,شهدای دولت آباد,1970,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو سرباز‎,node/14060820580,سرباز وطن,300,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو بوستان لاله‎,way/1169531671,بوستان لاله,369,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو شهرک آزمایش,node/14072135584,شهرک آزمایش,342,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو مرزداران,node/8890549263,مرزداران,284,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو اشرفی اصفهانی,node/14072135586,شهید اشرفی اصفهانی,281,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو شهید ستاری,node/14065945232,شهید ستاری,599,distance exceeds 200 m; name or identity needs review
-6,ایستگاه مترو شهرزیبا,node/14064708968,شهران,411,Nearest stop differs; name candidate node/14072135587; distance to candidate stop 744 m; location unresolved
-6,پایانه مترو شهدای کن (سولقان)‎,node/13230283736,شهید آرمان علی وردی,450,distance exceeds 200 m; name or identity needs review
-7,پایانه مترو ورزشگاه تختی‎,node/13817588094,ورزشگاه تختی,389,distance exceeds 200 m; name or identity needs review; 2026 opening reported; location unresolved
-7,ایستگاه مترو بسیج,node/11750922029,بسیج,221,distance exceeds 200 m; name or identity needs review
-7,ایستگاه مترو میدان شهید محلاتی‎,node/14059828792,چهل تن دولاب,344,historical Dolab / Meydan Shahid Mahallati naming clue; candidate Chehel Tan Doulab; 344 m position discrepancy unresolved
-7,ایستگاه مترو مخبر,node/13284688255,شهدای هفده شهریور,667,distance exceeds 200 m; name or identity needs review; name also appears on BRT line 2; metro identity unconfirmed
-7,ایستگاه مترو آهنگ,node/14075125225,آهنگ,704,distance exceeds 200 m; name or identity needs review; 2021 opening reported; location unresolved
-7,ایستگاه مترو وحدت اسلامی,node/11417020371,مهدیه,677,distance exceeds 200 m; name or identity needs review; name also appears on BRT line 2; metro identity unconfirmed
-7,ایستگاه مترو هلال احمر,way/678594658,بریانک,272,Nearest stop differs; name candidate node/3784645954; distance to candidate stop 552 m; 2019 opening reported; location unresolved
-7,ایستگاه مترو بریانک,way/678594658,بریانک,458,distance exceeds 200 m; name or identity needs review; 2018 reopening reported; location unresolved
-7,ایستگاه مترو باقرخان,node/14075053790,مدافعان سلامت,427,distance exceeds 200 m; name or identity needs review
-7,ایستگاه مترو بوستان گفتگو,node/14075284474,بوستان گفتگو,391,distance exceeds 200 m; name or identity needs review; 2022 opening reported; location unresolved
+1,ایستگاه مترو واوان,node/5212515304,شهر آفتاب,11106,planned Vavan station; 2026 project report describes incomplete construction; nearest Shahr-e Aftab stop is not Vavan; exclude pending current operator confirmation
+1,فرودگاه بین المللی امام خمینی,node/5162855464,فرودگاه امام خمینی(ره),181,airport label may identify airport rather than metro station; separate station-labeled map point matched at 11 m; retain as unresolved map point
+3,ایستگاه مترو نیاوران,node/8738914819,اقدسیه,1325,planned line 3 branch station; historical metro manager report describes unfinished branch; nearest Aghdasiyeh stop is not Niavaran; exclude pending current operator confirmation
+3,ایستگاه مترو باهنر,node/8738914819,اقدسیه,2491,planned line 3 branch terminus identified as Shahid Bahonar in historical metro manager report; nearest Aghdasiyeh stop is not Bahonar; exclude pending current operator confirmation
+4,ایستگاه مترو ارم سبز,node/5602579936,ارم سبز,517,name and line 4 membership supported; map point 183 m from station node and 177 m from line 5 stop but 517 m from line 4 stop; retain line 4 positional discrepancy
+4,ایستگاه مترو پایانه 1 و 2 فرودگاه مهرآباد‎,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,503,terminal 1 and 2 station name supported on line 4; map point 503 m from nearest selected stop; retain location discrepancy
+4,ایستگاه مترو پایانه 4 و 6 فرودگاه مهرآباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,285,terminal 4 and 6 is a distinct station; nearest stop is terminal 1 and 2; named candidate node/11417054143 stop 846 m away; retain discrepancy
+4,ترمینال 1 و 2 فرودگاه مهراباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,529,terminal 1 and 2 label may be airport feature rather than metro station; nearest selected stop 529 m away; retain identity and location discrepancy
+4,ترمینال 4 و 6 فرودگاه مهراباد,node/11417054161,فرودگاه مهرآباد ترمینال‌های ۱ و ۲,358,label may be airport feature; nearest stop is terminal 1 and 2; named terminal 4 and 6 candidate node/11417054143 stop 868 m away; retain discrepancy
+6,ایستگاه مترو حضرت عبدالعظیم,node/6390530105,شهدای دولت آباد,4571,line 6 southern extension station project reported; nearest Shohada-ye Dowlat Abad stop is a different station; exact map identity and current service unconfirmed
+6,ایستگاه مترو ابن بابویه,node/6390530105,شهدای دولت آباد,2555,southern extension project station; nearest selected Dowlat Abad stop is a different station; map identity and current service unconfirmed
+6,ایستگاه مترو دولت آباد,node/6390530105,شهدای دولت آباد,1573,name corresponds to Shohada-ye Dowlat Abad candidate; map point is 1573 m from its selected stop; retain location discrepancy
+6,ایستگاه مترو شهدای هفده شهریور,node/12659430599,میدان خراسان,334,nearest line 6 stop is Meydan-e Khorasan; named line 7 candidate node/13284688255 is 22 m from map point and its line 7 stop is 47 m away; line 6 stop and transfer unconfirmed
+6,ایستگاه مترو چشمه علی,node/6390530105,شهدای دولت آباد,1970,southern extension project station; nearest selected Dowlat Abad stop is a different station; map identity and current service unconfirmed
+6,ایستگاه مترو سرباز‎,node/14060820580,سرباز وطن,300,Sarbaz is shortened name of Sarbaz-e Vatan line 6 station; 300 m to its selected stop exceeds matching threshold; retain location discrepancy
+6,ایستگاه مترو بوستان لاله‎,way/1169531671,بوستان لاله,369,line 6 name supported; map point 363 m from mapped entrance node/10746895092; station way is an area; retain location discrepancy
+6,ایستگاه مترو شهرک آزمایش,node/14072135584,شهرک آزمایش,342,line 6 name supported; map point 400 m from mapped entrance node/13229504955; retain location discrepancy
+6,ایستگاه مترو مرزداران,node/8890549263,مرزداران,284,line 6 name supported; nearest of two mapped entrance candidates node/13229146928 is 206 m from map point; retain location discrepancy
+6,ایستگاه مترو اشرفی اصفهانی,node/14072135586,شهید اشرفی اصفهانی,281,line 6 name supported; nearest of two mapped entrance candidates node/6694194498 is 214 m from map point; retain location discrepancy
+6,ایستگاه مترو شهید ستاری,node/14065945232,شهید ستاری,599,line 6 name supported; nearest of two mapped entrance candidates node/13208293349 is 591 m from map point; retain location discrepancy
+6,ایستگاه مترو شهرزیبا,node/14064708968,شهران,411,nearest stop is different station Shahran; named candidate node/14072135587 stop 744 m and mapped entrance node/11263536541 693 m from map point; retain discrepancy
+6,پایانه مترو شهدای کن (سولقان)‎,node/13230283736,شهید آرمان علی وردی,450,label names Shohada-ye Kan and Solqan but nearest stop is Kohsar; named Shohada-ye Kan stop 1333 m away; identity and location unresolved
+7,پایانه مترو ورزشگاه تختی‎,node/13817588094,ورزشگاه تختی,389,name corresponds to line 7 station; map point 98 m from mapped entrance node/13817588095 but 389 m from selected stop; retain for entrance and location review
+7,ایستگاه مترو بسیج,node/11750922029,بسیج,221,line 7 name supported; closest mapped entrance node/5183499958 is 236 m from map point; retain discrepancy
+7,ایستگاه مترو میدان شهید محلاتی‎,node/14059828792,چهل تن دولاب,344,Dolab / Meydan Shahid Mahallati name clue; candidate Chehel Tan Doulab; mapped entrance node/13207646161 347 m from map point; retain identity and location discrepancy
+7,ایستگاه مترو مخبر,node/13284688255,شهدای هفده شهریور,667,name also appears as BRT line 2 stop; nearest metro stop is Shohada-ye Hefdah-e Shahrivar; no metro identity established
+7,ایستگاه مترو آهنگ,node/14075125225,آهنگ,704,line 7 name supported; map point 575 m from mapped entrance node/9266851430; retain location discrepancy
+7,ایستگاه مترو وحدت اسلامی,node/11417020371,مهدیه,677,name also appears as BRT line 2 stop; nearest metro stop is Mahdiyeh; no metro identity established
+7,ایستگاه مترو هلال احمر,way/678594658,بریانک,272,nearest stop is different station Beryanak; named candidate node/3784645954 stop 552 m and closest mapped entrance node/13423300360 528 m from map point; retain discrepancy
+7,ایستگاه مترو بریانک,way/678594658,بریانک,458,line 7 name supported; map point 442 m from mapped entrance node/5156504221; station way is an area; retain location discrepancy
+7,ایستگاه مترو باقرخان,node/14075053790,مدافعان سلامت,427,Baqerkhan is former name of Modafean-e Salamat; retain searchable alias; nearest mapped entrance node/9366193868 is 388 m from map point; location unresolved
+7,ایستگاه مترو بوستان گفتگو,node/14075284474,بوستان گفتگو,391,line 7 name supported; map point 314 m from mapped entrance node/9025939361; retain location discrepancy
