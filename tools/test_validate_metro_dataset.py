@@ -53,6 +53,12 @@ class DatasetValidationTest(unittest.TestCase):
         self.data["timings"][0]["window"] = {"start": "01:00", "end": "01:00:00.000000000"}
         self.assertInvalid("ambiguous service window")
 
+    def test_rejects_unrepresentable_timestamp_precision_and_offset(self):
+        for timestamp in ("2026-01-01T00:00:00.1234567890Z", "2026-01-01T00:00:00+18:01", "0000-01-01T00:00:00Z"):
+            with self.subTest(timestamp=timestamp):
+                self.data["metadata"]["generatedAt"] = timestamp
+                self.assertTrue(validate(self.data))
+
     def test_nan_and_duplicate_keys_are_rejected_by_cli(self):
         for contents in ('{"metadata": NaN}', '{"metadata": {}, "metadata": {}}'):
             with self.subTest(contents=contents), tempfile.TemporaryDirectory() as directory:

@@ -27,6 +27,7 @@ android {
             }
         }
     }
+    sourceSets.getByName("test").resources.srcDir("../tools/fixtures")
     buildFeatures {
         compose = true
     }
@@ -37,6 +38,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.gson)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime)
