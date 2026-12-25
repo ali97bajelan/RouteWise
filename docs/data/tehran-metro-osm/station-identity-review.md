@@ -7,6 +7,23 @@ This is a screening of station identity evidence, not validation for real direct
 
 The matched rows are evidence of matching names and approximate locations, not proof of current service, entrance accessibility, exact coordinate accuracy, unique identity, or independent corroboration. Some mapped points could represent planned or closed stations. The station and follow-up lists should be checked manually before treating any association as verified. All rows retain outstanding checks for operational status, service, entrances, and source independence. In particular, consult a current operator source before marking a station operational.
 
+## Line 1 station location context
+
+The following references provide location context for two station candidates that already have first-map name and nearby-position matches. They describe the station areas, not the exact OSM objects or usable entrance coordinates.
+
+| Station candidate | Location evidence | Extracted entrance candidates |
+| --- | --- | --- |
+| [Tajrish, node 13381264374](https://www.openstreetmap.org/node/13381264374) | A [local guide](https://purson.ir/fa/content/789498/%DA%AF%D8%B1%D8%AF%D8%B4-%D8%A8%D8%AF%D9%88%D9%86-%D8%AA%D8%B1%D8%A7%D9%81%DB%8C%DA%A9-%D9%88-%DA%A9%D9%85-%D9%87%D8%B2%DB%8C%D9%86%D9%87-%D8%B4%D9%85%D8%A7%D9%84-%D8%AA%D9%87%D8%B1%D8%A7%D9%86) places Tajrish on line 1 at Shariati Street and Qods Square. | [Qods Square](https://www.openstreetmap.org/node/3784895492) and [Shahrdari](https://www.openstreetmap.org/node/6468302494) |
+| [Gheytariyeh, node 13381264373](https://www.openstreetmap.org/node/13381264373) | The [Omran Sarir project catalogue](https://acco.ir/wp-content/uploads/2022/05/omransarir-catalogue.pdf#page=30) names the line 1 station at Shariati Street and Pol-e Rumi. | [Northeast](https://www.openstreetmap.org/node/5207068055) and [southeast](https://www.openstreetmap.org/node/13198401486) |
+
+The entrance candidates share an OSM stop area with their respective station candidates in the extract. Neither source establishes the individual entrance-node associations, present entrance access, exact location accuracy or current service. Source independence from the supplied maps has not been established. The existing identity classifications and follow-up counts are unchanged.
+
+## Imam Khomeini Airport station and airport map point
+
+The line 1 station candidate [node 5162855464](https://www.openstreetmap.org/node/5162855464) already has a first-map station-name match at an 11 m straight-line distance to an associated route-stop position. A separate map point named فرودگاه بین المللی امام خمینی is 181 m from its nearest associated stop, but its label names the airport without specifying a metro station; it remains in [map-station-follow-up.csv](map-station-follow-up.csv) because it could represent the airport rather than the station.
+
+The [Harazrah project portfolio](https://harazrah.com/wp-content/uploads/2022/09/Harazrah_Company_Profile_FA_1402.pdf#page=64) identifies an Imam International Airport metro station project in front of airport terminals 1, 2 and 3. This is independent project-context evidence of a metro station at the airport, not a precise coordinate or evidence that either map point identifies a particular entrance. The exact OSM association, present access and service still need verification; do not combine an airport point with the station solely because their names and locations are similar.
+
 ## Manual alias review
 
 Nine previously deferred map entries were associated with eight OSM station objects, based on their same-line names and nearby positions. These decisions resolve the spelling or name comparison only; they do not verify present service or entrances.

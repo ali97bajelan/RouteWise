@@ -1,6 +1,6 @@
 line,map_name,nearest_osm,nearest_name,distance_m,reason
 1,ایستگاه مترو واوان,node/5212515304,شهر آفتاب,11106,distance exceeds 200 m; name or identity needs review; 2026 report describes incomplete station project; current status unconfirmed
-1,فرودگاه بین المللی امام خمینی,node/5162855464,فرودگاه امام خمینی(ره),181,name differs
+1,فرودگاه بین المللی امام خمینی,node/5162855464,فرودگاه امام خمینی(ره),181,airport name lacks metro station designation; may identify airport rather than station; separate station-labeled map point matched at 11 m; retain for identity review
 3,ایستگاه مترو نیاوران,node/8738914819,اقدسیه,1325,distance exceeds 200 m; name or identity needs review; 2018 report describes planned branch; current status unconfirmed
 3,ایستگاه مترو باهنر,node/8738914819,اقدسیه,2491,distance exceeds 200 m; name or identity needs review
 4,ایستگاه مترو ارم سبز,node/5602579936,ارم سبز,517,distance exceeds 200 m; name or identity needs review
