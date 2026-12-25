@@ -2,14 +2,14 @@
 
 Last reviewed: 2026-12-25. The project specification is the source of truth; [FEASIBILITY.md](FEASIBILITY.md) records research evidence and unresolved release gates. Check a box only when the entire item is complete and verified.
 
-**Current status:** routing-domain foundations and synthetic unit tests exist. The project has no journey-planning UI, verified metro dataset, or integrated pedestrian provider. It is not a usable or production-ready journey planner. Continue independent development with clearly labeled synthetic fixtures while the external gates are open; never present fixtures as real Tehran directions.
+**Current status:** a launchable, clearly labeled fixture-only route comparison and synthetic routing tests exist. The project has no verified metro dataset or integrated pedestrian provider and is not a usable or production-ready journey planner. Continue independent development with fictional fixtures while the external gates are open; never present fixtures as real Tehran directions.
 
 ## Next priorities
 
 - [ ] **Validate the metro data:** a [dated research extract and stop-to-station candidate review](data/tehran-metro-osm/README.md) includes six additional line 5 station nodes. Verify physical-station identities and candidate gates, and obtain current authoritative operator information for operational stations, service patterns, branches, transfers, directions, and suburban extensions. Record provenance, completeness, and redistribution rights.
 - [ ] **Validate walking routes:** independently check current access, route geometry, and observed walking times for the entrance, barrier, and short-walk cases. Investigate the approximately 19 m entrance snap and define how the app reports or rejects uncertain access.
 - [ ] **Resolve provider and map terms:** verify routing and tile permissions, quotas, attribution, caching, coverage, and reachability from Iran before choosing providers for real-data integration.
-- [ ] **Build fixture-only end-to-end planning:** the domain flow is tested with synthetic inputs; add an unmistakably labeled fixture experience and surface missing data and search truncation in the UI.
+- [x] **Build fixture-only end-to-end planning:** the synthetic flow feeds a labeled comparison screen with missing-time and truncation disclosures. This fixed demo has no map, real station data, or pedestrian provider.
 
 ## Feasibility and external data
 
@@ -48,7 +48,8 @@ Last reviewed: 2026-12-25. The project specification is the source of truth; [FE
 
 Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) as the visual and content reference for Android UI work. The supplied component sticker sheets are not yet available.
 
-- [ ] Configure compatible stable Compose, Material 3, lifecycle, coroutines, persistence, networking, and serialization dependencies; add a launch activity and app architecture.
+- [x] Configure Compose, Material 3, and lifecycle dependencies and add a launch activity for the fixture demo.
+- [ ] Configure the remaining app architecture, coroutines, persistence, networking, and serialization dependencies as their features are implemented.
 - [ ] Build the search screen with a permitted interactive map, map-selected and draggable endpoints, swap, optional current location, search progress, cancellation, and visible errors.
 - [ ] Add optional address search only through a permitted service; never use public Nominatim for client-side autocomplete. Explain external coordinate transmission and keep location permission optional.
 - [ ] Build results with up to five initial alternatives, show-more, actual metrics, timing confidence, partial coverage, missing values, and comparable recommendation labels.
@@ -61,7 +62,7 @@ Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) as the visual and content reference for
 - [ ] Expand unit tests for itinerary deduplication, candidate search profiles, timing components, unknown values, service windows, and ranking explanations.
 - [ ] Add integration tests for provider parsing, matrix fallback, rate limiting, partial failures, cancellation, caching, and dataset validation/import/update.
 - [ ] Add UI tests for map selection, swap, results and reranking without refetch, journey details, Persian RTL, permission denial, and saved offline journeys.
-- [ ] Run Gradle build, unit tests, lint, and available device/UI tests; record actual results and blockers.
+- [ ] Run Gradle build, unit tests, lint, and available device/UI tests; record actual results and blockers. Fixture verification: debug assembly, unit tests, and lint passed on 2026-12-25 (lint: 0 errors, 10 warnings); an English API 36.1 emulator smoke test opened the sample results. Persian RTL and automated UI coverage remain to be verified.
 - [ ] Update [README](../README.md) with setup, architecture, source attribution, provider limits, fixture-only status, and known gaps.
 - [ ] Release only when the specified acceptance criteria are met; if external validation remains blocked, deliver a clearly labeled fixture-only prototype with its limitations.
 

@@ -1,3 +1,33 @@
 <resources>
     <string name="app_name">RouteWise</string>
+    <string name="demo_badge">نمونهٔ آزمایشی</string>
+    <string name="hero_title">مسیر خود را روشن‌تر ببینید</string>
+    <string name="hero_subtitle">نگاهی به برنامه‌ریزی سفر با مترو و پیاده‌روی</string>
+    <string name="demo_warning_title">فقط برای نمایش</string>
+    <string name="demo_warning_body">همهٔ ایستگاه‌ها و زمان‌های این صفحه ساختگی هستند. از آن‌ها برای سفر واقعی استفاده نکنید.</string>
+    <string name="journey_heading">یک سفر نمونه</string>
+    <string name="journey_description">سه مسیر خیالی را با هم مقایسه کنید.</string>
+    <string name="origin_label">مبدأ نمونه</string>
+    <string name="destination_label">مقصد نمونه</string>
+    <string name="origin_name">نقطهٔ شروع خیالی</string>
+    <string name="destination_name">نقطهٔ پایان خیالی</string>
+    <string name="show_samples">نمایش مسیرهای نمونه</string>
+    <string name="results_heading">مسیرهای نمونه</string>
+    <string name="results_caption">مسیرها فقط برای نمایش‌اند و وضعیت واقعی ندارند.</string>
+    <string name="balanced">متعادل</string>
+    <string name="least_walk">کمترین پیاده‌روی</string>
+    <string name="fewest_transfers">کمترین تعویض</string>
+    <string name="fastest">سریع‌ترین</string>
+    <string name="fastest_unavailable">زمان کل نامشخص است؛ مقایسهٔ سریع‌ترین مسیر ممکن نیست.</string>
+    <string name="route_number">مسیر نمونهٔ %1$d</string>
+    <string name="station_name">ایستگاه خیالی %1$s</string>
+    <string name="route_stations">از %1$s تا %2$s</string>
+    <string name="walk_minutes">پیاده‌روی: %1$d دقیقه</string>
+    <string name="stop_count">%1$d ایستگاه</string>
+    <string name="transfer_count">%1$d تعویض</string>
+    <string name="unknown_total">زمان کل نامشخص</string>
+    <string name="unknown_wait">زمان انتظار قطار مشخص نیست</string>
+    <string name="line_badge">خط نمونهٔ %1$s</string>
+    <string name="partial_coverage">بخشی از مسیرهای پیاده‌روی نمونه در دسترس نیست.</string>
+    <string name="truncated_search">بررسی برخی از مسیرهای نمونه کامل نشده است.</string>
 </resources>
