@@ -50,6 +50,14 @@ These five remain deferred: matching a reported name to a geographic OSM object 
 
 The sources above are linked for review; their reuse licences, current operational schedules and the stations' entrance access are not established. The dated opening reports do not establish uninterrupted service today.
 
+## Additional line-list comparison
+
+On 2026-12-25 the [Metto line lists](https://metto.ir/tehran/lines/1) were compared with the candidate tables below. Across [line 1](https://metto.ir/tehran/lines/1), [line 2](https://metto.ir/tehran/lines/2), [line 3](https://metto.ir/tehran/lines/3), [line 4](https://metto.ir/tehran/lines/4), [line 5](https://metto.ir/tehran/lines/5), [line 6](https://metto.ir/tehran/lines/6), and [line 7](https://metto.ir/tehran/lines/7), the names correspond to the existing tables: respectively 32, 22, 25, 22, 13, 26 and 22 line memberships. These total 162 line memberships, not 162 distinct stations: interchanges occur on multiple lines. Branch junctions are counted once per line.
+
+The comparisons allow obvious contextual label variations, such as شهید باقری / شهیدان باقری on line 2, کوهسار / شهید آرمان علی وردی (کوهسار) on line 6, and برج میلاد / برج میلاد تهران on line 7. The listing uses مدافعان سلامت on line 7; the previously documented historical name باقرخان remains a search alias, not a separate station. These variations do not resolve the map-position discrepancies already in [map-station-follow-up.csv](map-station-follow-up.csv).
+
+Metto cites the [Tehran Metro Graph Data project](https://github.com/mostafa-kheibary/tehran-metro-data) and notes that its ordering does not establish live service or a direct train. Its data freshness and independence from the other sources are unknown. This comparison checks names and listed line membership only; it does not establish geographic identity, station operation, accessible entrances or usable interchanges. Existing review classifications and deferred cases are unchanged.
+
 ## Line 1 station-by-station name comparison
 
 The selected OSM line 1 route stops reference the 32 station objects below, and their names appear on the user-supplied schematic. Thirty-one have line 1 name-and-position matches in the first-map screening; Shahr-e Parand has schematic name evidence only. The schematic depicts a branch toward the airport and Parand, as well as Vavan with construction styling. Vavan is not among the selected route-stop candidates and remains on the follow-up list. The station named پالایشگاه previously carried the name باقرشهر, which is also part of the distinct current name شاهد–باقرشهر; retain this ambiguity for search rather than merging the stations.
@@ -188,6 +196,8 @@ The schematic shows a main corridor and a Mehrabad airport branch around Bimeh. 
 ## Line 5 station-by-station name comparison
 
 The user-supplied schematic labels each of the following 13 station names on line 5. IDs are candidate OSM station objects, not coordinates extracted from the schematic. The first 11 also have name-and-position matches against the separate Google My Maps screening. The last two are labeled `schematic_name_only` in the station review: that map has no points for them, and the schematic has no geographic coordinates. Names and schematic order do not establish current operation, stop patterns, through service or entrance access; those remain open for every row. The schematic's publication date and source independence remain unknown.
+
+A further comparison with [Metto’s line 5 station list](https://metto.ir/tehran/lines/5), checked on 2026-12-25, found the same 13 names in the same order, including both stations beyond Golshahr. The list uses the longer name شهید سپهبد قاسم سلیمانی for the last candidate. It cites the [Tehran Metro Graph Data project](https://github.com/mostafa-kheibary/tehran-metro-data); its independence from the other sources is unknown. Metto explicitly says the ordering does not establish direct trains or live service. This is additional name and line-list evidence, not location or operational verification; the two extension candidates retain their existing follow-up status.
 
 | Station in schematic order | OSM station candidate | Comparison |
 | --- | --- | --- |
