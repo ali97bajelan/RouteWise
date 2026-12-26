@@ -12,9 +12,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -94,18 +96,31 @@ fun RouteWiseApp() {
         MaterialTheme(colorScheme = if (theme == "dark" || (theme == "system" && isSystemInDarkTheme())) DarkColors else LightColors, typography = AppTypography) {
             var showStationDirectory by rememberSaveable { mutableStateOf(false) }
             var showSavedJourneys by rememberSaveable { mutableStateOf(false) }
-            if (showSavedJourneys) {
-                BackHandler { showSavedJourneys = false }
-                SavedMetroJourneysScreen(onBack = { showSavedJourneys = false })
-            } else if (showStationDirectory) {
+            if (showStationDirectory) {
                 BackHandler { showStationDirectory = false }
                 StationDirectoryScreen(onBack = { showStationDirectory = false })
             } else {
-                TehranMetroPlannerScreen(
-                    onBrowseStations = { showStationDirectory = true },
-                    onBrowseSavedJourneys = { showSavedJourneys = true },
-                    onSettings = { showSettings = true },
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().then(
+                            if (showSavedJourneys) Modifier.clearAndSetSemantics { } else Modifier,
+                        ),
+                    ) {
+                        TehranMetroPlannerScreen(
+                            onBrowseStations = { showStationDirectory = true },
+                            onBrowseSavedJourneys = { showSavedJourneys = true },
+                            onSettings = { showSettings = true },
+                        )
+                    }
+                    if (showSavedJourneys) {
+                        BackHandler { showSavedJourneys = false }
+                        Box(modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+                            awaitPointerEventScope { while (true) awaitPointerEvent() }
+                        }) {
+                            SavedMetroJourneysScreen(onBack = { showSavedJourneys = false })
+                        }
+                    }
+                }
             }
             if (showSettings) {
                 SettingsDialog(
