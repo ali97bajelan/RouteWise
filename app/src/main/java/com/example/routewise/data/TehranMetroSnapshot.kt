@@ -5,6 +5,7 @@ import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.MetroGraph
 import com.example.routewise.routing.MetroState
 import com.example.routewise.routing.ServicePattern
+import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
@@ -104,7 +105,15 @@ object TehranMetroSnapshotReader {
         val sourceLines = context.readMetroJson("metro/tehran/lines.json").asJsonArray
         val sourceStations = context.readMetroJson("metro/tehran/stations.json").asJsonArray
         val sourceGraph = context.readMetroJson("metro/tehran/graph.json").asJsonObject
+        return decode(meta, sourceLines, sourceStations, sourceGraph)
+    }
 
+    internal fun decode(
+        meta: JsonObject,
+        sourceLines: JsonArray,
+        sourceStations: JsonArray,
+        sourceGraph: JsonObject,
+    ): TehranMetroSnapshot {
         val stations = sourceStations.map(JsonElement::getAsJsonObject).associate { station ->
             val names = station.getAsJsonObject("names")
             val id = station.requiredString("id")
@@ -137,20 +146,31 @@ object TehranMetroSnapshotReader {
         }
         require(lines.size == sourceLines.size()) { "Duplicate line IDs in metro snapshot" }
 
-        val segmentsByRoutePair = sourceGraph.getAsJsonArray("segments")
-            .map(JsonElement::getAsJsonObject)
-            .associateBy { segment ->
-                Triple(
-                    segment.requiredString("routeId"),
-                    segment.requiredString("from"),
-                    segment.requiredString("to"),
-                )
-            }
+        val routes = sourceGraph.getAsJsonArray("routes").map(JsonElement::getAsJsonObject)
+        val routesById = routes.associateBy { it.requiredString("id") }
+        require(routesById.size == routes.size) { "Duplicate route IDs in metro snapshot" }
+        val segmentList = sourceGraph.getAsJsonArray("segments").map(JsonElement::getAsJsonObject)
+        val segmentsByRoutePair = segmentList.associateBy { segment ->
+            Triple(
+                segment.requiredString("routeId"),
+                segment.requiredString("from"),
+                segment.requiredString("to"),
+            )
+        }
+        require(segmentsByRoutePair.size == segmentList.size) { "Duplicate route segments in metro snapshot" }
+        segmentList.forEach { segment ->
+            val routeId = segment.requiredString("routeId")
+            val route = requireNotNull(routesById[routeId]) { "Unknown segment route '$routeId' in metro snapshot" }
+            require(segment.requiredString("lineId") == route.requiredString("lineId")) { "Segment line does not match route" }
+            val stops = route.getAsJsonArray("stops").map { it.asJsonObject.requiredString("stationId") }
+            val pair = segment.requiredString("from") to segment.requiredString("to")
+            require(stops.zipWithNext().contains(pair)) { "Segment does not match adjacent route stops" }
+        }
         val graphPatterns = mutableListOf<ServicePattern>()
         val routeForPattern = mutableMapOf<String, String>()
         val graphEdges = mutableListOf<MetroEdge>()
 
-        sourceGraph.getAsJsonArray("routes").map(JsonElement::getAsJsonObject).forEach { route ->
+        routes.forEach { route ->
             val routeId = route.requiredString("id")
             val lineId = route.requiredString("lineId")
             require(lineId in lines) { "Unknown line '$lineId' in metro snapshot" }
@@ -165,6 +185,7 @@ object TehranMetroSnapshotReader {
 
             stops.forEachIndexed { index, stop ->
                 val stationId = stop.requiredString("stationId")
+                require(stationId in stations) { "Unknown station '$stationId' in metro snapshot" }
                 val stationIsOperational = stop.optionalString("status") == "operational" &&
                     stations[stationId]?.status == "operational"
                 if (!stationIsOperational) {

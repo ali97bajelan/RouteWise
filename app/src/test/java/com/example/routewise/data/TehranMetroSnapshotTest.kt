@@ -1,0 +1,59 @@
+package com.example.routewise.data
+
+import com.google.gson.JsonParser
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TehranMetroSnapshotTest {
+    private fun json(name: String) = requireNotNull(javaClass.getResourceAsStream("/metro/tehran/$name.json"))
+        .bufferedReader(Charsets.UTF_8).use { JsonParser.parseReader(it) }
+
+    private fun decode(graph: com.google.gson.JsonObject = json("graph").asJsonObject) =
+        TehranMetroSnapshotReader.decode(
+            json("meta").asJsonObject,
+            json("lines").asJsonArray,
+            json("stations").asJsonArray,
+            graph,
+        )
+
+    @Test fun bundledSnapshotPassesStructuralChecks() {
+        val snapshot = decode()
+        assertEquals(151, snapshot.stations.size)
+        assertEquals(7, snapshot.lines.size)
+        assertTrue(snapshot.graph.patterns.isNotEmpty())
+    }
+
+    @Test fun rejectsDuplicateRoutesAndSegments() {
+        val duplicateRoute = json("graph").asJsonObject
+        val routes = duplicateRoute.getAsJsonArray("routes")
+        routes.add(routes[0].deepCopy())
+        assertThrows(IllegalArgumentException::class.java) { decode(duplicateRoute) }
+
+        val duplicateSegment = json("graph").asJsonObject
+        val segments = duplicateSegment.getAsJsonArray("segments")
+        segments.add(segments[0].deepCopy())
+        assertThrows(IllegalArgumentException::class.java) { decode(duplicateSegment) }
+    }
+
+    @Test fun rejectsUnknownStopsAndInvalidSegmentReferences() {
+        val unknownStop = json("graph").asJsonObject
+        unknownStop.getAsJsonArray("routes")[0].asJsonObject.getAsJsonArray("stops")[0]
+            .asJsonObject.addProperty("stationId", "unknown")
+        unknownStop.getAsJsonArray("segments")[0].asJsonObject.addProperty("from", "unknown")
+        assertThrows(IllegalArgumentException::class.java) { decode(unknownStop) }
+
+        val unknownRoute = json("graph").asJsonObject
+        unknownRoute.getAsJsonArray("segments")[0].asJsonObject.addProperty("routeId", "unknown")
+        assertThrows(IllegalArgumentException::class.java) { decode(unknownRoute) }
+
+        val wrongLine = json("graph").asJsonObject
+        wrongLine.getAsJsonArray("segments")[0].asJsonObject.addProperty("lineId", "unknown")
+        assertThrows(IllegalArgumentException::class.java) { decode(wrongLine) }
+
+        val nonAdjacent = json("graph").asJsonObject
+        nonAdjacent.getAsJsonArray("segments")[0].asJsonObject.addProperty("to", "unknown")
+        assertThrows(IllegalArgumentException::class.java) { decode(nonAdjacent) }
+    }
+}
