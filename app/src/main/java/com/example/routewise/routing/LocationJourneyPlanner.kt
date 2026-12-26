@@ -61,10 +61,18 @@ internal class LocationJourneyPlanner(
         val boardingIds = connected.mapTo(hashSetOf()) { it.pair.originId }
         val alightingIds = connected.mapTo(hashSetOf()) { it.pair.destinationId }
         val access = origins.filter { it.id in boardingIds }.associate { station ->
-            station.id to station.nearestEntrance(origin)?.let { walk(origin, it.coordinate) }
+            station.id to if (station.id == originStationId) {
+                atStation(station.coordinate)
+            } else {
+                station.nearestEntrance(origin)?.let { walk(origin, it.coordinate) }
+            }
         }
         val egress = destinations.filter { it.id in alightingIds }.associate { station ->
-            station.id to station.nearestEntrance(destination)?.let { walk(it.coordinate, destination) }
+            station.id to if (station.id == destinationStationId) {
+                atStation(station.coordinate)
+            } else {
+                station.nearestEntrance(destination)?.let { walk(it.coordinate, destination) }
+            }
         }
 
         val journeys = connected.flatMap { (pair, result) ->
@@ -84,6 +92,9 @@ internal class LocationJourneyPlanner(
             hasIncompleteWalking = (access.values + egress.values).any { it !is WalkingRouteResult.Success },
         )
     }
+
+    private fun atStation(coordinate: Coordinate): WalkingRouteResult =
+        WalkingRouteResult.Success(WalkingRoute(WalkingLeg(0.0, 0.0), listOf(coordinate)))
 
     private fun CandidateStation.nearestEntrance(endpoint: Coordinate): StationAccess? =
         entrances.minWithOrNull(compareBy({ haversineMeters(endpoint, it.coordinate) }, { it.id }))
