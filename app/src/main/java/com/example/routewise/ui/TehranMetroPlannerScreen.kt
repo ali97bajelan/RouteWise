@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -89,6 +90,7 @@ import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.WalkingRouteResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.time.LocalDateTime
@@ -110,7 +112,7 @@ private sealed interface MetroSnapshotUiState {
 }
 
 @Composable
-fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Unit) {
+fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys: () -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val english = LocalConfiguration.current.locales[0].language == "en"
@@ -129,6 +131,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
     var selectedRouteIndex by rememberSaveable { mutableIntStateOf(0) }
     var routeOrder by rememberSaveable { mutableStateOf(LocationJourneyOrder.ESTIMATED_EFFORT) }
     val walkingProvider = remember { OsrmWalkingProvider() }
+    val savedJourneyStore = remember(context) { SavedMetroJourneyStore(context) }
+    val saveScope = rememberCoroutineScope()
     var timetable by remember { mutableStateOf(MetroTimetable(emptyList())) }
     var travelTimeText by rememberSaveable {
         val now = LocalDateTime.now(ZoneId.of("Asia/Tehran"))
@@ -200,6 +204,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
         if (routeOrder == LocationJourneyOrder.BALANCED) balancedLocationScores(orderedJourneys) else emptyList()
     }
     val selectedJourney = orderedJourneys.getOrNull(selectedRouteIndex)
+    var savingJourney by remember { mutableStateOf(false) }
+    var saveMessage by remember(selectedJourney) { mutableStateOf<Int?>(null) }
     val selectedPath = selectedJourney?.metro
 
     val selectedMetroStations = remember(selectedPath, snapshot) {
@@ -269,6 +275,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                         }
                         TextButton(onClick = onBrowseStations, modifier = Modifier.heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.metro_browse_directory))
+                        }
+                        TextButton(onClick = onBrowseSavedJourneys, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.saved_metro_title))
                         }
                     }
                 }
@@ -523,6 +532,35 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                                 originStationName = stationName(snapshot.stations.getValue(selectedJourney.pair.originId), english),
                                 destinationStationName = stationName(snapshot.stations.getValue(selectedJourney.pair.destinationId), english),
                             )
+                        }
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                TextButton(
+                                    onClick = {
+                                        savingJourney = true
+                                        saveMessage = null
+                                        saveScope.launch {
+                                            try {
+                                                savedJourneyStore.save(snapshotMetroJourney(selectedJourney, snapshot))
+                                                saveMessage = R.string.saved_metro_saved
+                                            } catch (_: SavedMetroJourneyLimitException) {
+                                                saveMessage = R.string.saved_metro_limit
+                                            } catch (error: CancellationException) {
+                                                throw error
+                                            } catch (_: Exception) {
+                                                saveMessage = R.string.saved_metro_error
+                                            } finally {
+                                                savingJourney = false
+                                            }
+                                        }
+                                    },
+                                    enabled = !savingJourney && saveMessage != R.string.saved_metro_saved,
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) { Text(stringResource(R.string.saved_metro_save)) }
+                                saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+                            }
                         }
                     }
                     if (result.journeys.isEmpty()) {

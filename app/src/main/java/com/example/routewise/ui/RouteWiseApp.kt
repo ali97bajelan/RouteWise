@@ -93,12 +93,17 @@ fun RouteWiseApp() {
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         MaterialTheme(colorScheme = if (theme == "dark" || (theme == "system" && isSystemInDarkTheme())) DarkColors else LightColors, typography = AppTypography) {
             var showStationDirectory by rememberSaveable { mutableStateOf(false) }
-            if (showStationDirectory) {
+            var showSavedJourneys by rememberSaveable { mutableStateOf(false) }
+            if (showSavedJourneys) {
+                BackHandler { showSavedJourneys = false }
+                SavedMetroJourneysScreen(onBack = { showSavedJourneys = false })
+            } else if (showStationDirectory) {
                 BackHandler { showStationDirectory = false }
                 StationDirectoryScreen(onBack = { showStationDirectory = false })
             } else {
                 TehranMetroPlannerScreen(
                     onBrowseStations = { showStationDirectory = true },
+                    onBrowseSavedJourneys = { showSavedJourneys = true },
                     onSettings = { showSettings = true },
                 )
             }
