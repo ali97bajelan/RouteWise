@@ -128,16 +128,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
     var selectedRouteIndex by rememberSaveable { mutableIntStateOf(0) }
     var routeOrder by rememberSaveable { mutableStateOf(LocationJourneyOrder.ESTIMATED_EFFORT) }
     val walkingProvider = remember { OsrmWalkingProvider() }
-    val timetable = remember {
-        val schedules = listOf("line-6.json", "line-7.json").flatMap { filename ->
-            try {
-                context.assets.open("metro/timetables/$filename").bufferedReader().use { readMetroTimetable(it.readText()).schedules }
-            } catch (_: Exception) {
-                emptyList()
-            }
-        }
-        MetroTimetable(schedules)
-    }
+    var timetable by remember { mutableStateOf(MetroTimetable(emptyList())) }
     var travelTimeText by rememberSaveable {
         val now = LocalDateTime.now(ZoneId.of("Asia/Tehran"))
         mutableStateOf((if (now.second == 0 && now.nano == 0) now else now.plusMinutes(1)).withSecond(0).withNano(0).toString())
@@ -168,6 +159,21 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
             throw error
         } catch (_: Exception) {
             loadState = MetroSnapshotUiState.Failed
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        timetable = withContext(Dispatchers.IO) {
+            val schedules = listOf("line-6.json", "line-7.json").flatMap { filename ->
+                try {
+                    context.assets.open("metro/timetables/$filename").use { readMetroTimetable(it).schedules }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    emptyList()
+                }
+            }
+            MetroTimetable(schedules)
         }
     }
 

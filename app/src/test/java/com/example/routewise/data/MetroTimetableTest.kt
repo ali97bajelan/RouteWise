@@ -5,7 +5,10 @@ import com.example.routewise.routing.MetroPath
 import com.example.routewise.routing.MetroState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.nio.charset.CharacterCodingException
 import java.time.LocalDateTime
 
 class MetroTimetableTest {
@@ -13,6 +16,31 @@ class MetroTimetableTest {
     private fun ride(from: String, to: String, pattern: String = "tehran:route:line-7-main:active-0:reverse") =
         MetroEdge.Ride(MetroState("tehran:station:$from", pattern), MetroState("tehran:station:$to", pattern), null, 1)
     private val ketabToDadman = MetroPath(listOf(ride("meydan-e-ketab", "shahid-dadman")))
+
+    @Test fun validatesTimetableStructureBeforeUse() {
+        val valid = """{"schedules":[{"routeId":"r","dayType":"WEEKDAY","stations":["a","b"],"trips":[[100,200]]}]}"""
+        assertEquals(listOf(100, 200), readMetroTimetable(valid).schedules.single().trips.single())
+        val malformed = listOf(
+            "{}",
+            valid.replace("\"WEEKDAY\"", "\"OTHER\""),
+            valid.replace("\"a\",\"b\"", "\"a\",\"a\""),
+            valid.replace("[100,200]", "[100]"),
+            valid.replace("[100,200]", "[200,100]"),
+            valid.replace("[100,200]", "[100,172800]"),
+            valid.replace("[100,200]", "[100,200.5]"),
+            valid.replace("[100,200]", "[100,null]"),
+        )
+        malformed.forEach { json -> assertThrows(Exception::class.java) { readMetroTimetable(json) } }
+    }
+
+    @Test fun streamReaderRejectsOversizeAndInvalidUtf8() {
+        assertThrows(IllegalArgumentException::class.java) {
+            readMetroTimetable(ByteArrayInputStream(ByteArray(TehranMetroSnapshotReader.MAX_ASSET_BYTES + 1)))
+        }
+        assertThrows(CharacterCodingException::class.java) {
+            readMetroTimetable(ByteArrayInputStream(byteArrayOf(0xc3.toByte(), 0x28)))
+        }
+    }
 
     @Test fun usesRecordedTrainAtOrAfterReadyTime() {
         val ready = LocalDateTime.parse("2026-12-26T05:30:00") // Saturday

@@ -2,7 +2,10 @@ package com.example.routewise.data
 
 import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.MetroPath
-import com.google.gson.Gson
+import com.google.gson.JsonElement
+import com.google.gson.JsonParser
+import java.io.InputStream
+import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 
@@ -10,7 +13,42 @@ internal data class TimetableSchedule(val routeId: String, val dayType: String, 
 internal data class MetroTimetable(val schedules: List<TimetableSchedule>)
 internal data class ScheduledTrip(val boardAt: LocalDateTime, val alightAt: LocalDateTime)
 
-internal fun readMetroTimetable(json: String): MetroTimetable = Gson().fromJson(json, MetroTimetable::class.java)
+internal fun readMetroTimetable(json: String): MetroTimetable {
+    require(json.length <= TehranMetroSnapshotReader.MAX_ASSET_BYTES)
+    return decodeMetroTimetable(JsonParser.parseString(json))
+}
+
+/** Reads a bounded UTF-8 timetable from a caller-owned stream. */
+internal fun readMetroTimetable(input: InputStream): MetroTimetable =
+    decodeMetroTimetable(TehranMetroSnapshotReader.readJson(input))
+
+private fun decodeMetroTimetable(root: JsonElement): MetroTimetable {
+    fun text(value: JsonElement?): String {
+        require(value != null && value.isJsonPrimitive && value.asJsonPrimitive.isString)
+        return value.asString.also { require(it.isNotBlank()) }
+    }
+    fun integer(value: JsonElement): Int {
+        require(value.isJsonPrimitive && value.asJsonPrimitive.isNumber)
+        return BigDecimal(value.asString).intValueExact()
+    }
+
+    val schedules = root.asJsonObject.getAsJsonArray("schedules").map { item ->
+        val schedule = item.asJsonObject
+        val routeId = text(schedule.get("routeId"))
+        val dayType = text(schedule.get("dayType"))
+        require(dayType in setOf("WEEKDAY", "THURSDAY", "HOLIDAY"))
+        val stations = schedule.getAsJsonArray("stations").map(::text)
+        require(stations.size >= 2 && stations.distinct().size == stations.size)
+        val trips = schedule.getAsJsonArray("trips").map { tripElement ->
+            val trip = tripElement.asJsonArray.map(::integer)
+            require(trip.size == stations.size && trip.all { it in 0 until 172_800 })
+            require(trip.first() < 86_400 && trip.zipWithNext().all { (first, second) -> first <= second })
+            trip
+        }
+        TimetableSchedule(routeId, dayType, stations, trips)
+    }
+    return MetroTimetable(schedules)
+}
 
 /** Only whole, uninterrupted rides covered by a timetable can have a scheduled arrival. */
 internal fun MetroTimetable.findTrip(path: MetroPath, readyAt: LocalDateTime, holiday: Boolean): ScheduledTrip? {
