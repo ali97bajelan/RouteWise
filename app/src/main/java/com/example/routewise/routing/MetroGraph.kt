@@ -79,42 +79,114 @@ class MetroGraph(patterns: List<ServicePattern>, edges: List<MetroEdge>) {
     }
 }
 
-/** Bounded uniform-cost enumeration of loopless state paths; no global-optimality claim if truncated. */
+/** Bounded Yen-style alternatives using Dijkstra over state and visited-history labels. */
 class MetroRouter(private val graph: MetroGraph) {
     data class Result(val paths: List<MetroPath>, val truncated: Boolean)
-    private data class Candidate(val state: MetroState, val edges: List<MetroEdge>, val visited: Set<MetroState>, val cost: Long, val transfers: Int, val order: Long)
+    private enum class Profile { SEARCH_COST, FEWEST_TRANSFERS, KNOWN_DURATION }
+    private data class Cost(val primary: Long, val secondary: Long) : Comparable<Cost> {
+        override fun compareTo(other: Cost): Int =
+            compareValuesBy(this, other, Cost::primary, Cost::secondary)
+    }
+    private data class Label(
+        val state: MetroState,
+        val visited: Set<MetroState>,
+        val transfers: Int,
+        val lastWasTransfer: Boolean,
+    )
+    private data class Candidate(val start: MetroState, val edges: List<MetroEdge>, val label: Label, val cost: Cost, val order: Long)
+    private class Budget(var remaining: Int, var truncated: Boolean = false)
 
-    fun route(originId: String, destinationId: String, limit: Int = 3, maxTransfers: Int = 3, maxExpansions: Int = 100_000): Result {
+    fun route(originId: String, destinationId: String, limit: Int = 3, maxTransfers: Int = 3, maxExpansions: Int = 100_000): Result =
+        search(originId, destinationId, limit, maxTransfers, maxExpansions, Profile.SEARCH_COST)
+
+    /** The duration profile uses only known edge times, not waits or total journey time. */
+    fun routeProfiles(originId: String, destinationId: String, limitPerProfile: Int = 3,
+        maxTransfers: Int = 3, maxExpansions: Int = 100_000): Result {
+        val results = Profile.entries.map { profile ->
+            search(originId, destinationId, limitPerProfile, maxTransfers, maxExpansions, profile)
+        }
+        return Result(results.flatMap { it.paths }.distinctBy { it.edges }, results.any { it.truncated })
+    }
+
+    private fun search(originId: String, destinationId: String, limit: Int, maxTransfers: Int,
+        maxExpansions: Int, profile: Profile): Result {
         require(limit > 0 && maxTransfers >= 0 && maxExpansions > 0)
         if (originId == destinationId) return Result(emptyList(), false)
-        val queue = PriorityQueue(compareBy<Candidate>({ it.cost }, { it.order }))
+        val budget = Budget(maxExpansions)
         var order = 0L
-        graph.states.filter { it.stationId == originId }.sortedBy { it.patternId }.forEach {
-            queue.add(Candidate(it, emptyList(), setOf(it), 0, 0, order++))
+        val comparator = compareBy<Candidate>({ it.cost }, { it.order })
+        val alternatives = PriorityQueue(comparator)
+        val queued = mutableSetOf<List<MetroEdge>>()
+        val accepted = mutableListOf<Candidate>()
+
+        fun stepCost(edge: MetroEdge): Cost = when (profile) {
+            Profile.SEARCH_COST -> Cost(edge.searchCost.toLong(), 0)
+            Profile.FEWEST_TRANSFERS -> Cost(if (edge is MetroEdge.Transfer) 1 else 0, edge.searchCost.toLong())
+            Profile.KNOWN_DURATION -> Cost(requireNotNull(edge.durationSeconds).toLong(), 0)
         }
-        val paths = mutableListOf<MetroPath>()
-        var expansions = 0
-        while (queue.isNotEmpty() && paths.size < limit && expansions < maxExpansions) {
-            val candidate = queue.remove()
-            expansions++
-            if (candidate.state.stationId == destinationId && candidate.edges.any { it is MetroEdge.Ride }) {
-                // Avoid journeys that finish with a transfer after the last ride.
-                if (candidate.edges.last() is MetroEdge.Ride) paths += MetroPath(candidate.edges)
-                continue
+        fun add(a: Cost, b: Cost) = Cost(a.primary + b.primary, a.secondary + b.secondary)
+        fun initial(start: MetroState) = Candidate(start, emptyList(), Label(start, setOf(start), 0, false), Cost(0, 0), order++)
+        fun extend(candidate: Candidate, edge: MetroEdge): Candidate {
+            val label = candidate.label
+            return Candidate(candidate.start, candidate.edges + edge,
+                Label(edge.to, label.visited + edge.to, label.transfers + if (edge is MetroEdge.Transfer) 1 else 0,
+                    edge is MetroEdge.Transfer), add(candidate.cost, stepCost(edge)), order++)
+        }
+        fun shortest(root: Candidate, banned: Set<MetroEdge>): Candidate? {
+            val queue = PriorityQueue(comparator)
+            val best = mutableMapOf(root.label to root.cost)
+            queue.add(root)
+            while (queue.isNotEmpty()) {
+                if (budget.remaining == 0) { budget.truncated = true; return null }
+                val current = queue.remove()
+                if (best[current.label] != current.cost) continue
+                budget.remaining--
+                val label = current.label
+                if (label.state.stationId == destinationId && current.edges.isNotEmpty()) {
+                    if (current.edges.last() is MetroEdge.Ride) return current
+                    continue
+                }
+                for (edge in graph.outgoing[label.state].orEmpty()) {
+                    if (current.edges.size == root.edges.size && edge in banned) continue
+                    if (current.edges.isEmpty() && edge is MetroEdge.Transfer) continue
+                    if (edge.to in label.visited) continue
+                    if (edge is MetroEdge.Ride && label.visited.any { it.stationId == edge.to.stationId }) continue
+                    if (profile == Profile.KNOWN_DURATION && edge.durationSeconds == null) continue
+                    if (edge is MetroEdge.Transfer && (label.lastWasTransfer || label.transfers >= maxTransfers)) continue
+                    val next = extend(current, edge)
+                    val previous = best[next.label]
+                    if (previous == null || next.cost < previous) {
+                        best[next.label] = next.cost
+                        queue.add(next)
+                    }
+                }
             }
-            for (edge in graph.outgoing[candidate.state].orEmpty()) {
-                // Starting with a transfer represents boarding that service directly.
-                if (candidate.edges.isEmpty() && edge is MetroEdge.Transfer) continue
-                if (edge.to in candidate.visited) continue
-                if (edge is MetroEdge.Ride && candidate.visited.any { it.stationId == edge.to.stationId }) continue
-                val transfers = candidate.transfers + if (edge is MetroEdge.Transfer) 1 else 0
-                if (transfers > maxTransfers) continue
-                // Consecutive transfers do not represent a valid change of vehicle.
-                if (edge is MetroEdge.Transfer && candidate.edges.lastOrNull() is MetroEdge.Transfer) continue
-                queue.add(Candidate(edge.to, candidate.edges + edge, candidate.visited + edge.to,
-                    candidate.cost + edge.searchCost.toLong(), transfers, order++))
+            return null
+        }
+        fun offer(candidate: Candidate?) {
+            if (candidate != null && queued.add(candidate.edges)) alternatives.add(candidate)
+        }
+
+        // A virtual source connects to every boarding pattern; each initial shortest path is queued.
+        for (start in graph.states.filter { it.stationId == originId }.sortedBy { it.patternId }) {
+            offer(shortest(initial(start), emptySet()))
+            if (budget.truncated) break
+        }
+        while (alternatives.isNotEmpty() && !budget.truncated && accepted.size < limit) {
+            val path = alternatives.remove()
+            accepted += path
+            if (accepted.size == limit) break
+            var root = initial(path.start)
+            for (index in path.edges.indices) {
+                // Remove the next edge of every accepted path sharing this root.
+                val banned = accepted.asSequence()
+                    .filter { it.start == path.start && it.edges.size > index && it.edges.take(index) == root.edges }
+                    .map { it.edges[index] }.toSet()
+                offer(shortest(root, banned))
+                if (budget.truncated) break
+                root = extend(root, path.edges[index])
             }
         }
-        return Result(paths, paths.size < limit && queue.isNotEmpty() && expansions >= maxExpansions)
+        return Result(accepted.map { MetroPath(it.edges) }, budget.truncated)
     }
 }

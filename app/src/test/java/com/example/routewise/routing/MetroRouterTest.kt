@@ -84,4 +84,49 @@ class MetroRouterTest {
         assertEquals(1, paths.size)
         assertEquals("two", paths.single().edges.single().from.patternId)
     }
+    @Test fun profilesFindDistinctTransferAndKnownDurationChoices() {
+        val patterns = listOf(
+            ServicePattern("direct", "direct", "end", listOf("A", "D")),
+            ServicePattern("first", "first", "end", listOf("A", "B")),
+            ServicePattern("second", "second", "end", listOf("B", "D")),
+            ServicePattern("fast", "fast", "end", listOf("A", "D")),
+        )
+        val edges = listOf(
+            MetroEdge.Ride(state("A", "direct"), state("D", "direct"), null, 20),
+            MetroEdge.Ride(state("A", "first"), state("B", "first"), 50, 1),
+            MetroEdge.Transfer(state("B", "first"), state("B", "second"), 50, 1),
+            MetroEdge.Ride(state("B", "second"), state("D", "second"), 50, 1),
+            MetroEdge.Ride(state("A", "fast"), state("D", "fast"), 10, 30),
+        )
+        val router = MetroRouter(MetroGraph(patterns, edges))
+        val result = router.routeProfiles("A", "D", limitPerProfile = 1)
+        assertEquals(setOf("direct", "first", "fast"), result.paths.map { it.edges.first().from.patternId }.toSet())
+        assertEquals(3, result.paths.size)
+        assertFalse(result.truncated)
+        assertTrue(router.routeProfiles("A", "D", limitPerProfile = 1, maxExpansions = 1).truncated)
+    }
+
+    @Test fun alternativesBranchFromSharedPrefixAndReportExhaustedBudget() {
+        val patterns = listOf(
+            ServicePattern("base", "base", "end", listOf("A", "B", "D")),
+            ServicePattern("branch1", "branch1", "end", listOf("B", "D")),
+            ServicePattern("branch2", "branch2", "end", listOf("B", "D")),
+        )
+        val edges = listOf(
+            ride("base", "A", "B", 1), ride("base", "B", "D", 1),
+            transfer("base", "branch1", "B", 1), ride("branch1", "B", "D", 2),
+            transfer("base", "branch2", "B", 1), ride("branch2", "B", "D", 4),
+        )
+        val router = MetroRouter(MetroGraph(patterns, edges))
+        val result = router.route("A", "D", limit = 5)
+        assertEquals(listOf(2L, 4L, 6L), result.paths.map { it.edges.sumOf { edge -> edge.searchCost.toLong() } })
+        assertEquals(listOf("base", "branch1", "branch2"), result.paths.map { it.edges.last().to.patternId })
+        assertFalse(result.truncated)
+        assertEquals(result, router.route("A", "D", limit = 5))
+
+        val limited = router.route("A", "D", limit = 5, maxExpansions = 3)
+        assertEquals(1, limited.paths.size)
+        assertTrue(limited.truncated)
+    }
+
 }

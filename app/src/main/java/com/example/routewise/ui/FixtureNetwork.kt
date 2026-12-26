@@ -44,7 +44,7 @@ object FixtureNetwork {
             AccessKey(station.id, station.id) to if (value == null) WalkResult.NoRoute
             else WalkResult.Reachable(WalkingLeg(value, value * 1.1))
         }
-        return PlanningSessionBuilder(StationSelector(), JourneyPlanner { from, to -> router.route(from, to) })
+        return PlanningSessionBuilder(StationSelector(), JourneyPlanner { from, to -> router.routeProfiles(from, to) })
             .build(Coordinate(0.0, 0.0), Coordinate(0.0, .07), stations, walking(origins), walking(destinations))
     }
 }
