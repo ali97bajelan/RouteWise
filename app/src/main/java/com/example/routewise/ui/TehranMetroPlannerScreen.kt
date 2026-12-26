@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -29,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,13 +51,29 @@ import com.example.routewise.data.TehranMetroStation
 import com.example.routewise.data.TehranMetroLine
 import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.MetroPath
+import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.MetroRouter
+import com.example.routewise.routing.OsrmWalkingProvider
 import com.example.routewise.routing.ServicePattern
+import com.example.routewise.routing.WalkingError
+import com.example.routewise.routing.WalkingRoute
+import com.example.routewise.routing.WalkingRouteResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 private enum class MapPickTarget { ORIGIN, DESTINATION }
+
+private sealed interface WalkingRoutesUiState {
+    data object Idle : WalkingRoutesUiState
+    data object Loading : WalkingRoutesUiState
+    data class Ready(
+        val access: WalkingRouteResult?,
+        val egress: WalkingRouteResult?,
+    ) : WalkingRoutesUiState
+}
 
 private sealed interface MetroSnapshotUiState {
     data object Loading : MetroSnapshotUiState
@@ -79,6 +97,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     var destinationMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
     var mapPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     var searchPair by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var walkingRequestToken by remember { mutableIntStateOf(0) }
+    var walkingState by remember { mutableStateOf<WalkingRoutesUiState>(WalkingRoutesUiState.Idle) }
+    val walkingProvider = remember { OsrmWalkingProvider() }
 
     LaunchedEffect(Unit) {
         try {
@@ -97,6 +118,48 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
         searchPair?.let { (origin, destination) ->
             router?.routeProfiles(origin, destination, limitPerProfile = 3, maxTransfers = 5)
         }
+    }
+
+    LaunchedEffect(searchPair, originMapPoint, destinationMapPoint, snapshot, walkingRequestToken) {
+        val pair = searchPair
+        val currentSnapshot = snapshot
+        if (pair == null || currentSnapshot == null) {
+            walkingState = WalkingRoutesUiState.Idle
+            return@LaunchedEffect
+        }
+
+        val originPoint = originMapPoint?.let(::decodeMapCoordinate)
+        val destinationPoint = destinationMapPoint?.let(::decodeMapCoordinate)
+        if (originPoint == null && destinationPoint == null) {
+            walkingState = WalkingRoutesUiState.Ready(access = null, egress = null)
+            return@LaunchedEffect
+        }
+        walkingState = WalkingRoutesUiState.Loading
+
+        suspend fun routeSafely(source: Coordinate, target: Coordinate): WalkingRouteResult =
+            try {
+                walkingProvider.route(source, target)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                WalkingRouteResult.Failure(WalkingError.NetworkFailure)
+            }
+
+        val originStation = currentSnapshot.stations[pair.first]
+        val destinationStation = currentSnapshot.stations[pair.second]
+        val access = if (originPoint != null && originStation != null) {
+            routeSafely(
+                Coordinate(originPoint.latitude, originPoint.longitude),
+                Coordinate(originStation.latitude, originStation.longitude),
+            )
+        } else null
+        val egress = if (destinationPoint != null && destinationStation != null) {
+            routeSafely(
+                Coordinate(destinationStation.latitude, destinationStation.longitude),
+                Coordinate(destinationPoint.latitude, destinationPoint.longitude),
+            )
+        } else null
+        walkingState = WalkingRoutesUiState.Ready(access, egress)
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -222,6 +285,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        Text(
+                            stringResource(R.string.walking_routes_disclosure),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         if (originId != null && originId == destinationId) {
                             Text(stringResource(R.string.metro_same_station), color = MaterialTheme.colorScheme.error)
                         }
@@ -232,6 +300,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                                     val destination = destinationId
                                     if (origin != null && destination != null && origin != destination) {
                                         searchPair = origin to destination
+                                        walkingRequestToken++
                                     }
                                 },
                                 enabled = originId != null && destinationId != null && originId != destinationId,
@@ -268,6 +337,21 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                             Text(stringResource(R.string.metro_results_title), style = MaterialTheme.typography.titleLarge)
                             Text(stringResource(R.string.metro_results_caption), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                    }
+                    item {
+                        WalkingRoutesSummary(
+                            state = walkingState,
+                            needsOriginPoint = originMapPoint == null,
+                            needsDestinationPoint = destinationMapPoint == null,
+                            originStationName = searchPair?.first
+                                ?.let(snapshot.stations::get)
+                                ?.let { stationName(it, english) }
+                                .orEmpty(),
+                            destinationStationName = searchPair?.second
+                                ?.let(snapshot.stations::get)
+                                ?.let { stationName(it, english) }
+                                .orEmpty(),
+                        )
                     }
                     if (result.paths.isEmpty()) {
                         item {
@@ -338,6 +422,150 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
             },
         )
     }
+}
+
+@Composable
+private fun WalkingRoutesSummary(
+    state: WalkingRoutesUiState,
+    needsOriginPoint: Boolean,
+    needsDestinationPoint: Boolean,
+    originStationName: String,
+    destinationStationName: String,
+) {
+    val uriHandler = LocalUriHandler.current
+    val accessLabel = stringResource(R.string.walking_access_title, originStationName)
+    val egressLabel = stringResource(R.string.walking_egress_title, destinationStationName)
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.walking_routes_title), style = MaterialTheme.typography.titleMedium)
+            when (state) {
+                WalkingRoutesUiState.Idle -> {
+                    Text(stringResource(R.string.walking_select_points), style = MaterialTheme.typography.bodyMedium)
+                }
+                WalkingRoutesUiState.Loading -> {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                        Text(stringResource(R.string.walking_routes_loading), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                is WalkingRoutesUiState.Ready -> {
+                    if (needsOriginPoint || needsDestinationPoint) {
+                        Text(
+                            stringResource(R.string.walking_select_points),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    val accessRoute = (state.access as? WalkingRouteResult.Success)?.route
+                    val egressRoute = (state.egress as? WalkingRouteResult.Success)?.route
+                    if (state.access != null) {
+                        WalkingLegSummary(
+                            label = stringResource(R.string.walking_access_title, originStationName),
+                            result = state.access,
+                        )
+                    }
+                    if (state.egress != null) {
+                        WalkingLegSummary(
+                            label = stringResource(R.string.walking_egress_title, destinationStationName),
+                            result = state.egress,
+                        )
+                    }
+                    if (accessRoute != null || egressRoute != null) {
+                        WalkingRoutePreview(
+                            accessRoute = accessRoute,
+                            egressRoute = egressRoute,
+                            accessLabel = accessLabel,
+                            egressLabel = egressLabel,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp),
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.walking_snap_and_access_caveat),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        stringResource(R.string.walking_attribution),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(
+                            onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(stringResource(R.string.walking_openstreetmap))
+                        }
+                        TextButton(
+                            onClick = { uriHandler.openUri("https://www.openstreetmap.org/edit") },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(stringResource(R.string.walking_fix_map))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WalkingLegSummary(label: String, result: WalkingRouteResult) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        when (result) {
+            is WalkingRouteResult.Success -> Text(
+                stringResource(
+                    R.string.walking_route_measure,
+                    ceil(result.route.leg.durationSeconds / 60.0).toInt().coerceAtLeast(1),
+                    result.route.leg.distanceMeters.roundToInt(),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            WalkingRouteResult.NoRoute -> Text(
+                stringResource(R.string.walking_no_route),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+            is WalkingRouteResult.Failure -> Text(
+                stringResource(walkingErrorMessage(result.error)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+private fun walkingErrorMessage(error: WalkingError): Int = when (error) {
+    WalkingError.RateLimited -> R.string.walking_rate_limited
+    WalkingError.SnapLimitExceeded,
+    WalkingError.SnapEvidenceMissing,
+    WalkingError.SnapValidationLimitExceeded -> R.string.walking_snap_too_far
+    WalkingError.Unavailable,
+    WalkingError.NetworkFailure,
+    WalkingError.TimedOut,
+    WalkingError.Unauthorized,
+    WalkingError.Unsupported -> R.string.walking_service_unavailable
+    WalkingError.InvalidRequest,
+    WalkingError.InvalidResponse,
+    WalkingError.ResponseTooLarge,
+    WalkingError.FallbackLimitExceeded -> R.string.walking_invalid_response
 }
 
 @Composable

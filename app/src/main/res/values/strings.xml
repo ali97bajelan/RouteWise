@@ -124,7 +124,23 @@
     <string name="map_picker_nearest_station">نزدیک‌ترین ایستگاه ثبت‌شدهٔ مترو: %1$s</string>
     <string name="map_picker_distance">%1$d متر فاصلهٔ مستقیم تا ایستگاه</string>
     <string name="map_picker_coordinates">نقطهٔ انتخاب‌شده: %1$s</string>
-    <string name="map_picker_route_disclosure">مسیر از نزدیک‌ترین ایستگاه ثبت‌شده شروع می‌شود. پیاده‌روی بین نقطهٔ انتخابی و ایستگاه محاسبه نمی‌شود.</string>
+    <string name="map_picker_route_disclosure">مسیر مترو از نزدیک‌ترین ایستگاه ثبت‌شده شروع می‌شود. پس از جست‌وجو پیاده‌روی تا یا از ایستگاه جداگانه برآورد می‌شود؛ دسترسی ورودی ایستگاه تأیید نشده است.</string>
     <string name="map_picker_online_note">کاشی‌های نقشه آنلاین بارگیری می‌شوند و محدودهٔ نمایش را در درخواست‌ها دارند. تطبیق ایستگاه روی همین دستگاه انجام می‌شود.</string>
     <string name="map_picker_use_point">استفاده از این نقطه</string>
+    <string name="walking_routes_title">مسیرهای پیاده‌روی</string>
+    <string name="walking_routes_disclosure">اگر نقطه‌ها را روی نقشه انتخاب کنید، مختصات آن‌ها برای محاسبهٔ پیاده‌روی به سرویس عمومی OSRM فرستاده می‌شود. ممکن است درخواست‌ها ثبت شوند.</string>
+    <string name="walking_select_points">برای محاسبهٔ پیاده‌روی ابتدا و انتهای سفر را روی نقشه انتخاب کنید.</string>
+    <string name="walking_routes_loading">در حال محاسبهٔ مسیرهای پیاده‌روی…</string>
+    <string name="walking_access_title">پیاده‌روی تا ایستگاه %1$s</string>
+    <string name="walking_egress_title">پیاده‌روی از ایستگاه %1$s</string>
+    <string name="walking_route_measure">حدود %1$d دقیقه · %2$d متر · برآوردی</string>
+    <string name="walking_no_route">برای این بخش مسیر پیاده‌روی ثبت‌شده‌ای پیدا نشد.</string>
+    <string name="walking_rate_limited">سرویس عمومی پیاده‌روی شلوغ است. بعداً دوباره تلاش کنید.</string>
+    <string name="walking_snap_too_far">نقطهٔ انتخابی از مسیر پیاده‌روی ثبت‌شده دور است و نمایش مطمئن نیست.</string>
+    <string name="walking_service_unavailable">سرویس عمومی پیاده‌روی در دسترس نیست؛ مسیرهای مترو همچنان نمایش داده می‌شوند.</string>
+    <string name="walking_invalid_response">پاسخ سرویس پیاده‌روی قابل استفاده نیست.</string>
+    <string name="walking_snap_and_access_caveat">خط مسیر ممکن است به پیاده‌راه ثبت‌شدهٔ نزدیک منتقل شود. اتصال نهایی به نقطه و ورودی ایستگاه تأیید نشده است.</string>
+    <string name="walking_attribution">© OpenFreeMap · © OpenMapTiles · © مشارکت‌کنندگان OpenStreetMap · مسیریابی با OSRM</string>
+    <string name="walking_openstreetmap">حق نشر OpenStreetMap</string>
+    <string name="walking_fix_map">اصلاح نقشه</string>
 </resources>

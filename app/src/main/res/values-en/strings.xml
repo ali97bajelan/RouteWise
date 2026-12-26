@@ -124,7 +124,23 @@
     <string name="map_picker_nearest_station">Nearest mapped metro station: %1$s</string>
     <string name="map_picker_distance">%1$d m away in a straight line</string>
     <string name="map_picker_coordinates">Selected point: %1$s</string>
-    <string name="map_picker_route_disclosure">Route search starts at the nearest mapped station. Walking between your selected point and the station is not calculated.</string>
+    <string name="map_picker_route_disclosure">Metro routing starts at the nearest mapped station. After search, the walk to or from that station is estimated separately; station entrance access is unverified.</string>
     <string name="map_picker_online_note">Map tiles load online and include the viewed area in tile requests. Station matching happens on this device.</string>
     <string name="map_picker_use_point">Use this point</string>
+    <string name="walking_routes_title">Walking routes</string>
+    <string name="walking_routes_disclosure">If you choose map points, their coordinates are sent to the public OSRM walking demo to calculate the walk legs. Demo requests may be logged.</string>
+    <string name="walking_select_points">Choose start and destination points on the map to calculate their walking legs.</string>
+    <string name="walking_routes_loading">Calculating walking routes…</string>
+    <string name="walking_access_title">Walk to %1$s station</string>
+    <string name="walking_egress_title">Walk from %1$s station</string>
+    <string name="walking_route_measure">About %1$d min · %2$d m · estimated</string>
+    <string name="walking_no_route">No mapped walking route was found for this leg.</string>
+    <string name="walking_rate_limited">The public walking service is busy. Try again later.</string>
+    <string name="walking_snap_too_far">The selected point is too far from the mapped walking route to show it reliably.</string>
+    <string name="walking_service_unavailable">The public walking service could not be reached. Metro results are still available.</string>
+    <string name="walking_invalid_response">The walking service returned an unusable route.</string>
+    <string name="walking_snap_and_access_caveat">Route lines can snap to a nearby mapped footway. The connector to your point and station entry have not been verified.</string>
+    <string name="walking_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · Routing by OSRM</string>
+    <string name="walking_openstreetmap">OpenStreetMap copyright</string>
+    <string name="walking_fix_map">Fix map</string>
 </resources>

@@ -6,7 +6,7 @@ Research date: 2026-12-25 Asia/Tehran. The specification is the project source o
 
 **Feasible as an offline metro-topology MVP; real service validation and multimodal integration are not yet approved.** The app now bundles a dated ODbL community metro graph and returns mapped stop sequences, but this is not an operator-verified service graph. The OSM entrance/barrier and walking-time ground-truth checks remain incomplete, no verified source for current segment times, headways, transfer times or operating windows was located, and the public Valhalla instance has no established production availability commitment. Keep those values unknown until sourced and do not present the community snapshot as live or authoritative service.
 
-The repository contains a single `:app` module. The launcher now provides offline station-to-station metro topology routing from a pinned community snapshot. It still lacks walking routing, map selection, live schedules and verified station access.
+The repository contains a single `:app` module. The launcher provides offline station-to-station metro topology routing and map-based endpoint selection. It now requests best-effort access/egress walks through the public OSRM FOSSGIS foot demo and displays route geometry, distance, and estimated duration. These walks connect selected points with nearest mapped station coordinates, not verified station entrances. Live metro schedules, verified station access, production provider approval, and Iran reachability remain unresolved.
 
 ## Transit data candidates
 
@@ -27,6 +27,12 @@ There is no defensible Tehran-specific segment, dwell, headway or transfer estim
 
 The [upstream README](https://github.com/valhalla/valhalla) describes `valhalla1.openstreetmap.de` as a FOSSGIS public demo under fair-use/rate limits and requests an identifying `X-Client-Id` plus maintainer notification when publishing an end-user app. Exact durable quotas, permitted app traffic, caching terms, coverage guarantees and availability from users' Iranian networks remain unverified. Do not infer production permission or an SLA from successful probes. Self-hosting on a current regional OSM extract or an appropriately permitted hosted/offline engine are alternatives, subject to cost, maintenance, licence and coverage evaluation.
 
+### Provisional app adapter: OSRM FOSSGIS foot demo
+
+The launch planner uses the [OSRM demo foot endpoint](https://routing.openstreetmap.de/routed-foot/) for one access and/or egress route after the user taps Find routes. Coordinates are sent to the service; the UI says public demo requests may be logged, while exact retention was not established. Requests use an identifying `RouteWise/1.0 (Android)` User-Agent, are spaced at least one second apart, have a 12-second timeout and 4 MiB response cap, and are not retried or cached. The adapter parses GeoJSON route geometry, rejects endpoints more than 75 m from the returned geometry, and does not claim this snap check verifies a walkable connector or station entrance. Results show estimated duration and distance with visible OpenFreeMap, OpenMapTiles, OpenStreetMap/OSRM attribution and a map-edit link.
+
+A single exploratory GET from (35.7000, 51.4000) to (35.7010, 51.4010) returned HTTP 200, 173 m, 139 seconds, and seven geometry points from this environment on 2026-12-26. This confirms one response shape only. It does not establish user-network reachability in Iran, demo permission for a released app, durability, route coverage, current pedestrian access, or timing accuracy. The [OSRM demo-server policy](https://github.com/Project-OSRM/osrm-backend/wiki/Demo-server) documents fair-use expectations and a one-request-per-second ceiling; verify its current terms and registration requirements before release. The demo has no production SLA.
+
 ### Actual exploratory probes
 
 At 2026-12-24 22:49 UTC (2026-12-25 Tehran), `/status` returned HTTP 200, version `3.9.3-478164b`, and `tileset_last_modified` 1798141204 (2026-12-24 19:40:04 UTC); this is the routing tileset timestamp, not proof of current ground conditions or OSM data completeness. Run `python3 docs/feasibility/probe.py` to repeat. Full requests and actual raw JSON responses are saved in [feasibility/valhalla-responses.json](feasibility/valhalla-responses.json); rerunning overwrites that file. Lat/lon in the following table are WGS84 degrees. Distances are meters, durations seconds, as returned after conversion from kilometers.
@@ -41,7 +47,7 @@ Each response includes a nonempty encoded leg shape and multiple street/walkway 
 
 A one-source/one-target matrix for the short route returned HTTP 200, 0.173 km and 125 seconds, consistent with the route's 0.173 km and 125.282 seconds after rounding. This validates a basic response shape, not larger matrices, inaccessible cells, quotas, asymmetry or error handling. No measured human walking times or independent geometry comparison were available.
 
-**Still required:** obtain a verifiable mapped entrance and documented pedestrian barrier, rerun those cases plus a short walk, inspect decoded geometry against a permitted map and on-the-ground or independently verified crossings, and compare durations to dated observations. Test failure/no-route and asymmetric matrices without stressing the service. Assess provider terms, Iran reachability and capacity before choosing an integration.
+**Still required:** obtain a verifiable mapped entrance and documented pedestrian barrier, rerun those cases plus a short walk, inspect decoded geometry against a permitted map and on-the-ground or independently verified crossings, and compare durations to dated observations. Test OSRM failure/no-route behavior and current provider terms without stressing the public demo. Assess app-use permission, Iran reachability and capacity before release; retain the Valhalla adapter as a configurable alternative, not an approved hosted service.
 
 ## Map rendering and tiles
 
@@ -53,7 +59,7 @@ If evaluating standard OSM raster tiles, follow the [OSMF tile policy](https://o
 
 1. Acquire and audit a dated OSM extract and independently current operator information; reconcile all operational stations, entrances, ordered directed service patterns, branches, transfer complexes and suburban services. Track omissions and licences.
 2. Complete the verified entrance, barrier and timing tests and establish permission and service limits for a provider. Capture reproducible request/response evidence and test network reachability from Iran.
-3. The app now uses the pinned community graph only for offline metro topology; keep its date, attribution, inferred-transfer basis and unknown times visible. Validate service status, route completeness and interchanges against current operator information before claiming operational routing. Continue walking/map/provider work only after their licensing, coverage and ground-truth gates pass.
+3. The app uses the pinned community graph for offline metro topology and the public OSRM foot demo for best-effort map-selected walk legs. Keep snapshot provenance, unknown train times, walking estimates, station-access caveats, external-coordinate disclosure and provider attribution visible. Verify operator service, route completeness, provider permission, Iran connectivity and walking ground truth before making operational or release claims.
 
 ## Follow-up: mapped entrance and documented barrier
 
