@@ -114,6 +114,7 @@
     <string name="metro_effort_score_unknown">Comparison score unavailable: walking time unknown</string>
     <string name="metro_ride_step">Ride line %1$s</string>
     <string name="metro_transfer_step">At %1$s, change from line %2$s to line %3$s</string>
+    <string name="metro_transfer_between_stations">Change from line %1$s at %2$s to line %3$s at %4$s</string>
     <string name="route_total_walking">~%1$s walking</string>
     <string name="metro_line_chip">Line %1$s</string>
     <string name="metro_transfer_chip">Change · %1$s</string>

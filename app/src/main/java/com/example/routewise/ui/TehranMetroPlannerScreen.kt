@@ -77,11 +77,11 @@ import com.example.routewise.routing.explainLocationOrder
 import com.example.routewise.routing.orderLocationJourneys
 import com.example.routewise.routing.MINUTES_PER_METRO_STOP
 import com.example.routewise.routing.MINUTES_PER_METRO_TRANSFER
-import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.MetroPath
 import com.example.routewise.routing.MetroRouter
+import com.example.routewise.routing.MetroRouteStep
+import com.example.routewise.routing.buildRouteSteps
 import com.example.routewise.routing.OsrmWalkingProvider
-import com.example.routewise.routing.ServicePattern
 import com.example.routewise.routing.WalkingError
 import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.WalkingRouteResult
@@ -190,11 +190,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
         if (selectedPath == null || snapshot == null) {
             emptyList()
         } else {
-            buildRouteSteps(selectedPath, snapshot)
+            buildRouteSteps(selectedPath, snapshot.graph)
                 .flatMap { step ->
                     when (step) {
                         is MetroRouteStep.Ride -> step.stationIds
-                        is MetroRouteStep.Transfer -> listOf(step.stationId)
+                        is MetroRouteStep.Transfer -> listOf(step.fromStationId, step.toStationId)
                     }
                 }
                 .distinct()
@@ -843,45 +843,6 @@ private fun MetroDataNotice(snapshot: TehranMetroSnapshot?, failed: Boolean, onO
     }
 }
 
-private sealed interface MetroRouteStep {
-    data class Ride(val pattern: ServicePattern, val stationIds: List<String>) : MetroRouteStep
-    data class Transfer(val stationId: String, val fromLineId: String, val toLineId: String) : MetroRouteStep
-}
-
-private fun buildRouteSteps(path: MetroPath, snapshot: TehranMetroSnapshot): List<MetroRouteStep> {
-    val result = mutableListOf<MetroRouteStep>()
-    var activePattern: ServicePattern? = null
-    var activeStations = mutableListOf<String>()
-
-    fun finishRide() {
-        activePattern?.let { result += MetroRouteStep.Ride(it, activeStations.toList()) }
-        activePattern = null
-        activeStations = mutableListOf()
-    }
-
-    path.edges.forEach { edge ->
-        when (edge) {
-            is MetroEdge.Ride -> {
-                val pattern = snapshot.graph.patterns.getValue(edge.from.patternId)
-                if (activePattern?.id != pattern.id) {
-                    finishRide()
-                    activePattern = pattern
-                    activeStations += edge.from.stationId
-                }
-                activeStations += edge.to.stationId
-            }
-            is MetroEdge.Transfer -> {
-                finishRide()
-                val fromLine = snapshot.graph.patterns.getValue(edge.from.patternId).lineId
-                val toLine = snapshot.graph.patterns.getValue(edge.to.patternId).lineId
-                result += MetroRouteStep.Transfer(edge.from.stationId, fromLine, toLine)
-            }
-        }
-    }
-    finishRide()
-    return result
-}
-
 @Composable
 private fun MetroRouteCard(
     index: Int,
@@ -895,7 +856,7 @@ private fun MetroRouteCard(
     onSelect: () -> Unit,
 ) {
     val path = journey.metro
-    val steps = remember(path, snapshot) { buildRouteSteps(path, snapshot) }
+    val steps = remember(path, snapshot) { buildRouteSteps(path, snapshot.graph) }
     val from = stationName(snapshot.stations.getValue(journey.pair.originId), english)
     val to = stationName(snapshot.stations.getValue(journey.pair.destinationId), english)
 
@@ -978,7 +939,7 @@ private fun MetroRouteCard(
                             RouteLineChip(snapshot.lines.getValue(step.pattern.lineId))
                         }
                         is MetroRouteStep.Transfer -> {
-                            TransferLegChip(stationName(snapshot.stations.getValue(step.stationId), english))
+                            TransferLegChip(stationName(snapshot.stations.getValue(step.fromStationId), english))
                         }
                     }
                 }
@@ -1005,12 +966,22 @@ private fun MetroRouteCard(
                         }
                     }
                     is MetroRouteStep.Transfer -> Text(
-                        stringResource(
-                            R.string.metro_transfer_step,
-                            stationName(snapshot.stations.getValue(step.stationId), english),
-                            snapshot.lines.getValue(step.fromLineId).code,
-                            snapshot.lines.getValue(step.toLineId).code,
-                        ),
+                        if (step.fromStationId == step.toStationId) {
+                            stringResource(
+                                R.string.metro_transfer_step,
+                                stationName(snapshot.stations.getValue(step.fromStationId), english),
+                                snapshot.lines.getValue(step.fromLineId).code,
+                                snapshot.lines.getValue(step.toLineId).code,
+                            )
+                        } else {
+                            stringResource(
+                                R.string.metro_transfer_between_stations,
+                                snapshot.lines.getValue(step.fromLineId).code,
+                                stationName(snapshot.stations.getValue(step.fromStationId), english),
+                                snapshot.lines.getValue(step.toLineId).code,
+                                stationName(snapshot.stations.getValue(step.toStationId), english),
+                            )
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
