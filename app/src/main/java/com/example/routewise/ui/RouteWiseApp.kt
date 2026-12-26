@@ -40,6 +40,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -122,9 +124,20 @@ fun RouteWiseApp() {
 @Composable
 private fun FixtureScreen(onBack: () -> Unit) {
     val session = remember { FixtureNetwork.createSession() }
+    val context = LocalContext.current
+    val savedStore = remember(context) { SavedJourneyStore(context) }
+    val savedIds by savedStore.savedIds.collectAsState(initial = emptySet())
+    val fixtureJourneys = remember(session) {
+        session.journeys.associate { it.identity.stableId() to it.journey }
+    }
+    val savedJourneys = fixtureJourneys.filterKeys { it in savedIds }.toList()
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var showResults by rememberSaveable { mutableStateOf(false) }
+    var showAllResults by rememberSaveable { mutableStateOf(false) }
+    var showSavedRoutes by rememberSaveable { mutableStateOf(false) }
+    var selectedJourneyId by rememberSaveable { mutableStateOf<String?>(null) }
+    var returnToSavedRoutes by rememberSaveable { mutableStateOf(false) }
     var presetName by rememberSaveable { mutableStateOf(RankingPreset.BALANCED.name) }
     val preset = RankingPreset.valueOf(presetName)
     val ranking = remember(session, preset) { session.rerank(preset) }
@@ -132,7 +145,36 @@ private fun FixtureScreen(onBack: () -> Unit) {
     val fastestAvailable = session.journeys.isNotEmpty() && session.journeys.all { it.journey.totalDurationSeconds != null }
     val explanation = remember(ranking) { explainRanking(ranking.result) }
     LaunchedEffect(showResults) {
-        if (showResults) listState.scrollToItem(5)
+        if (showResults) listState.scrollToItem(6)
+    }
+
+    val activeJourneyId = selectedJourneyId
+    if (activeJourneyId != null) {
+        fixtureJourneys[activeJourneyId]?.let { journey ->
+            val rankedIndex = results.indexOfFirst { it.candidate.id == activeJourneyId } + 1
+            FixtureJourneyDetailsScreen(
+                index = rankedIndex.coerceAtLeast(1),
+                journey = journey,
+                onBack = {
+                    selectedJourneyId = null
+                    showSavedRoutes = returnToSavedRoutes
+                },
+            )
+        }
+        return
+    }
+    if (showSavedRoutes) {
+        SavedJourneyListScreen(
+            journeys = savedJourneys,
+            onBack = { showSavedRoutes = false },
+            onOpen = { id ->
+                returnToSavedRoutes = true
+                selectedJourneyId = id
+                showSavedRoutes = false
+            },
+            onToggleSaved = { id -> scope.launch { savedStore.toggle(id) } },
+        )
+        return
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -153,6 +195,11 @@ private fun FixtureScreen(onBack: () -> Unit) {
                     }
                 }
                 item {
+                    TextButton(onClick = { showSavedRoutes = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.saved_sample_routes))
+                    }
+                }
+                item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                         Text(stringResource(R.string.hero_title), style = MaterialTheme.typography.headlineMedium)
                         Text(stringResource(R.string.hero_subtitle), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -169,7 +216,7 @@ private fun FixtureScreen(onBack: () -> Unit) {
                             Endpoint(label = stringResource(R.string.origin_label), value = stringResource(R.string.origin_name), color = MaterialTheme.colorScheme.secondary)
                             Endpoint(label = stringResource(R.string.destination_label), value = stringResource(R.string.destination_name), color = MaterialTheme.colorScheme.primary)
                             Button(onClick = {
-                                if (showResults) scope.launch { listState.scrollToItem(5) } else showResults = true
+                                if (showResults) scope.launch { listState.scrollToItem(6) } else showResults = true
                             }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                                 Text(stringResource(R.string.show_samples), style = MaterialTheme.typography.labelLarge)
                             }
@@ -237,8 +284,32 @@ private fun FixtureScreen(onBack: () -> Unit) {
                     if (!fastestAvailable) item { Text(stringResource(R.string.fastest_unavailable), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     if (session.hasPartialWalkingCoverage) item { Text(stringResource(R.string.partial_coverage), color = MaterialTheme.colorScheme.error) }
                     if (session.hasTruncatedMetroSearch) item { Text(stringResource(R.string.truncated_search), color = MaterialTheme.colorScheme.error) }
-                    itemsIndexed(results, key = { _, result -> result.candidate.id }) { index, result ->
-                        ranking.journeys[result.candidate.id]?.let { FixtureJourneyCard(index + 1, it) }
+                    val visibleResults = if (showAllResults) results else results.take(5)
+                    itemsIndexed(visibleResults, key = { _, result -> result.candidate.id }) { index, result ->
+                        val journeyId = result.candidate.id
+                        ranking.journeys[journeyId]?.let { journey ->
+                            FixtureJourneyCard(
+                                index = index + 1,
+                                journey = journey,
+                                recommended = index == 0,
+                                saved = journeyId in savedIds,
+                                onView = {
+                                    returnToSavedRoutes = false
+                                    selectedJourneyId = journeyId
+                                },
+                                onToggleSaved = { scope.launch { savedStore.toggle(journeyId) } },
+                            )
+                        }
+                    }
+                    if (results.size > 5) {
+                        item {
+                            TextButton(
+                                onClick = { showAllResults = !showAllResults },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) {
+                                Text(stringResource(if (showAllResults) R.string.show_fewer_routes else R.string.show_more_routes))
+                            }
+                        }
                     }
                 }
                 item { Spacer(modifier = Modifier.height(16.dp)) }
@@ -290,7 +361,14 @@ private fun PresetChip(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FixtureJourneyCard(index: Int, journey: PlannedMetroJourney) {
+private fun FixtureJourneyCard(
+    index: Int,
+    journey: PlannedMetroJourney,
+    recommended: Boolean,
+    saved: Boolean,
+    onView: () -> Unit,
+    onToggleSaved: () -> Unit,
+) {
     val from = stringResource(R.string.station_name, journey.access.station.id)
     val to = stringResource(R.string.station_name, journey.egress.station.id)
     val lines = journey.metro.edges.filterIsInstance<MetroEdge.Ride>().map { it.from.patternId }.distinct()
@@ -306,6 +384,9 @@ private fun FixtureJourneyCard(index: Int, journey: PlannedMetroJourney) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Text(stringResource(if (recommended) R.string.recommended_demo_route else R.string.other_demo_route),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (recommended) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.route_stations, from, to), style = MaterialTheme.typography.bodyLarge)
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 lines.forEach { line ->
@@ -328,6 +409,225 @@ private fun FixtureJourneyCard(index: Int, journey: PlannedMetroJourney) {
                 TimingConfidence.SOURCE_RECORDED -> R.string.timing_confidence_source_recorded
             }
             Text(stringResource(confidenceLabel), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+            ) {
+                TextButton(onClick = onView, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.view_journey_steps))
+                }
+                TextButton(onClick = onToggleSaved, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(if (saved) R.string.remove_saved_route else R.string.save_sample_route))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavedJourneyListScreen(
+    journeys: List<Pair<String, PlannedMetroJourney>>,
+    onBack: () -> Unit,
+    onOpen: (String) -> Unit,
+    onToggleSaved: (String) -> Unit,
+) {
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                item {
+                    TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.close_details))
+                    }
+                }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.saved_routes_title), style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.saved_routes_description), style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        DemoWarning()
+                    }
+                }
+                if (journeys.isEmpty()) {
+                    item { Text(stringResource(R.string.saved_routes_empty), style = MaterialTheme.typography.bodyLarge) }
+                } else {
+                    itemsIndexed(journeys, key = { _, entry -> entry.first }) { index, (id, journey) ->
+                        FixtureJourneyCard(
+                            index = index + 1,
+                            journey = journey,
+                            recommended = false,
+                            saved = true,
+                            onView = { onOpen(id) },
+                            onToggleSaved = { onToggleSaved(id) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private sealed interface FixtureMetroStep {
+    data class Ride(val lineId: String, val directionId: String, val stationIds: List<String>, val seconds: Int?) : FixtureMetroStep
+    data class Transfer(val stationId: String, val fromLineId: String, val toLineId: String, val seconds: Int?) : FixtureMetroStep
+}
+
+@Composable
+private fun FixtureJourneyDetailsScreen(index: Int, journey: PlannedMetroJourney, onBack: () -> Unit) {
+    val from = stringResource(R.string.station_name, journey.access.station.id)
+    val to = stringResource(R.string.station_name, journey.egress.station.id)
+    val totalMinutes = journey.totalDurationSeconds?.div(60.0)?.roundToInt()
+    val metroSteps = remember(journey) {
+        val steps = mutableListOf<FixtureMetroStep>()
+        var edgeIndex = 0
+        val edges = journey.metro.edges
+        while (edgeIndex < edges.size) {
+            when (val edge = edges[edgeIndex]) {
+                is MetroEdge.Ride -> {
+                    val lineId = edge.from.patternId
+                    val stationIds = mutableListOf(edge.from.stationId)
+                    var totalSeconds = 0
+                    var hasUnknownDuration = false
+                    while (edgeIndex < edges.size) {
+                        val next = edges[edgeIndex] as? MetroEdge.Ride ?: break
+                        if (next.from.patternId != lineId) break
+                        stationIds += next.to.stationId
+                        if (next.durationSeconds == null) hasUnknownDuration = true else totalSeconds += next.durationSeconds
+                        edgeIndex++
+                    }
+                    val directionId = when (lineId) {
+                        "L1" -> "X"
+                        "L2" -> "Y"
+                        "L3" -> "N"
+                        else -> "Z"
+                    }
+                    steps += FixtureMetroStep.Ride(lineId, directionId, stationIds, totalSeconds.takeUnless { hasUnknownDuration })
+                }
+                is MetroEdge.Transfer -> {
+                    steps += FixtureMetroStep.Transfer(
+                        edge.from.stationId,
+                        edge.from.patternId,
+                        edge.to.patternId,
+                        edge.durationSeconds,
+                    )
+                    edgeIndex++
+                }
+            }
+        }
+        steps
+    }
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                item {
+                    TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.close_details))
+                    }
+                }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.journey_details_title, index), style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.journey_details_description), style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        DemoWarning()
+                    }
+                }
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(R.string.route_stations, from, to), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                if (totalMinutes == null) stringResource(R.string.unknown_total)
+                                else stringResource(R.string.total_minutes, totalMinutes),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(stringResource(R.string.timing_confidence_synthetic), style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                item {
+                    JourneyStep(
+                        title = stringResource(R.string.detail_access_walk, from),
+                        detail = stringResource(
+                            R.string.detail_walk_measure,
+                            (journey.access.walking.durationSeconds / 60).roundToInt(),
+                            journey.access.walking.distanceMeters.roundToInt(),
+                        ),
+                    )
+                }
+                item { Text(stringResource(R.string.detail_no_metro_geometry), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                metroSteps.forEachIndexed { stepIndex, step ->
+                    item(key = "metro-step-$stepIndex") {
+                        when (step) {
+                            is FixtureMetroStep.Ride -> {
+                                val stopNames = mutableListOf<String>()
+                                for (stationId in step.stationIds) {
+                                    stopNames += stringResource(R.string.station_name, stationId)
+                                }
+                                JourneyStep(
+                                    title = stringResource(R.string.detail_ride_line, step.lineId, step.directionId),
+                                    description = stopNames.joinToString(" → "),
+                                    detail = step.seconds?.let { seconds ->
+                                        stringResource(R.string.detail_ride_measure, step.stationIds.size - 1, (seconds / 60.0).roundToInt())
+                                    } ?: stringResource(R.string.unknown_total),
+                                )
+                            }
+                            is FixtureMetroStep.Transfer -> {
+                                val station = stringResource(R.string.station_name, step.stationId)
+                                JourneyStep(
+                                    title = stringResource(R.string.detail_transfer, station, step.fromLineId, step.toLineId),
+                                    detail = step.seconds?.let { seconds ->
+                                        stringResource(R.string.detail_transfer_measure, (seconds / 60.0).roundToInt())
+                                    } ?: stringResource(R.string.unknown_wait),
+                                )
+                            }
+                        }
+                    }
+                }
+                item {
+                    JourneyStep(
+                        title = stringResource(R.string.detail_egress_walk, to),
+                        detail = stringResource(
+                            R.string.detail_walk_measure,
+                            (journey.egress.walking.durationSeconds / 60).roundToInt(),
+                            journey.egress.walking.distanceMeters.roundToInt(),
+                        ),
+                    )
+                }
+                item {
+                    Text(stringResource(R.string.detail_geometry_unavailable), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun JourneyStep(title: String, description: String? = null, detail: String) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (description != null) Text(description, style = MaterialTheme.typography.bodyMedium)
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -335,3 +635,12 @@ private fun FixtureJourneyCard(index: Int, journey: PlannedMetroJourney) {
 @Preview(showBackground = true)
 @Composable
 private fun FixturePreview() { RouteWiseApp() }
+
+@Preview(name = "Illustrative journey details", showBackground = true)
+@Composable
+private fun FixtureJourneyDetailsPreview() {
+    val journey = remember { FixtureNetwork.createSession().journeys.first().journey }
+    MaterialTheme(colorScheme = DarkColors, typography = AppTypography) {
+        FixtureJourneyDetailsScreen(index = 1, journey = journey, onBack = {})
+    }
+}

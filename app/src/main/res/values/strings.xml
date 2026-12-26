@@ -64,4 +64,27 @@
     <string name="directory_unnamed_entrance">ورودی بدون نام</string>
     <string name="directory_coordinates">عرض، طول جغرافیایی: %1$s</string>
     <string name="directory_view_osm">نمایش ایستگاه در OpenStreetMap</string>
+    <string name="saved_sample_routes">مسیرهای نمونهٔ ذخیره‌شده</string>
+    <string name="saved_routes_title">مسیرهای ذخیره‌شده</string>
+    <string name="saved_routes_description">نمونه‌های ذخیره‌شده روی این دستگاه می‌مانند و همچنان خیالی‌اند.</string>
+    <string name="saved_routes_empty">هنوز مسیری ذخیره نشده است.</string>
+    <string name="save_sample_route">ذخیره برای نمایش آفلاین</string>
+    <string name="remove_saved_route">حذف از ذخیره‌ها</string>
+    <string name="view_journey_steps">دیدن جزئیات مسیر</string>
+    <string name="recommended_demo_route">پیشنهاد این مقایسهٔ نمونه</string>
+    <string name="other_demo_route">گزینهٔ دیگر در این مقایسه</string>
+    <string name="show_more_routes">نمایش مسیرهای بیشتر</string>
+    <string name="show_fewer_routes">نمایش پنج مسیر نخست</string>
+    <string name="journey_details_title">جزئیات مسیر نمونهٔ %1$d</string>
+    <string name="journey_details_description">توالی ایستگاه‌ها شماتیک است؛ این مسیر برای سفر واقعی نیست.</string>
+    <string name="detail_access_walk">پیاده‌روی تا ایستگاه نمونهٔ %1$s</string>
+    <string name="detail_ride_line">خط نمونهٔ %1$s · جهت نمونهٔ %2$s</string>
+    <string name="detail_transfer">تعویض در ایستگاه نمونهٔ %1$s · از خط %2$s به خط %3$s</string>
+    <string name="detail_egress_walk">پیاده‌روی از ایستگاه نمونهٔ %1$s</string>
+    <string name="detail_walk_measure">حدود %1$d دقیقه · %2$d متر</string>
+    <string name="detail_ride_measure">%1$d ایستگاه · %2$d دقیقهٔ نمونه</string>
+    <string name="detail_transfer_measure">%1$d دقیقهٔ نمونه · زمان انتظار نامشخص</string>
+    <string name="detail_geometry_unavailable">هندسهٔ مسیر پیاده‌روی در این نمونه موجود نیست؛ هیچ نقشه یا دسترسی واقعی تأیید نشده است.</string>
+    <string name="detail_no_metro_geometry">هندسهٔ مترو ارائه نشده است؛ توالی ایستگاه‌ها فقط شماتیک است.</string>
+    <string name="close_details">بازگشت به مسیرها</string>
 </resources>

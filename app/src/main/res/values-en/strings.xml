@@ -64,4 +64,27 @@
     <string name="directory_unnamed_entrance">Unnamed entrance</string>
     <string name="directory_coordinates">Latitude, longitude: %1$s</string>
     <string name="directory_view_osm">View station on OpenStreetMap</string>
+    <string name="saved_sample_routes">Saved sample routes</string>
+    <string name="saved_routes_title">Saved routes</string>
+    <string name="saved_routes_description">Saved samples stay on this device and remain fictional.</string>
+    <string name="saved_routes_empty">No routes saved yet.</string>
+    <string name="save_sample_route">Save for offline demo</string>
+    <string name="remove_saved_route">Remove saved route</string>
+    <string name="view_journey_steps">View route details</string>
+    <string name="recommended_demo_route">Top match for this sample comparison</string>
+    <string name="other_demo_route">Another option in this sample comparison</string>
+    <string name="show_more_routes">Show more routes</string>
+    <string name="show_fewer_routes">Show the first five</string>
+    <string name="journey_details_title">Sample route %1$d details</string>
+    <string name="journey_details_description">The stop sequence is schematic; this route is not for real travel.</string>
+    <string name="detail_access_walk">Walk to sample station %1$s</string>
+    <string name="detail_ride_line">Sample line %1$s · sample direction %2$s</string>
+    <string name="detail_transfer">Transfer at sample station %1$s · line %2$s to line %3$s</string>
+    <string name="detail_egress_walk">Walk from sample station %1$s</string>
+    <string name="detail_walk_measure">About %1$d min · %2$d m</string>
+    <string name="detail_ride_measure">%1$d stops · %2$d sample min</string>
+    <string name="detail_transfer_measure">%1$d sample min · wait time unknown</string>
+    <string name="detail_geometry_unavailable">Walking geometry is not included in this sample; no map or real access has been verified.</string>
+    <string name="detail_no_metro_geometry">Metro geometry is not included; the stop sequence is schematic only.</string>
+    <string name="close_details">Back to routes</string>
 </resources>

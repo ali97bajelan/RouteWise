@@ -49,12 +49,12 @@ Last reviewed: 2026-12-26. The project specification is the source of truth; [FE
 Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) as the visual and content reference for Android UI work. The supplied component sticker sheets are not yet available.
 
 - [x] Configure Compose, Material 3, and lifecycle dependencies and add a launch activity for the fixture demo.
-- [ ] Configure the remaining app architecture, coroutines, persistence, networking, and serialization dependencies as their features are implemented.
+- [ ] Configure the remaining app architecture, coroutines, persistence, networking, and serialization dependencies as their features are implemented. The fixture save flow now uses Preferences DataStore and Android coroutine support; networking integration remains blocked on provider approval.
 - [ ] Build the search screen with a permitted interactive map, map-selected and draggable endpoints, swap, optional current location, search progress, cancellation, and visible errors.
 - [ ] Add optional address search only through a permitted service; never use public Nominatim for client-side autocomplete. Explain external coordinate transmission and keep location permission optional.
-- [ ] Build results with up to five initial alternatives, show-more, actual metrics, timing confidence, partial coverage, missing values, and comparable recommendation labels.
-- [ ] Build journey details with ordered legs, intermediate stops, line and verified direction, transfer information, pedestrian geometry, and verified or explicitly schematic metro geometry.
-- [ ] Save journeys for offline viewing; handle permission denial, offline state, unavailable services, and reduced candidate sets.
+- [x] Build results with up to five initial alternatives, show-more, actual metrics, timing confidence, partial coverage, missing values, and comparable recommendation labels. The fixture demo shows five routes initially, can reveal the remaining candidates, and labels the top match for the active comparison; all values remain explicitly fictional.
+- [ ] Build journey details with ordered legs, intermediate stops, line and verified direction, transfer information, pedestrian geometry, and verified or explicitly schematic metro geometry. The fixture detail view shows ordered sample legs, intermediate stops, sample directions, transfers, and explicit geometry-unavailable notices; verified route geometry remains blocked on validated data.
+- [ ] Save journeys for offline viewing; handle permission denial, offline state, unavailable services, and reduced candidate sets. Fictional sample route IDs persist on-device for offline demo viewing; production journey snapshots and provider or permission failure states remain.
 - [ ] Support Persian RTL as primary and English as secondary, dark mode, accessible text and touch targets, and line labels that do not rely on color.
 
 ## Verification and release
