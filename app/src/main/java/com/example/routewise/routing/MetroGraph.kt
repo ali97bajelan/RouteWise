@@ -24,6 +24,7 @@ sealed class MetroEdge {
         override val to: MetroState,
         override val durationSeconds: Int?,
         override val searchCost: Int,
+        val timingProvenance: TimingProvenance? = null,
     ) : MetroEdge()
 
     data class Transfer(
@@ -31,6 +32,7 @@ sealed class MetroEdge {
         override val to: MetroState,
         override val durationSeconds: Int?,
         override val searchCost: Int,
+        val timingProvenance: TimingProvenance? = null,
     ) : MetroEdge()
 }
 

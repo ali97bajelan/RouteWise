@@ -38,6 +38,14 @@
     <string name="ranking_weighted_metrics">Balanced comparison weighs: %1$s.</string>
     <string name="ranking_first">The first sample scores best in this comparison.</string>
     <string name="ranking_tied">The first sample shares its comparison score with another; ties are ordered consistently.</string>
+    <string name="ranking_leader_best">The first route has the lowest value for: %1$s.</string>
+    <string name="ranking_leader_tradeoff">This route does not lead on %1$s; its score reflects a balance across metrics.</string>
+    <string name="total_minutes">Total time: %1$d min</string>
+    <string name="timing_confidence_incomplete">Some journey timing components are unknown.</string>
+    <string name="timing_confidence_unattributed">Some timing components have no recorded source.</string>
+    <string name="timing_confidence_synthetic">Times are fictional and for demonstration only.</string>
+    <string name="timing_confidence_estimated">Some times are estimates; current accuracy is unverified.</string>
+    <string name="timing_confidence_source_recorded">Timing sources are recorded; current accuracy is unverified.</string>
     <string name="directory_title">Tehran and Karaj metro stations</string>
     <string name="directory_description">Explore mapped station candidates and entrance coordinates.</string>
     <string name="directory_uncertainty">Map data is incomplete. Stations may be planned or closed, and entrance access may have changed. Journey planning is not yet available.</string>

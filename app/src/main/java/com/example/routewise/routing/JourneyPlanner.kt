@@ -35,7 +35,11 @@ data class CandidateStation(val id: String, val coordinate: Coordinate, val entr
 
 data class AccessKey(val stationId: String, val accessId: String)
 
-data class WalkingLeg(val durationSeconds: Double, val distanceMeters: Double) {
+data class WalkingLeg(
+    val durationSeconds: Double,
+    val distanceMeters: Double,
+    val timingProvenance: TimingProvenance? = null,
+) {
     init {
         require(durationSeconds.isFinite() && durationSeconds >= 0)
         require(distanceMeters.isFinite() && distanceMeters >= 0)

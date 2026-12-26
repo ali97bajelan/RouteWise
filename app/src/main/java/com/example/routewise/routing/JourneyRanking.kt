@@ -39,14 +39,32 @@ sealed interface RankingResult {
     data object NoWeightedComparableMetrics : RankingResult
 }
 
-/** Describes the actual comparison, including score ties before deterministic tie-breaking. */
-data class RankingExplanation(val comparedMetrics: Set<RankingMetric>, val firstScoreTied: Boolean)
+/** Describes the actual comparison, including the leader's metric tradeoffs and score ties. */
+data class RankingExplanation(
+    val comparedMetrics: Set<RankingMetric>,
+    val firstScoreTied: Boolean,
+    val leaderBestMetrics: Set<RankingMetric>,
+    val leaderTradeoffMetrics: Set<RankingMetric>,
+)
 
 fun explainRanking(result: RankingResult): RankingExplanation? {
     val available = result as? RankingResult.Available ?: return null
     val first = available.candidates.firstOrNull() ?: return null
-    return RankingExplanation(available.comparedMetrics,
-        available.candidates.drop(1).any { it.score == first.score })
+    fun metric(candidate: RankingCandidate, key: RankingMetric): Double = when (key) {
+        RankingMetric.TOTAL_DURATION -> candidate.totalDurationSeconds ?: Double.POSITIVE_INFINITY
+        RankingMetric.WALKING_DURATION -> candidate.walkingSeconds
+        RankingMetric.TRANSFERS -> candidate.transfers.toDouble()
+    }
+    val bestMetrics = available.comparedMetrics.filterTo(linkedSetOf()) { key ->
+        val bestValue = available.candidates.minOf { metric(it.candidate, key) }
+        metric(first.candidate, key) == bestValue
+    }
+    return RankingExplanation(
+        comparedMetrics = available.comparedMetrics,
+        firstScoreTied = available.candidates.drop(1).any { it.score == first.score },
+        leaderBestMetrics = bestMetrics,
+        leaderTradeoffMetrics = available.comparedMetrics - bestMetrics,
+    )
 }
 
 /** Pure reranking over a deduplicated candidate set; no network requests or known-time substitution. */

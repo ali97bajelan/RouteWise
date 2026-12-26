@@ -38,6 +38,14 @@
     <string name="ranking_weighted_metrics">مقایسهٔ متعادل به این معیارها وزن می‌دهد: %1$s.</string>
     <string name="ranking_first">مسیر نمونهٔ اول بهترین امتیاز را در این مقایسه دارد.</string>
     <string name="ranking_tied">امتیاز مسیر نمونهٔ اول با مسیر دیگری برابر است؛ ترتیب موارد برابر ثابت است.</string>
+    <string name="ranking_leader_best">مسیر اول در این معیارها کمترین مقدار را دارد: %1$s.</string>
+    <string name="ranking_leader_tradeoff">این مسیر در معیارهای %1$s بهترین مقدار را ندارد؛ امتیاز آن حاصل توازن معیارهاست.</string>
+    <string name="total_minutes">زمان کل: %1$d دقیقه</string>
+    <string name="timing_confidence_incomplete">بعضی از اجزای زمان سفر نامشخص است.</string>
+    <string name="timing_confidence_unattributed">منبع برخی اجزای زمان مشخص نیست.</string>
+    <string name="timing_confidence_synthetic">زمان‌ها ساختگی و فقط برای نمایش‌اند.</string>
+    <string name="timing_confidence_estimated">زمان‌ها شامل برآورد هستند؛ دقت فعلی تأیید نشده است.</string>
+    <string name="timing_confidence_source_recorded">برای اجزای زمان منبع ثبت شده؛ دقت فعلی تأیید نشده است.</string>
     <string name="directory_title">ایستگاه‌های متروی تهران و کرج</string>
     <string name="directory_description">ایستگاه‌های ثبت‌شده و مختصات ورودی‌های احتمالی را ببینید.</string>
     <string name="directory_uncertainty">دادهٔ نقشه کامل نیست. بعضی ایستگاه‌ها ممکن است در حال ساخت یا بسته باشند و دسترسی ورودی‌ها تغییر کرده باشد. برنامه‌ریزی سفر هنوز در دسترس نیست.</string>

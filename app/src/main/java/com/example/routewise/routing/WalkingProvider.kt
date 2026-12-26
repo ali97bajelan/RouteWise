@@ -1,17 +1,28 @@
 package com.example.routewise.routing
 
 /** Errors are distinct from a confirmed absence of a route. Cancellation must propagate. */
-sealed interface WalkingError {
-    data object Unsupported : WalkingError
-    data object RateLimited : WalkingError
-    data object Unavailable : WalkingError
-    data object InvalidResponse : WalkingError
-    data object FallbackLimitExceeded : WalkingError
-    data object Unauthorized : WalkingError
+enum class WalkingError {
+    Unsupported,
+    RateLimited,
+    Unavailable,
+    NetworkFailure,
+    TimedOut,
+    InvalidRequest,
+    InvalidResponse,
+    ResponseTooLarge,
+    FallbackLimitExceeded,
+    SnapEvidenceMissing,
+    SnapLimitExceeded,
+    SnapValidationLimitExceeded,
+    Unauthorized,
 }
 
 sealed interface WalkingEstimate {
-    data class Reachable(val leg: WalkingLeg) : WalkingEstimate
+    data class Reachable(
+        val leg: WalkingLeg,
+        /** Null means the matrix did not expose its correlated endpoints; validate with a route call. */
+        val snapAssessment: SnapAssessment? = null,
+    ) : WalkingEstimate
     data object NoRoute : WalkingEstimate
     data class Failure(val error: WalkingError) : WalkingEstimate
 }
@@ -30,6 +41,7 @@ sealed interface WalkingMatrixResult {
     data class Failure(val error: WalkingError) : WalkingMatrixResult
 }
 
+/** Implementations must preserve the requested direction. */
 interface WalkingProvider {
     suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult
     suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>): WalkingMatrixResult
@@ -62,8 +74,14 @@ suspend fun walkingMatrix(
                         is WalkingRouteResult.Success -> WalkingEstimate.Reachable(route.route.leg)
                         WalkingRouteResult.NoRoute -> WalkingEstimate.NoRoute
                         is WalkingRouteResult.Failure -> {
-                            if (route.error == WalkingError.RateLimited || route.error == WalkingError.Unauthorized ||
-                                route.error == WalkingError.Unavailable) return WalkingMatrixResult.Failure(route.error)
+                            if (route.error in setOf(
+                                    WalkingError.RateLimited,
+                                    WalkingError.Unauthorized,
+                                    WalkingError.Unavailable,
+                                    WalkingError.NetworkFailure,
+                                    WalkingError.TimedOut,
+                                )
+                            ) return WalkingMatrixResult.Failure(route.error)
                             WalkingEstimate.Failure(route.error)
                         }
                     }

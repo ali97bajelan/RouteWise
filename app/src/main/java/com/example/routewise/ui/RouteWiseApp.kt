@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -68,6 +69,7 @@ import com.example.routewise.routing.RankingMetric
 import com.example.routewise.routing.explainRanking
 import com.example.routewise.routing.RankingPreset
 import com.example.routewise.routing.RankingResult
+import com.example.routewise.routing.TimingConfidence
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -127,6 +129,7 @@ private fun FixtureScreen(onBack: () -> Unit) {
     val preset = RankingPreset.valueOf(presetName)
     val ranking = remember(session, preset) { session.rerank(preset) }
     val results = (ranking.result as? RankingResult.Available)?.candidates.orEmpty()
+    val fastestAvailable = session.journeys.isNotEmpty() && session.journeys.all { it.journey.totalDurationSeconds != null }
     val explanation = remember(ranking) { explainRanking(ranking.result) }
     LaunchedEffect(showResults) {
         if (showResults) listState.scrollToItem(5)
@@ -185,7 +188,7 @@ private fun FixtureScreen(onBack: () -> Unit) {
                             PresetChip(R.string.balanced, RankingPreset.BALANCED, preset) { presetName = it.name }
                             PresetChip(R.string.least_walk, RankingPreset.LEAST_WALKING, preset) { presetName = it.name }
                             PresetChip(R.string.fewest_transfers, RankingPreset.FEWEST_TRANSFERS, preset) { presetName = it.name }
-                            FilterChip(selected = false, onClick = {}, enabled = false, label = { Text(stringResource(R.string.fastest)) })
+                            PresetChip(R.string.fastest, RankingPreset.FASTEST, preset, enabled = fastestAvailable) { presetName = it.name }
                         }
                     }
                     explanation?.let { details ->
@@ -197,16 +200,41 @@ private fun FixtureScreen(onBack: () -> Unit) {
                                     RankingMetric.TRANSFERS -> stringResource(R.string.ranking_metric_transfers)
                                 }
                             }
+                            val leaderMetricNames = RankingMetric.entries.filter { it in details.leaderBestMetrics }.map { metric ->
+                                when (metric) {
+                                    RankingMetric.TOTAL_DURATION -> stringResource(R.string.ranking_metric_total)
+                                    RankingMetric.WALKING_DURATION -> stringResource(R.string.ranking_metric_walking)
+                                    RankingMetric.TRANSFERS -> stringResource(R.string.ranking_metric_transfers)
+                                }
+                            }
+                            val tradeoffMetricNames = RankingMetric.entries.filter { it in details.leaderTradeoffMetrics }.map { metric ->
+                                when (metric) {
+                                    RankingMetric.TOTAL_DURATION -> stringResource(R.string.ranking_metric_total)
+                                    RankingMetric.WALKING_DURATION -> stringResource(R.string.ranking_metric_walking)
+                                    RankingMetric.TRANSFERS -> stringResource(R.string.ranking_metric_transfers)
+                                }
+                            }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(stringResource(if (preset == RankingPreset.BALANCED) R.string.ranking_weighted_metrics else R.string.ranking_metrics,
                                     metricNames.joinToString(stringResource(R.string.ranking_separator))),
                                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (leaderMetricNames.isNotEmpty()) {
+                                    Text(stringResource(R.string.ranking_leader_best,
+                                        leaderMetricNames.joinToString(stringResource(R.string.ranking_separator))),
+                                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                if (details.leaderTradeoffMetrics.isNotEmpty()) {
+                                    Text(stringResource(
+                                        R.string.ranking_leader_tradeoff,
+                                        tradeoffMetricNames.joinToString(stringResource(R.string.ranking_separator)),
+                                    ), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                                 Text(stringResource(if (details.firstScoreTied) R.string.ranking_tied else R.string.ranking_first),
                                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
-                    item { Text(stringResource(R.string.fastest_unavailable), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    if (!fastestAvailable) item { Text(stringResource(R.string.fastest_unavailable), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     if (session.hasPartialWalkingCoverage) item { Text(stringResource(R.string.partial_coverage), color = MaterialTheme.colorScheme.error) }
                     if (session.hasTruncatedMetroSearch) item { Text(stringResource(R.string.truncated_search), color = MaterialTheme.colorScheme.error) }
                     itemsIndexed(results, key = { _, result -> result.candidate.id }) { index, result ->
@@ -244,8 +272,20 @@ private fun Endpoint(label: String, value: String, color: Color) {
 }
 
 @Composable
-private fun PresetChip(label: Int, item: RankingPreset, selected: RankingPreset, onSelected: (RankingPreset) -> Unit) {
-    FilterChip(selected = item == selected, onClick = { onSelected(item) }, label = { Text(stringResource(label)) })
+private fun PresetChip(
+    label: Int,
+    item: RankingPreset,
+    selected: RankingPreset,
+    enabled: Boolean = true,
+    onSelected: (RankingPreset) -> Unit,
+) {
+    FilterChip(
+        selected = item == selected,
+        onClick = { onSelected(item) },
+        enabled = enabled,
+        modifier = Modifier.heightIn(min = 48.dp),
+        label = { Text(stringResource(label)) },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -258,7 +298,13 @@ private fun FixtureJourneyCard(index: Int, journey: PlannedMetroJourney) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.route_number, index), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.unknown_total), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val totalMinutes = journey.totalDurationSeconds?.div(60.0)?.roundToInt()
+                Text(
+                    if (totalMinutes == null) stringResource(R.string.unknown_total)
+                    else stringResource(R.string.total_minutes, totalMinutes),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Text(stringResource(R.string.route_stations, from, to), style = MaterialTheme.typography.bodyLarge)
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -274,6 +320,14 @@ private fun FixtureJourneyCard(index: Int, journey: PlannedMetroJourney) {
                 Text(stringResource(R.string.transfer_count, journey.metro.transfers), style = MaterialTheme.typography.bodyMedium)
             }
             Text(stringResource(R.string.unknown_wait), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val confidenceLabel = when (journey.timing.confidence) {
+                TimingConfidence.INCOMPLETE -> R.string.timing_confidence_incomplete
+                TimingConfidence.UNATTRIBUTED -> R.string.timing_confidence_unattributed
+                TimingConfidence.SYNTHETIC -> R.string.timing_confidence_synthetic
+                TimingConfidence.ESTIMATED -> R.string.timing_confidence_estimated
+                TimingConfidence.SOURCE_RECORDED -> R.string.timing_confidence_source_recorded
+            }
+            Text(stringResource(confidenceLabel), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -40,6 +40,7 @@ android {
 
 dependencies {
     implementation(libs.gson)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime)

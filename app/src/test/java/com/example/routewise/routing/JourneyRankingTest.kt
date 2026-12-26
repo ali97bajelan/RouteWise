@@ -55,11 +55,26 @@ class JourneyRankingTest {
         val explanation = explainRanking(ranker.rank(incomplete, RankingPreset.BALANCED))!!
         assertEquals(setOf(RankingMetric.WALKING_DURATION, RankingMetric.TRANSFERS), explanation.comparedMetrics)
         assertFalse(explanation.firstScoreTied)
+        assertEquals(setOf(RankingMetric.WALKING_DURATION), explanation.leaderBestMetrics)
+        assertEquals(setOf(RankingMetric.TRANSFERS), explanation.leaderTradeoffMetrics)
         val tied = listOf(candidate("z", 100.0, 20.0, 1), candidate("a", 100.0, 20.0, 1))
         assertTrue(explainRanking(ranker.rank(tied, RankingPreset.FEWEST_TRANSFERS))!!.firstScoreTied)
         assertEquals(setOf(RankingMetric.TRANSFERS), explainRanking(ranker.rank(tied, RankingPreset.FEWEST_TRANSFERS))!!.comparedMetrics)
         assertNull(explainRanking(ranker.rank(incomplete, RankingPreset.FASTEST)))
         assertNull(explainRanking(ranker.rank(emptyList(), RankingPreset.BALANCED)))
+    }
+
+    @Test fun balancedExplanationNamesTradeoffsWhenLeaderIsBestOnNoSingleMetric() {
+        val candidates = listOf(
+            candidate("balanced", 88.0, 25.6, 1),
+            candidate("walk-heavy", 80.0, 64.0, 2),
+            candidate("time-heavy", 100.0, 0.0, 0),
+        )
+        val explanation = explainRanking(JourneyRanker().rank(candidates, RankingPreset.BALANCED))!!
+        assertEquals("balanced", (JourneyRanker().rank(candidates, RankingPreset.BALANCED) as RankingResult.Available)
+            .candidates.first().candidate.id)
+        assertTrue(explanation.leaderBestMetrics.isEmpty())
+        assertEquals(RankingMetric.entries.toSet(), explanation.leaderTradeoffMetrics)
     }
 
     @Test fun rejectsInvalidValuesAndDuplicateIds() {
