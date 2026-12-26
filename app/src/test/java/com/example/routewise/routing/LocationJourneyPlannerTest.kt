@@ -37,7 +37,7 @@ class LocationJourneyPlannerTest {
                 WalkingMatrixResult.Failure(WalkingError.Unsupported)
         }
         val metroRequests = mutableListOf<StationPair>()
-        val planner = LocationJourneyPlanner(walkingProvider) { from, to ->
+        val planner = LocationJourneyPlanner(walkingProvider) { from, to, _ ->
             val pair = StationPair(from, to)
             metroRequests += pair
             val paths = when (pair) {
@@ -88,7 +88,7 @@ class LocationJourneyPlannerTest {
             override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
                 WalkingMatrixResult.Failure(WalkingError.Unsupported)
         }
-        val planner = LocationJourneyPlanner(walkingProvider) { from, to ->
+        val planner = LocationJourneyPlanner(walkingProvider) { from, to, _ ->
             assertTrue(from != to)
             MetroRouter.Result(listOf(path(from, to, 1)), truncated = false)
         }
@@ -118,7 +118,7 @@ class LocationJourneyPlannerTest {
             override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
                 WalkingMatrixResult.Failure(WalkingError.Unsupported)
         }
-        val planner = LocationJourneyPlanner(walkingProvider) { start, end ->
+        val planner = LocationJourneyPlanner(walkingProvider) { start, end, _ ->
             MetroRouter.Result(listOf(path(start, end, 1)), truncated = false)
         }
 
@@ -151,7 +151,7 @@ class LocationJourneyPlannerTest {
             override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
                 WalkingMatrixResult.Failure(WalkingError.Unsupported)
         }
-        val planner = LocationJourneyPlanner(walkingProvider) { start, _ ->
+        val planner = LocationJourneyPlanner(walkingProvider) { start, _, _ ->
             val paths = if (start == from.id) listOf(withTransfer, directSeven, directSix, directFive) else emptyList()
             MetroRouter.Result(paths, truncated = false)
         }
@@ -159,6 +159,28 @@ class LocationJourneyPlannerTest {
         val result = planner.plan(origin, destination, listOf(from, to))
 
         assertEquals(listOf(directFive, directSix, withTransfer, directSeven), result.journeys.map { it.metro })
+    }
+
+    @Test fun limitsTheOverallListAfterRankingAcrossStationPairs() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = origin.copy(longitude = 51.2)
+        val walkingProvider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
+                error("A walking request requires a mapped entrance")
+
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(walkingProvider) { from, to, limit ->
+            assertEquals(10, limit)
+            MetroRouter.Result((1..limit).map { path(from, to, it) }, truncated = false)
+        }
+
+        val result = planner.plan(
+            origin, destination, listOf(CandidateStation("from", origin), CandidateStation("to", destination)),
+        )
+
+        assertEquals(listOf(1, 1, 2, 2, 3, 3, 4, 4, 5, 5), result.journeys.map { it.metroStops })
     }
 
     private fun station(id: String, coordinate: Coordinate, vararg entrances: Coordinate): CandidateStation {

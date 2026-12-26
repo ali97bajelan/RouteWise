@@ -129,6 +129,31 @@ class MetroRouterTest {
         assertTrue(limited.truncated)
     }
 
+    @Test fun boundedRankingMatchesTheBestExhaustivePaths() {
+        val patterns = listOf(
+            ServicePattern("one", "one", "end", listOf("A", "B")),
+            ServicePattern("two", "two", "end", listOf("B", "D")),
+            ServicePattern("direct", "direct", "end", listOf("A", "C", "E", "F", "G", "H", "D")),
+        )
+        val edges = listOf(
+            ride("one", "A", "B"), transfer("one", "two", "B"), ride("two", "B", "D"),
+        ) + patterns.last().stationIds.zipWithNext { from, to -> ride("direct", from, to) }
+        val router = MetroRouter(MetroGraph(patterns, edges))
+        val exhaustive = router.allRoutes("A", "D").paths.sortedWith(compareBy<MetroPath>(
+            { it.stops * MINUTES_PER_METRO_STOP + it.transfers * MINUTES_PER_METRO_TRANSFER },
+            { it.transfers },
+        ))
+
+        // Both paths have a cost of 12 minutes. The direct path wins the transfer tie-breaker.
+        assertEquals(0, exhaustive.first().transfers)
+        val best = router.rankedRoutes("A", "D", limit = 1)
+        assertEquals(exhaustive.take(1), best.paths)
+        assertFalse(best.truncated)
+        assertEquals(exhaustive, router.rankedRoutes("A", "D", limit = 5).paths)
+        assertTrue(router.rankedRoutes("D", "A", limit = 5).paths.isEmpty())
+        assertTrue(router.rankedRoutes("A", "D", limit = 5, maxExpansions = 1).truncated)
+    }
+
     @Test fun enumeratesEverySimpleRouteAcrossBoardingPatterns() {
         val patterns = (1..4).map { id -> ServicePattern("p$id", "l$id", "End", listOf("A", "D")) }
         val graph = MetroGraph(patterns, patterns.map { ride(it.id, "A", "D") })

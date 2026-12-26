@@ -96,7 +96,7 @@
     <string name="metro_find_routes">Find metro routes</string>
     <string name="metro_swap">Swap</string>
     <string name="metro_results_title">Mapped metro routes</string>
-    <string name="metro_results_caption">Ranking adds estimated walking time, %1$d minutes per metro stop, and %2$d minutes per transfer. Live service status and journey times are unavailable.</string>
+    <string name="metro_results_caption">Showing up to %3$d options. Ranking adds estimated walking time, %1$d minutes per metro stop, and %2$d minutes per transfer. Live service status and journey times are unavailable.</string>
     <string name="metro_no_route">No route was found in the mapped network. Some line connections may be missing from the data.</string>
     <string name="metro_search_incomplete">Route search did not finish; some options may be missing.</string>
     <string name="metro_snapshot_error">Could not load the metro network.</string>

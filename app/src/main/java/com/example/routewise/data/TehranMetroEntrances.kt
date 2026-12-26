@@ -19,6 +19,15 @@ private val directoryAliases = mapOf(
     "tehran:station:milad-tower" to "برج میلاد تهران",
 )
 
+// User-supplied coordinates are tied directly to the metro station ID.
+private val suppliedEntrances = mapOf(
+    "tehran:station:bustan-e-laleh" to StationAccess(
+        id = "supplied:bustan-e-laleh",
+        coordinate = Coordinate(35.70851789948351, 51.395163195080215),
+        isEntrance = true,
+    ),
+)
+
 private val persianHonorific = Regex("""\s*\((ره|ع|عج|س)\)$""")
 
 private fun entranceMatchName(name: String): String =
@@ -54,6 +63,10 @@ internal fun TehranMetroSnapshot.routingStations(directory: StationDirectory?): 
             ?.takeIf { matchCounts[it.id] == 1 }
             ?.entrances.orEmpty()
             .map { StationAccess(it.id, Coordinate(it.latitude, it.longitude), isEntrance = true) }
-        CandidateStation(station.id, Coordinate(station.latitude, station.longitude), entrances)
+        CandidateStation(
+            station.id,
+            Coordinate(station.latitude, station.longitude),
+            entrances + listOfNotNull(suppliedEntrances[station.id]),
+        )
     }
 }

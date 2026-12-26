@@ -60,6 +60,7 @@ import com.example.routewise.data.readStationDirectory
 import com.example.routewise.data.routingStations
 import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
+import com.example.routewise.routing.LOCATION_ROUTE_LIMIT
 import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.LocationJourneyPlanner
@@ -164,7 +165,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
         }
         plan = withContext(Dispatchers.Default) {
             val router = MetroRouter(network.snapshot.graph)
-            LocationJourneyPlanner(walkingProvider) { from, to -> router.allRoutes(from, to) }
+            LocationJourneyPlanner(walkingProvider) { from, to, limit -> router.rankedRoutes(from, to, limit) }
                 .plan(mapOrigin, mapDestination, network.stations)
         }
     }
@@ -312,6 +313,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                                     R.string.metro_results_caption,
                                     MINUTES_PER_METRO_STOP,
                                     MINUTES_PER_METRO_TRANSFER,
+                                    LOCATION_ROUTE_LIMIT,
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

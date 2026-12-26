@@ -1,5 +1,6 @@
 package com.example.routewise.data
 
+import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.MetroGraph
 import com.example.routewise.routing.ServicePattern
 import org.junit.Assert.assertEquals
@@ -41,6 +42,20 @@ class TehranMetroEntrancesTest {
         val entrances = snapshot.routingStations(directory).first { it.id == saadi.id }.entrances
 
         assertEquals(setOf("13202656116", "13202656117"), entrances.map { it.id }.toSet())
+    }
+
+    @Test fun usesTheSuppliedBustanELalehEntranceWithoutADirectoryMatch() {
+        val laleh = TehranMetroStation(
+            "tehran:station:bustan-e-laleh", "بوستان لاله", "Bustan-e Laleh", "operational", 35.708173, 51.390847,
+        )
+        val snapshot = snapshot(listOf(laleh, station("other", "Other", 51.4)))
+
+        val stations = snapshot.routingStations(null).associateBy { it.id }
+        val entrance = stations.getValue(laleh.id).entrances.single()
+
+        assertEquals(Coordinate(35.70851789948351, 51.395163195080215), entrance.coordinate)
+        assertTrue(entrance.isEntrance)
+        assertTrue(stations.getValue("other").entrances.isEmpty())
     }
 
     private fun snapshot(stations: List<TehranMetroStation>) = TehranMetroSnapshot(

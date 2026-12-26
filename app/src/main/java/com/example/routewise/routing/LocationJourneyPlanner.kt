@@ -3,6 +3,7 @@ package com.example.routewise.routing
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
+internal const val LOCATION_ROUTE_LIMIT = 10
 internal const val MINUTES_PER_METRO_STOP = 2
 internal const val MINUTES_PER_METRO_TRANSFER = 4 * MINUTES_PER_METRO_STOP
 
@@ -31,7 +32,7 @@ internal data class LocationJourneyPlan(
 
 internal class LocationJourneyPlanner(
     private val walkingProvider: WalkingProvider,
-    private val metroRoute: (String, String) -> MetroRouter.Result,
+    private val metroRoute: (String, String, Int) -> MetroRouter.Result,
 ) {
     private val selector = StationSelector(shortlistLimit = 3)
 
@@ -42,7 +43,9 @@ internal class LocationJourneyPlanner(
             for (from in origins) for (to in destinations) {
                 currentCoroutineContext().ensureActive()
                 if (from.id != to.id) {
-                    add(PairEvaluation(StationPair(from.id, to.id), metroRoute(from.id, to.id)))
+                    val pair = StationPair(from.id, to.id)
+                    // Every path in this pair shares its walking legs, so only its best paths can reach the overall limit.
+                    add(PairEvaluation(pair, metroRoute(pair.originId, pair.destinationId, LOCATION_ROUTE_LIMIT)))
                 }
             }
         }
@@ -66,7 +69,7 @@ internal class LocationJourneyPlanner(
             { it.metro.transfers },
             { it.pair.originId },
             { it.pair.destinationId },
-        ))
+        )).take(LOCATION_ROUTE_LIMIT)
         return LocationJourneyPlan(
             journeys = journeys,
             hasTruncatedMetroSearch = pairs.any { it.result.truncated },

@@ -1,6 +1,7 @@
 package com.example.routewise.routing
 
 import java.util.PriorityQueue
+import java.util.concurrent.ConcurrentHashMap
 
 /** A station and a specific directed service pattern, not a platform-independent station. */
 data class MetroState(val stationId: String, val patternId: String)
@@ -81,13 +82,15 @@ class MetroGraph(patterns: List<ServicePattern>, edges: List<MetroEdge>) {
     }
 }
 
-/** Bounded Yen-style alternatives using Dijkstra over state and visited-history labels. */
+/** Searches directed metro services while respecting the stations visited by each path. */
 class MetroRouter(private val graph: MetroGraph) {
     data class Result(val paths: List<MetroPath>, val truncated: Boolean)
     private enum class Profile { SEARCH_COST, FEWEST_TRANSFERS, KNOWN_DURATION }
     private data class Cost(val primary: Long, val secondary: Long) : Comparable<Cost> {
         override fun compareTo(other: Cost): Int =
             compareValuesBy(this, other, Cost::primary, Cost::secondary)
+
+        operator fun plus(other: Cost): Cost = Cost(primary + other.primary, secondary + other.secondary)
     }
     private data class Label(
         val state: MetroState,
@@ -97,6 +100,18 @@ class MetroRouter(private val graph: MetroGraph) {
     )
     private data class Candidate(val start: MetroState, val edges: List<MetroEdge>, val label: Label, val cost: Cost, val order: Long)
     private class Budget(var remaining: Int, var truncated: Boolean = false)
+    private data class MetroBound(val state: MetroState, val cost: Cost)
+    private data class RankedPrefix(
+        val state: MetroState,
+        val visited: Set<MetroState>,
+        val edges: List<MetroEdge>,
+        val cost: Cost,
+        val lowerBound: Cost,
+        val order: Long,
+    )
+
+    private val incoming by lazy { graph.outgoing.values.flatten().groupBy { it.to } }
+    private val rankingBounds = ConcurrentHashMap<String, Map<MetroState, Cost>>()
 
     fun route(originId: String, destinationId: String, limit: Int = 3, maxTransfers: Int = 3, maxExpansions: Int = 100_000): Result =
         search(originId, destinationId, limit, maxTransfers, maxExpansions, Profile.SEARCH_COST)
@@ -108,6 +123,74 @@ class MetroRouter(private val graph: MetroGraph) {
             search(originId, destinationId, limitPerProfile, maxTransfers, maxExpansions, profile)
         }
         return Result(results.flatMap { it.paths }.distinctBy { it.edges }, results.any { it.truncated })
+    }
+
+    /** Returns the best metro paths by weighted cost, using a reverse shortest-path bound for A*. */
+    internal fun rankedRoutes(
+        originId: String,
+        destinationId: String,
+        limit: Int,
+        maxExpansions: Int = 100_000,
+    ): Result {
+        require(limit > 0 && maxExpansions > 0)
+        if (originId == destinationId) return Result(emptyList(), false)
+
+        val bounds = rankingBounds.computeIfAbsent(destinationId, ::remainingRankingCosts)
+        val frontier = PriorityQueue(compareBy<RankedPrefix>({ it.lowerBound }, { it.order }))
+        var order = 0L
+        for (state in graph.states.filter { it.stationId == originId }.sortedBy { it.patternId }) {
+            val remaining = bounds[state] ?: continue
+            frontier.add(RankedPrefix(state, setOf(state), emptyList(), Cost(0, 0), remaining, order++))
+        }
+
+        val paths = mutableListOf<MetroPath>()
+        var expansions = 0
+        while (frontier.isNotEmpty() && paths.size < limit) {
+            if (expansions == maxExpansions) return Result(paths, truncated = true)
+            expansions++
+            val current = frontier.remove()
+            val lastEdge = current.edges.lastOrNull()
+            if (current.state.stationId == destinationId) {
+                if (lastEdge is MetroEdge.Ride) paths += MetroPath(current.edges)
+                continue
+            }
+            for (edge in graph.outgoing[current.state].orEmpty()) {
+                val remaining = bounds[edge.to] ?: continue
+                if (!canTraverse(edge, current.visited, lastEdge, canTransfer = true)) continue
+                val cost = current.cost + rankingCost(edge)
+                frontier.add(RankedPrefix(edge.to, current.visited + edge.to, current.edges + edge, cost, cost + remaining, order++))
+            }
+        }
+        return Result(paths, truncated = false)
+    }
+
+    // Relaxing the boarding and visited-station rules gives a lower bound for each path prefix.
+    private fun remainingRankingCosts(destinationId: String): Map<MetroState, Cost> {
+        val queue = PriorityQueue(compareBy(MetroBound::cost))
+        val costs = mutableMapOf<MetroState, Cost>()
+        val zero = Cost(0, 0)
+        for (state in graph.states.filter { it.stationId == destinationId }) {
+            costs[state] = zero
+            queue.add(MetroBound(state, zero))
+        }
+        while (queue.isNotEmpty()) {
+            val current = queue.remove()
+            if (costs[current.state] != current.cost) continue
+            for (edge in incoming[current.state].orEmpty()) {
+                val candidate = current.cost + rankingCost(edge)
+                val previous = costs[edge.from]
+                if (previous == null || candidate < previous) {
+                    costs[edge.from] = candidate
+                    queue.add(MetroBound(edge.from, candidate))
+                }
+            }
+        }
+        return costs
+    }
+
+    private fun rankingCost(edge: MetroEdge): Cost = when (edge) {
+        is MetroEdge.Ride -> Cost(MINUTES_PER_METRO_STOP.toLong(), 0)
+        is MetroEdge.Transfer -> Cost(MINUTES_PER_METRO_TRANSFER.toLong(), 1)
     }
 
     /** Enumerates simple passenger paths within the expansion budget. */
@@ -184,13 +267,12 @@ class MetroRouter(private val graph: MetroGraph) {
             Profile.FEWEST_TRANSFERS -> Cost(if (edge is MetroEdge.Transfer) 1 else 0, edge.searchCost.toLong())
             Profile.KNOWN_DURATION -> Cost(requireNotNull(edge.durationSeconds).toLong(), 0)
         }
-        fun add(a: Cost, b: Cost) = Cost(a.primary + b.primary, a.secondary + b.secondary)
         fun initial(start: MetroState) = Candidate(start, emptyList(), Label(start, setOf(start), 0, false), Cost(0, 0), order++)
         fun extend(candidate: Candidate, edge: MetroEdge): Candidate {
             val label = candidate.label
             return Candidate(candidate.start, candidate.edges + edge,
                 Label(edge.to, label.visited + edge.to, label.transfers + if (edge is MetroEdge.Transfer) 1 else 0,
-                    edge is MetroEdge.Transfer), add(candidate.cost, stepCost(edge)), order++)
+                    edge is MetroEdge.Transfer), candidate.cost + stepCost(edge), order++)
         }
         fun shortest(root: Candidate, banned: Set<MetroEdge>): Candidate? {
             val queue = PriorityQueue(comparator)
