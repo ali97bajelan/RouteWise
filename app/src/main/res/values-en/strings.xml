@@ -110,4 +110,21 @@
     <string name="metro_route_counts">%1$d stops · %2$d transfers</string>
     <string name="metro_toward">Towards %1$s</string>
     <string name="metro_transfer_at">Change at %1$s · line %2$s to line %3$s</string>
+    <string name="map_pick_origin">Choose start on map</string>
+    <string name="map_pick_destination">Choose destination on map</string>
+    <string name="map_update_origin">Change start point on map</string>
+    <string name="map_update_destination">Change destination point on map</string>
+    <string name="map_point_summary">%1$s point: %2$s · nearest station: %3$s (%4$d m in a straight line)</string>
+    <string name="map_picker_cancel">Cancel</string>
+    <string name="map_picker_move_map">Pan the map until your chosen point is under the center pin.</string>
+    <string name="map_picker_pin_description">Selected point</string>
+    <string name="map_picker_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
+    <string name="map_picker_loading">Loading map…</string>
+    <string name="map_picker_error">Map tiles are unavailable. Check your internet connection.</string>
+    <string name="map_picker_nearest_station">Nearest mapped metro station: %1$s</string>
+    <string name="map_picker_distance">%1$d m away in a straight line</string>
+    <string name="map_picker_coordinates">Selected point: %1$s</string>
+    <string name="map_picker_route_disclosure">Route search starts at the nearest mapped station. Walking between your selected point and the station is not calculated.</string>
+    <string name="map_picker_online_note">Map tiles load online and include the viewed area in tile requests. Station matching happens on this device.</string>
+    <string name="map_picker_use_point">Use this point</string>
 </resources>

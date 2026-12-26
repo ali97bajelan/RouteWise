@@ -14,6 +14,13 @@ data class TehranMetroStation(
     val nameFa: String,
     val nameEn: String?,
     val status: String,
+    val latitude: Double,
+    val longitude: Double,
+)
+
+data class NearestTehranMetroStation(
+    val station: TehranMetroStation,
+    val distanceMeters: Int,
 )
 
 data class TehranMetroLine(
@@ -50,6 +57,44 @@ data class TehranMetroSnapshot(
             )
             .toList()
     }
+
+    fun nearestRoutableStation(latitude: Double, longitude: Double): NearestTehranMetroStation? {
+        require(latitude.isFinite() && latitude in -90.0..90.0)
+        require(longitude.isFinite() && longitude in -180.0..180.0)
+        val routableStationIds = graph.states.asSequence().map(MetroState::stationId).toSet()
+        return stations.values.asSequence()
+            .filter { it.id in routableStationIds }
+            .map { station ->
+                NearestTehranMetroStation(
+                    station = station,
+                    distanceMeters = haversineDistanceMeters(
+                        latitude,
+                        longitude,
+                        station.latitude,
+                        station.longitude,
+                    ).toInt(),
+                )
+            }
+            .minByOrNull(NearestTehranMetroStation::distanceMeters)
+    }
+}
+
+private fun haversineDistanceMeters(
+    firstLatitude: Double,
+    firstLongitude: Double,
+    secondLatitude: Double,
+    secondLongitude: Double,
+): Double {
+    val earthRadiusMeters = 6_371_000.0
+    val latitudeDelta = Math.toRadians(secondLatitude - firstLatitude)
+    val longitudeDelta = Math.toRadians(secondLongitude - firstLongitude)
+    val firstLatitudeRadians = Math.toRadians(firstLatitude)
+    val secondLatitudeRadians = Math.toRadians(secondLatitude)
+    val chord = kotlin.math.sin(latitudeDelta / 2).let { it * it } +
+        kotlin.math.cos(firstLatitudeRadians) *
+        kotlin.math.cos(secondLatitudeRadians) *
+        kotlin.math.sin(longitudeDelta / 2).let { it * it }
+    return 2 * earthRadiusMeters * kotlin.math.asin(kotlin.math.sqrt(chord.coerceIn(0.0, 1.0)))
 }
 
 /** Loads the pinned, bundled community snapshot. The source is mapped data, not a live feed. */
@@ -63,11 +108,18 @@ object TehranMetroSnapshotReader {
         val stations = sourceStations.map(JsonElement::getAsJsonObject).associate { station ->
             val names = station.getAsJsonObject("names")
             val id = station.requiredString("id")
+            val location = station.getAsJsonObject("location")
+            val latitude = location.get("lat").asDouble
+            val longitude = location.get("lng").asDouble
+            require(latitude.isFinite() && latitude in -90.0..90.0)
+            require(longitude.isFinite() && longitude in -180.0..180.0)
             id to TehranMetroStation(
                 id = id,
                 nameFa = names.requiredString("fa"),
                 nameEn = names.optionalString("en"),
                 status = station.requiredString("status"),
+                latitude = latitude,
+                longitude = longitude,
             )
         }
         require(stations.size == sourceStations.size()) { "Duplicate station IDs in metro snapshot" }

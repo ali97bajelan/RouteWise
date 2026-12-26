@@ -110,4 +110,21 @@
     <string name="metro_route_counts">%1$d توقف · %2$d تعویض</string>
     <string name="metro_toward">به‌سمت %1$s</string>
     <string name="metro_transfer_at">تعویض در %1$s · از خط %2$s به خط %3$s</string>
+    <string name="map_pick_origin">انتخاب مبدأ روی نقشه</string>
+    <string name="map_pick_destination">انتخاب مقصد روی نقشه</string>
+    <string name="map_update_origin">تغییر نقطهٔ شروع روی نقشه</string>
+    <string name="map_update_destination">تغییر نقطهٔ مقصد روی نقشه</string>
+    <string name="map_point_summary">%1$s · نقطهٔ %2$s · نزدیک‌ترین ایستگاه: %3$s، فاصلهٔ مستقیم %4$d متر</string>
+    <string name="map_picker_cancel">انصراف</string>
+    <string name="map_picker_move_map">نقشه را جابه‌جا کنید تا نقطهٔ دلخواه زیر نشانگر وسط قرار بگیرد.</string>
+    <string name="map_picker_pin_description">نقطهٔ انتخاب‌شده</string>
+    <string name="map_picker_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
+    <string name="map_picker_loading">در حال بارگذاری نقشه…</string>
+    <string name="map_picker_error">کاشی‌های نقشه در دسترس نیستند. اتصال اینترنت را بررسی کنید.</string>
+    <string name="map_picker_nearest_station">نزدیک‌ترین ایستگاه ثبت‌شدهٔ مترو: %1$s</string>
+    <string name="map_picker_distance">%1$d متر فاصلهٔ مستقیم تا ایستگاه</string>
+    <string name="map_picker_coordinates">نقطهٔ انتخاب‌شده: %1$s</string>
+    <string name="map_picker_route_disclosure">مسیر از نزدیک‌ترین ایستگاه ثبت‌شده شروع می‌شود. پیاده‌روی بین نقطهٔ انتخابی و ایستگاه محاسبه نمی‌شود.</string>
+    <string name="map_picker_online_note">کاشی‌های نقشه آنلاین بارگیری می‌شوند و محدودهٔ نمایش را در درخواست‌ها دارند. تطبیق ایستگاه روی همین دستگاه انجام می‌شود.</string>
+    <string name="map_picker_use_point">استفاده از این نقطه</string>
 </resources>
