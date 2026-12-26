@@ -71,7 +71,11 @@ suspend fun walkingMatrix(
                 val row = mutableListOf<WalkingEstimate>()
                 for (target in targets) {
                     row += when (val route = provider.route(source, target)) {
-                        is WalkingRouteResult.Success -> WalkingEstimate.Reachable(route.route.leg)
+                        // Preserve measured gaps; the planning caller applies its own snap limit.
+                        is WalkingRouteResult.Success -> WalkingEstimate.Reachable(
+                            route.route.leg,
+                            assessRouteSnap(source, target, route.route.geometry, Double.MAX_VALUE),
+                        )
                         WalkingRouteResult.NoRoute -> WalkingEstimate.NoRoute
                         is WalkingRouteResult.Failure -> {
                             if (route.error in setOf(

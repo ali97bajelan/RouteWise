@@ -68,6 +68,57 @@ class ProviderPlanningTest {
             result.destinationWalks.getValue(AccessKey("station", "station")))
     }
 
+    @Test fun fallbackUsesRouteSnapEvidenceWithoutASecondRequestAndEnforcesPolicy() = runBlocking {
+        val origin = Coordinate(0.0, 0.0)
+        val destination = Coordinate(0.0, 0.02)
+        val entrance = Coordinate(0.0, 0.01)
+        val station = CandidateStation("station", entrance)
+        val calls = mutableListOf<Pair<Coordinate, Coordinate>>()
+        val provider = object : WalkingProvider {
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
+                calls += source to target
+                val geometry = if (source == origin) listOf(source, target)
+                    else listOf(source, target.copy(longitude = target.longitude + 0.001))
+                return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(60.0, 100.0), geometry))
+            }
+        }
+
+        val result = collectDirectionalWalkingResults(
+            provider, StationSelector(), origin, destination, listOf(station),
+            ProviderPlanningLimits(maxFallbackRequestsPerMatrix = 1, maxSnapValidationRequests = 0, maxEndpointSnapGapMeters = 5.0),
+        )
+
+        assertEquals(listOf(origin to entrance, entrance to destination), calls)
+        assertEquals(WalkResult.Reachable(WalkingLeg(60.0, 100.0)), result.originWalks.getValue(AccessKey("station", "station")))
+        assertEquals(WalkResult.ProviderFailure(WalkingError.SnapLimitExceeded.name),
+            result.destinationWalks.getValue(AccessKey("station", "station")))
+    }
+
+    @Test fun fallbackWithoutGeometryFailsClosedWithoutASecondRequest() = runBlocking {
+        val station = CandidateStation("station", Coordinate(0.0, 0.01))
+        var routeCalls = 0
+        val provider = object : WalkingProvider {
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
+                routeCalls++
+                return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(60.0, 100.0), emptyList()))
+            }
+        }
+        val result = collectDirectionalWalkingResults(
+            provider, StationSelector(), Coordinate(0.0, 0.0), Coordinate(0.0, 0.02), listOf(station),
+            ProviderPlanningLimits(1, 2, 5.0),
+        )
+        assertEquals(2, routeCalls)
+        assertEquals(WalkResult.ProviderFailure(WalkingError.SnapEvidenceMissing.name),
+            result.originWalks.getValue(AccessKey("station", "station")))
+        assertEquals(WalkResult.ProviderFailure(WalkingError.SnapEvidenceMissing.name),
+            result.destinationWalks.getValue(AccessKey("station", "station")))
+    }
+
     @Test fun newestSearchCancelsOlderAndOnlyReturnsNewestValue() = runBlocking {
         val runner = LatestRequestRunner()
         val started = CompletableDeferred<Unit>()

@@ -49,7 +49,7 @@ class WalkingProviderTest {
         val result = runImmediate { walkingMatrix(provider, listOf(a, b), listOf(b, c), 4) }
         assertEquals(listOf(a to b, a to c, b to b, b to c), provider.calls)
         assertEquals(WalkingMatrixResult.Success(listOf(
-            listOf(WalkingEstimate.Reachable(leg), WalkingEstimate.NoRoute),
+            listOf(WalkingEstimate.Reachable(leg, SnapAssessment.Assessed(0.0, 0.0, false)), WalkingEstimate.NoRoute),
             listOf(WalkingEstimate.Failure(WalkingError.InvalidResponse), WalkingEstimate.Failure(WalkingError.InvalidResponse)),
         )), result)
     }
