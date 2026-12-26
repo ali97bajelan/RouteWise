@@ -96,7 +96,7 @@
     <string name="metro_find_routes">پیداکردن مسیرهای مترو</string>
     <string name="metro_swap">تعویض مبدأ و مقصد</string>
     <string name="metro_results_title">مسیرهای ممکن با مترو</string>
-    <string name="metro_results_caption">حداکثر %3$d گزینه نمایش داده می‌شود. برای رتبه‌بندی، زمان برآوردی پیاده‌روی با %1$d دقیقه برای هر توقف مترو و %2$d دقیقه برای هر تعویض جمع می‌شود. زمان سفر و وضعیت لحظه‌ای سرویس در دسترس نیست.</string>
+    <string name="metro_results_caption">حداکثر %3$d گزینه نمایش داده می‌شود. برای رتبه‌بندی، زمان برآوردی پیاده‌روی با %1$d دقیقه برای هر توقف مترو و %2$d دقیقه برای هر تعویض جمع می‌شود. وضعیت لحظه‌ای سرویس در دسترس نیست.</string>
     <string name="metro_no_route">در شبکهٔ ثبت‌شده مسیری پیدا نشد. ممکن است دادهٔ اتصال خطوط ناقص باشد.</string>
     <string name="metro_search_incomplete">جست‌وجوی مسیر کامل نشد؛ ممکن است گزینه‌ای پیدا نشده باشد.</string>
     <string name="metro_snapshot_error">بارگذاری شبکهٔ مترو انجام نشد.</string>
@@ -169,4 +169,11 @@
     <string name="metro_walking_partial">گزینه‌هایی که زمان پیاده‌روی آن‌ها مشخص نیست، پس از مسیرهای امتیازدهی‌شده نمایش داده می‌شوند.</string>
     <string name="metro_walking_unknown">مسافت پیاده‌روی نامشخص</string>
     <string name="walking_no_mapped_entrance">ورودی تطبیق‌یافته‌ای در نقشهٔ همراه برنامه وجود ندارد.</string>
+    <string name="timetable_departure">زمان حرکت (به وقت تهران)</string>
+    <string name="timetable_holiday">تعطیل رسمی</string>
+    <string name="timetable_notice">برنامه خط ۷ از ربات بله مترو تهران است. در روز تعطیل رسمی گزینه را انتخاب کنید. زمان‌ها برنامه‌ای هستند و ممکن است تغییر کنند.</string>
+    <string name="timetable_train_times">قطار: حرکت %1$s · رسیدن به ایستگاه %2$s</string>
+    <string name="timetable_arrival">زمان تقریبی رسیدن: %1$s</string>
+    <string name="timetable_walking_unknown">زمان رسیدن به مقصد نامشخص است: زمان پیاده‌روی در دسترس نیست.</string>
+    <string name="timetable_unavailable">زمان رسیدن برنامه‌ای برای این مسیر یا ساعت در دسترس نیست.</string>
 </resources>

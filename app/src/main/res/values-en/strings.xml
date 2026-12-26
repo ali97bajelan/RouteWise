@@ -96,7 +96,7 @@
     <string name="metro_find_routes">Find metro routes</string>
     <string name="metro_swap">Swap</string>
     <string name="metro_results_title">Mapped metro routes</string>
-    <string name="metro_results_caption">Showing up to %3$d options. Ranking adds estimated walking time, %1$d minutes per metro stop, and %2$d minutes per transfer. Live service status and journey times are unavailable.</string>
+    <string name="metro_results_caption">Showing up to %3$d options. Ranking adds estimated walking time, %1$d minutes per metro stop, and %2$d minutes per transfer. Live service status is unavailable.</string>
     <string name="metro_no_route">No route was found in the mapped network. Some line connections may be missing from the data.</string>
     <string name="metro_search_incomplete">Route search did not finish; some options may be missing.</string>
     <string name="metro_snapshot_error">Could not load the metro network.</string>
@@ -162,4 +162,11 @@
     <string name="metro_walking_partial">Options with an unavailable walking estimate appear after scored routes.</string>
     <string name="metro_walking_unknown">Walking distance unavailable</string>
     <string name="walking_no_mapped_entrance">No matched entrance in the bundled map.</string>
+    <string name="timetable_departure">Leave at (Tehran time)</string>
+    <string name="timetable_holiday">Public holiday</string>
+    <string name="timetable_notice">Line 7 timetable from Tehran Metro Bale bot. Select public holiday when applicable. Times are scheduled, not live, and may change.</string>
+    <string name="timetable_train_times">Train: %1$s departure · %2$s station arrival</string>
+    <string name="timetable_arrival">Estimated arrival: %1$s</string>
+    <string name="timetable_walking_unknown">Final arrival unavailable: walking time unknown.</string>
+    <string name="timetable_unavailable">Scheduled arrival unavailable for this route or departure time.</string>
 </resources>

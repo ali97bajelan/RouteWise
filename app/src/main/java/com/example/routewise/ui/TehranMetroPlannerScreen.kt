@@ -1,5 +1,7 @@
 package com.example.routewise.ui
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import androidx.core.graphics.toColorInt
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -27,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,6 +59,9 @@ import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.TehranMetroSnapshotReader
 import com.example.routewise.data.TehranMetroLine
 import com.example.routewise.data.TehranMetroStation
+import com.example.routewise.data.MetroTimetable
+import com.example.routewise.data.findTrip
+import com.example.routewise.data.readMetroTimetable
 import com.example.routewise.data.readStationDirectory
 import com.example.routewise.data.routingStations
 import com.example.routewise.routing.CandidateStation
@@ -78,6 +84,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -111,6 +120,16 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     var walkingRequestToken by remember { mutableIntStateOf(0) }
     var selectedRouteIndex by rememberSaveable { mutableIntStateOf(0) }
     val walkingProvider = remember { OsrmWalkingProvider() }
+    val timetable = remember {
+        try { context.assets.open("metro/timetables/line-7.json").bufferedReader().use { readMetroTimetable(it.readText()) } }
+        catch (_: Exception) { null }
+    }
+    var travelTimeText by rememberSaveable {
+        val now = LocalDateTime.now(ZoneId.of("Asia/Tehran"))
+        mutableStateOf((if (now.second == 0 && now.nano == 0) now else now.plusMinutes(1)).withSecond(0).withNano(0).toString())
+    }
+    val travelTime = LocalDateTime.parse(travelTimeText)
+    var holiday by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         try {
@@ -314,6 +333,28 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        Text(stringResource(R.string.timetable_departure), style = MaterialTheme.typography.titleMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = {
+                                DatePickerDialog(context, { _, year, month, day ->
+                                    travelTimeText = travelTime.toLocalTime().atDate(java.time.LocalDate.of(year, month + 1, day)).toString()
+                                }, travelTime.year, travelTime.monthValue - 1, travelTime.dayOfMonth).show()
+                            }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(travelTime.toLocalDate().toString())
+                            }
+                            TextButton(onClick = {
+                                TimePickerDialog(context, { _, hour, minute ->
+                                    travelTimeText = travelTime.toLocalDate().atTime(hour, minute).toString()
+                                }, travelTime.hour, travelTime.minute, true).show()
+                            }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(travelTime.format(DateTimeFormatter.ofPattern("HH:mm")))
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = holiday, onCheckedChange = { holiday = it })
+                            Text(stringResource(R.string.timetable_holiday), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Text(stringResource(R.string.timetable_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Button(
                                 onClick = {
@@ -412,6 +453,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                                 journey = journey,
                                 snapshot = snapshot,
                                 english = english,
+                                timetable = timetable,
+                                travelTime = travelTime,
+                                holiday = holiday,
                                 selected = index == selectedRouteIndex,
                                 onSelect = { selectedRouteIndex = index },
                             )
@@ -773,6 +817,9 @@ private fun MetroRouteCard(
     journey: LocationJourney,
     snapshot: TehranMetroSnapshot,
     english: Boolean,
+    timetable: MetroTimetable?,
+    travelTime: LocalDateTime,
+    holiday: Boolean,
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
@@ -801,6 +848,22 @@ private fun MetroRouteCard(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.route_stations, from, to), style = MaterialTheme.typography.bodyMedium)
+                val accessSeconds = journey.accessRoute?.leg?.durationSeconds
+                val egressSeconds = journey.egressRoute?.leg?.durationSeconds
+                val readyAt = accessSeconds?.let { travelTime.plusSeconds(ceil(it).toLong()) }
+                val scheduled = if (readyAt != null && readyAt.toLocalDate() == travelTime.toLocalDate()) {
+                    timetable?.findTrip(path, readyAt, holiday)
+                } else null
+                if (scheduled != null) {
+                    val format = DateTimeFormatter.ofPattern("HH:mm")
+                    Text(stringResource(R.string.timetable_train_times, scheduled.boardAt.format(format), scheduled.alightAt.format(format)), style = MaterialTheme.typography.bodyMedium)
+                    if (egressSeconds != null) {
+                        val arrival = scheduled.alightAt.plusSeconds(ceil(egressSeconds).toLong()).let {
+                            if (it.second == 0 && it.nano == 0) it else it.plusMinutes(1).withSecond(0).withNano(0)
+                        }
+                        Text(stringResource(R.string.timetable_arrival, arrival.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))), style = MaterialTheme.typography.titleMedium)
+                    } else Text(stringResource(R.string.timetable_walking_unknown), style = MaterialTheme.typography.bodySmall)
+                } else Text(stringResource(R.string.timetable_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     stringResource(R.string.metro_route_counts, journey.metroStops, path.transfers),
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
