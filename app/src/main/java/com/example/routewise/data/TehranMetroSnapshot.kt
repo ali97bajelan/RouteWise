@@ -9,6 +9,11 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import java.nio.charset.StandardCharsets
 
 data class TehranMetroStation(
     val id: String,
@@ -100,6 +105,36 @@ private fun haversineDistanceMeters(
 
 /** Loads the pinned, bundled community snapshot. The source is mapped data, not a live feed. */
 object TehranMetroSnapshotReader {
+    internal const val MAX_ASSET_BYTES = 2_000_000
+
+    /** Reads a bounded UTF-8 JSON asset. The caller owns the stream. */
+    internal fun readJson(input: InputStream, maxBytes: Int = MAX_ASSET_BYTES): JsonElement {
+        require(maxBytes in 1..MAX_ASSET_BYTES)
+        val output = ByteArrayOutputStream(minOf(maxBytes, 8192))
+        val buffer = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val count = input.read(buffer, 0, minOf(buffer.size, maxBytes - total + 1))
+            if (count < 0) break
+            if (count == 0) {
+                val byte = input.read()
+                if (byte < 0) break
+                require(total < maxBytes) { "Metro snapshot asset exceeds byte limit" }
+                output.write(byte)
+                total++
+            } else {
+                require(count <= maxBytes - total) { "Metro snapshot asset exceeds byte limit" }
+                output.write(buffer, 0, count)
+                total += count
+            }
+        }
+        val decoder = StandardCharsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+        val json = decoder.decode(ByteBuffer.wrap(output.toByteArray())).toString()
+        return JsonParser.parseString(json)
+    }
+
     fun read(context: Context): TehranMetroSnapshot {
         val meta = context.readMetroJson("metro/tehran/meta.json").asJsonObject
         val sourceLines = context.readMetroJson("metro/tehran/lines.json").asJsonArray
@@ -267,7 +302,7 @@ object TehranMetroSnapshotReader {
 }
 
 private fun Context.readMetroJson(path: String): JsonElement =
-    assets.open(path).bufferedReader(Charsets.UTF_8).use { JsonParser.parseReader(it) }
+    assets.open(path).use { TehranMetroSnapshotReader.readJson(it) }
 
 private fun JsonObject.requiredString(name: String): String {
     val value = get(name)

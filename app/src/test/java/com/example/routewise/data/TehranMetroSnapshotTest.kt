@@ -1,6 +1,9 @@
 package com.example.routewise.data
 
 import com.google.gson.JsonParser
+import java.io.ByteArrayInputStream
+import java.io.InputStream
+import java.nio.charset.CharacterCodingException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -17,6 +20,42 @@ class TehranMetroSnapshotTest {
             json("stations").asJsonArray,
             graph,
         )
+
+    @Test fun assetReaderAcceptsExactLimitAndDoesNotCloseInput() {
+        val bytes = """{"name":"مترو"}""".toByteArray(Charsets.UTF_8)
+        var closed = false
+        val input = object : ByteArrayInputStream(bytes) {
+            override fun close() { closed = true; super.close() }
+        }
+        assertEquals("مترو", TehranMetroSnapshotReader.readJson(input, bytes.size).asJsonObject["name"].asString)
+        assertTrue(!closed)
+    }
+
+    @Test fun assetReaderBoundsInputAndRejectsInvalidUtf8() {
+        val input = ByteArrayInputStream("123456".toByteArray())
+        assertThrows(IllegalArgumentException::class.java) { TehranMetroSnapshotReader.readJson(input, 4) }
+        assertEquals(1, input.available())
+        assertThrows(CharacterCodingException::class.java) {
+            TehranMetroSnapshotReader.readJson(ByteArrayInputStream(byteArrayOf(0xc3.toByte(), 0x28)))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            TehranMetroSnapshotReader.readJson(ByteArrayInputStream(byteArrayOf()), 0)
+        }
+    }
+
+    @Test fun assetReaderHandlesShortAndEmptyReads() {
+        val source = ByteArrayInputStream("[1,2]".toByteArray())
+        val input = object : InputStream() {
+            var emptyNext = true
+            override fun read() = source.read()
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (emptyNext) { emptyNext = false; return 0 }
+                emptyNext = true
+                return source.read(buffer, offset, minOf(length, 2))
+            }
+        }
+        assertEquals(2, TehranMetroSnapshotReader.readJson(input).asJsonArray.size())
+    }
 
     @Test fun bundledSnapshotPassesStructuralChecks() {
         val snapshot = decode()
