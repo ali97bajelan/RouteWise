@@ -108,6 +108,8 @@
     <string name="metro_source_license">شرایط مجوز ODbL</string>
     <string name="metro_route_option">گزینهٔ %1$d</string>
     <string name="metro_route_counts">%1$d توقف · %2$d تعویض</string>
+    <string name="metro_ride_step">سفر با خط %1$s</string>
+    <string name="metro_transfer_step">در %1$s، از خط %2$s به خط %3$s تعویض کنید</string>
     <string name="route_total_walking">حدود %1$s پیاده‌روی</string>
     <string name="metro_line_chip">خط %1$s</string>
     <string name="metro_transfer_chip">تعویض · %1$s</string>

@@ -973,14 +973,34 @@ private fun MetroRouteCard(
                 }
             }
 
-            steps.filterIsInstance<MetroRouteStep.Ride>().forEach { ride ->
-                Text(
-                    ride.stationIds.joinToString("  →  ") {
-                        stationName(snapshot.stations.getValue(it), english)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            steps.forEach { step ->
+                when (step) {
+                    is MetroRouteStep.Ride -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                stringResource(R.string.metro_ride_step, snapshot.lines.getValue(step.pattern.lineId).code),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                            Text(
+                                step.stationIds.joinToString("  →  ") {
+                                    stationName(snapshot.stations.getValue(it), english)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    is MetroRouteStep.Transfer -> Text(
+                        stringResource(
+                            R.string.metro_transfer_step,
+                            stationName(snapshot.stations.getValue(step.stationId), english),
+                            snapshot.lines.getValue(step.fromLineId).code,
+                            snapshot.lines.getValue(step.toLineId).code,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
