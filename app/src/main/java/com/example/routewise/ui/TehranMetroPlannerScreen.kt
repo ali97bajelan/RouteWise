@@ -474,6 +474,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                                                     LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_sort_estimated
                                                     LocationJourneyOrder.LEAST_WALKING -> R.string.metro_sort_walking
                                                     LocationJourneyOrder.FEWEST_TRANSFERS -> R.string.metro_sort_transfers
+                                                    LocationJourneyOrder.BALANCED -> R.string.metro_sort_balanced
                                                 }))
                                             },
                                             modifier = Modifier.heightIn(min = 48.dp),
@@ -481,6 +482,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                                     }
                                 }
                                 Text(stringResource(R.string.metro_sort_scope), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (routeOrder == LocationJourneyOrder.BALANCED) {
+                                    Text(stringResource(R.string.metro_balanced_explanation), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                                 val explanation = explainLocationOrder(orderedJourneys, routeOrder)
                                 val explanationText = when (explanation) {
                                     LocationOrderExplanation.SINGLE_OPTION -> R.string.metro_order_single
@@ -493,6 +497,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                                         LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_order_effort_leader
                                         LocationJourneyOrder.LEAST_WALKING -> R.string.metro_order_walking_leader
                                         LocationJourneyOrder.FEWEST_TRANSFERS -> R.string.metro_order_transfers_leader
+                                        LocationJourneyOrder.BALANCED -> R.string.metro_order_balanced_leader
                                     }
                                     null -> null
                                 }

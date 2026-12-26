@@ -117,8 +117,8 @@
     <string name="metro_route_counts">%1$d توقف · %2$d تعویض</string>
     <string name="metro_walking_time">زمان برآوردی پیاده‌روی: %1$d دقیقه</string>
     <string name="metro_walking_time_unknown">زمان برآوردی پیاده‌روی در دسترس نیست</string>
-    <string name="metro_effort_score">امتیاز مقایسه: %1$d دقیقه (شامل هزینهٔ تخمینی مترو)</string>
-    <string name="metro_effort_score_unknown">امتیاز مقایسه در دسترس نیست: زمان پیاده‌روی نامشخص است</string>
+    <string name="metro_effort_score">هزینهٔ برآوردی: %1$d دقیقه (شامل هزینهٔ تخمینی مترو)</string>
+    <string name="metro_effort_score_unknown">هزینهٔ برآوردی در دسترس نیست: زمان پیاده‌روی نامشخص است</string>
     <string name="metro_ride_step">سفر با خط %1$s</string>
     <string name="metro_transfer_step">در %1$s، از خط %2$s به خط %3$s تعویض کنید</string>
     <string name="metro_transfer_between_stations">از خط %1$s در %2$s به خط %3$s در %4$s تعویض کنید</string>
@@ -183,11 +183,13 @@
     <string name="map_route_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
     <string name="metro_routes_loading">در حال مقایسهٔ مسیرهای مترو و پیاده‌روی…</string>
     <string name="metro_cancel_search">لغو جست‌وجو</string>
-    <string name="metro_walking_partial">برخی برآوردهای پیاده‌روی در دسترس نیستند؛ این گزینه‌ها در ترتیب پیاده‌روی یا هزینهٔ برآوردی در پایان می‌آیند.</string>
+    <string name="metro_walking_partial">برخی برآوردهای پیاده‌روی در دسترس نیستند؛ این گزینه‌ها در ترتیب پیاده‌روی، هزینهٔ برآوردی یا امتیاز متعادل در پایان می‌آیند.</string>
     <string name="metro_sort_options">ترتیب گزینه‌ها</string>
     <string name="metro_sort_estimated">هزینهٔ برآوردی</string>
     <string name="metro_sort_walking">کمترین زمان پیاده‌روی</string>
     <string name="metro_sort_transfers">کمترین تعویض</string>
+    <string name="metro_sort_balanced">متعادل</string>
+    <string name="metro_balanced_explanation">ترتیب متعادل فقط گزینه‌های دارای برآورد پیاده‌روی را مقایسه می‌کند. هزینهٔ برآوردی، زمان پیاده‌روی و تعداد تعویض پس از هم‌مقیاس‌سازی به‌ترتیب با وزن‌های ۵۰، ۳۰ و ۲۰ ترکیب می‌شوند. پیاده‌روی هم در هزینه و هم در زمان پیاده‌روی اثر دارد؛ هزینهٔ مترو تخمینی است.</string>
     <string name="metro_sort_scope">ترتیب فقط گزینه‌های نمایش‌داده‌شده را مقایسه می‌کند، نه همهٔ مسیرهای ممکن را. هزینهٔ مترو تخمینی و جایگزین زمان قطار است. دقیقه‌های نمایش‌داده‌شده رو به بالا گرد می‌شوند؛ ترتیب از مقدار دقیق استفاده می‌کند.</string>
     <string name="metro_order_single">فقط یک گزینه پیدا شد؛ مقایسه‌ای انجام نشده است.</string>
     <string name="metro_order_walking_unavailable">برآورد پیاده‌روی برای هیچ‌یک از گزینه‌های نمایش‌داده‌شده در دسترس نیست؛ بنابراین مقایسه بر اساس زمان پیاده‌روی ممکن نیست.</string>
@@ -195,6 +197,7 @@
     <string name="metro_order_effort_leader">گزینهٔ اول کمترین هزینهٔ برآوردی را در میان گزینه‌های نمایش‌داده‌شده دارد.</string>
     <string name="metro_order_walking_leader">گزینهٔ اول کمترین زمان برآوردی پیاده‌روی را در میان گزینه‌های نمایش‌داده‌شده دارد.</string>
     <string name="metro_order_transfers_leader">گزینهٔ اول کمترین تعویض را در میان گزینه‌های نمایش‌داده‌شده دارد.</string>
+    <string name="metro_order_balanced_leader">گزینهٔ اول کمترین امتیاز متعادل را در میان گزینه‌های دارای برآورد پیاده‌روی دارد.</string>
     <string name="metro_order_tied">گزینهٔ دیگری در این معیار مقدار برابر دارد.</string>
     <string name="metro_walking_unknown">مسافت پیاده‌روی نامشخص</string>
     <string name="walking_no_mapped_entrance">ورودی تطبیق‌یافته‌ای در نقشهٔ همراه برنامه وجود ندارد.</string>

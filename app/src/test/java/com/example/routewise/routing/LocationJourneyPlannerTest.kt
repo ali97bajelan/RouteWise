@@ -185,6 +185,32 @@ class LocationJourneyPlannerTest {
         )
     }
 
+    @Test fun balancedOrderTradesProxyEffortAgainstTransfersAndKeepsUnknownWalksLast() {
+        val point = Coordinate(35.0, 51.0)
+        val walking = WalkingRouteResult.Success(WalkingRoute(WalkingLeg(0.0, 0.0), listOf(point, point)))
+        val transferFrom = MetroState("transfer", "first")
+        val transferTo = MetroState("transfer", "second")
+        val transferPath = MetroPath(listOf(
+            MetroEdge.Ride(MetroState("from", "first"), transferFrom, null, 1),
+            MetroEdge.Transfer(transferFrom, transferTo, null, 1),
+            MetroEdge.Ride(transferTo, MetroState("to", "second"), null, 1),
+        ))
+        val pair = StationPair("from", "to")
+        val fastTransfer = LocationJourney(pair, transferPath, walking, walking)
+        val direct = LocationJourney(pair, path("from", "to", 7), walking, walking)
+        val longDirect = LocationJourney(pair, path("from", "to", 20), walking, walking)
+        val unknown = LocationJourney(pair, path("from", "to", 1), null, walking)
+        val options = listOf(fastTransfer, direct, longDirect, unknown)
+
+        val ordered = orderLocationJourneys(options, LocationJourneyOrder.BALANCED)
+        assertEquals(listOf(direct, fastTransfer, longDirect, unknown), ordered)
+        assertEquals(LocationOrderExplanation.LEADER, explainLocationOrder(ordered, LocationJourneyOrder.BALANCED))
+        assertEquals(LocationOrderExplanation.TIED_LEADER, explainLocationOrder(listOf(direct, direct), LocationJourneyOrder.BALANCED))
+        assertEquals(LocationOrderExplanation.WALKING_UNAVAILABLE,
+            explainLocationOrder(listOf(unknown, unknown), LocationJourneyOrder.BALANCED))
+        assertEquals(listOf(unknown), orderLocationJourneys(listOf(unknown), LocationJourneyOrder.BALANCED))
+    }
+
     @Test fun limitsTheOverallListAfterRankingAcrossStationPairs() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = origin.copy(longitude = 51.2)

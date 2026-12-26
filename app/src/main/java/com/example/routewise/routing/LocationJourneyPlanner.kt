@@ -31,7 +31,15 @@ internal data class LocationJourneyPlan(
 )
 
 /** Reorders the already selected options without fetching walking routes again. */
-internal enum class LocationJourneyOrder { ESTIMATED_EFFORT, LEAST_WALKING, FEWEST_TRANSFERS }
+internal enum class LocationJourneyOrder { ESTIMATED_EFFORT, LEAST_WALKING, FEWEST_TRANSFERS, BALANCED }
+
+private fun balancedLocationRanking(journeys: List<LocationJourney>): RankingResult.Available {
+    val candidates = journeys.mapIndexedNotNull { index, journey ->
+        val walking = journey.walkingSeconds ?: return@mapIndexedNotNull null
+        RankingCandidate(index.toString(), journey.rankingSeconds, walking, journey.metro.transfers)
+    }
+    return JourneyRanker().rank(candidates, RankingPreset.BALANCED) as RankingResult.Available
+}
 
 internal fun orderLocationJourneys(
     journeys: List<LocationJourney>,
@@ -42,6 +50,10 @@ internal fun orderLocationJourneys(
         compareBy<LocationJourney>({ it.walkingSeconds == null }, { it.walkingSeconds ?: 0.0 }),
     )
     LocationJourneyOrder.FEWEST_TRANSFERS -> journeys.sortedBy { it.metro.transfers }
+    LocationJourneyOrder.BALANCED -> {
+        val ranked = balancedLocationRanking(journeys).candidates.map { journeys[it.candidate.id.toInt()] }
+        ranked + journeys.filter { it.walkingSeconds == null }
+    }
 }
 
 internal enum class LocationOrderExplanation { SINGLE_OPTION, LEADER, TIED_LEADER, WALKING_UNAVAILABLE }
@@ -53,10 +65,18 @@ internal fun explainLocationOrder(
 ): LocationOrderExplanation? {
     val first = journeys.firstOrNull() ?: return null
     if (journeys.size == 1) return LocationOrderExplanation.SINGLE_OPTION
+    if (order == LocationJourneyOrder.BALANCED) {
+        if (first.walkingSeconds == null) return LocationOrderExplanation.WALKING_UNAVAILABLE
+        val ranked = balancedLocationRanking(journeys).candidates
+        return if (ranked.drop(1).any { it.score == ranked.first().score }) {
+            LocationOrderExplanation.TIED_LEADER
+        } else LocationOrderExplanation.LEADER
+    }
     val value: (LocationJourney) -> Double? = when (order) {
         LocationJourneyOrder.ESTIMATED_EFFORT -> { journey -> journey.rankingSeconds }
         LocationJourneyOrder.LEAST_WALKING -> { journey -> journey.walkingSeconds }
         LocationJourneyOrder.FEWEST_TRANSFERS -> { journey -> journey.metro.transfers.toDouble() }
+        LocationJourneyOrder.BALANCED -> error("Balanced ordering is handled above")
     }
     val leaderValue = value(first) ?: return LocationOrderExplanation.WALKING_UNAVAILABLE
     return if (journeys.drop(1).any { value(it) == leaderValue }) {
