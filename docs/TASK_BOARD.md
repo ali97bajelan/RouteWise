@@ -1,6 +1,6 @@
 # Tehran Transit task board
 
-Last reviewed: 2026-12-25. The project specification is the source of truth; [FEASIBILITY.md](FEASIBILITY.md) records research evidence and unresolved release gates. Check a box only when the entire item is complete and verified.
+Last reviewed: 2026-12-26. The project specification is the source of truth; [FEASIBILITY.md](FEASIBILITY.md) records research evidence and unresolved release gates. Check a box only when the entire item is complete and verified.
 
 **Current status:** the app includes a searchable directory based on the reviewed 2026-12-23 OSM station and entrance snapshot and a separate, clearly labeled fictional route comparison. The directory does not establish current service or access. The project has no complete verified service graph or integrated pedestrian provider and is not a usable or production-ready journey planner; never present fixtures as real Tehran directions.
 
@@ -62,7 +62,7 @@ Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) as the visual and content reference for
 - [ ] Expand unit tests for itinerary deduplication, candidate search profiles, timing components, unknown values, service windows, and ranking explanations.
 - [ ] Add integration tests for provider parsing, matrix fallback, rate limiting, partial failures, cancellation, caching, and dataset validation/import/update.
 - [ ] Add UI tests for map selection, swap, results and reranking without refetch, journey details, Persian RTL, permission denial, and saved offline journeys.
-- [ ] Run Gradle build, unit tests, lint, and available device/UI tests; record actual results and blockers. Fixture verification: debug assembly, unit tests, and lint passed on 2026-12-25 (lint: 0 errors, 10 warnings); an English API 36.1 emulator smoke test opened the sample results. Persian RTL and automated UI coverage remain to be verified.
+- [x] Run Gradle build, unit tests, lint, and available device/UI tests; record actual results and blockers. On 2026-12-26, `:app:assembleDebug`, `:app:testDebugUnitTest` (68 passed), `:app:lintDebug` (0 errors, 10 dependency/version warnings), and `:app:connectedDebugAndroidTest` (1 passed on the API 36.1 emulator) succeeded. The instrumented test only checks app context; Persian RTL and journey-flow UI coverage remain unverified.
 - [ ] Update [README](../README.md) with setup, architecture, source attribution, provider limits, fixture-only status, and known gaps.
 - [ ] Release only when the specified acceptance criteria are met; if external validation remains blocked, deliver a clearly labeled fixture-only prototype with its limitations.
 
