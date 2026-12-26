@@ -2,6 +2,7 @@ package com.example.routewise.routing
 
 import com.google.gson.JsonParser
 import java.net.URI
+import java.net.URLDecoder
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -14,7 +15,7 @@ class ValhallaWalkingProviderTest {
 
     private class FakeTransport(private val responses: ArrayDeque<WalkingHttpResponse>) : WalkingHttpTransport {
         val requests = mutableListOf<WalkingHttpRequest>()
-        override suspend fun post(request: WalkingHttpRequest): WalkingHttpResponse {
+        override suspend fun execute(request: WalkingHttpRequest): WalkingHttpResponse {
             requests += request
             return responses.removeFirst()
         }
@@ -52,17 +53,25 @@ class ValhallaWalkingProviderTest {
         cacheTtlMillis = cacheTtl,
     )
 
-    @Test fun routePostsOrderedCoordinatesAndReturnsDecodedGeometryWithProvenance() = runBlocking {
+    @Test fun routeGetsOrderedCoordinatesAndReturnsDecodedGeometryWithProvenance() = runBlocking {
         val transport = FakeTransport(ArrayDeque(listOf(response())))
         val provider = ValhallaWalkingProvider(config(), transport)
         val result = provider.route(same, same) as WalkingRouteResult.Success
-        val body = JsonParser.parseString(transport.requests.single().body).asJsonObject
+        val request = transport.requests.single()
+        val json = URLDecoder.decode(request.url.substringAfter("?json="), Charsets.UTF_8.name())
+        val body = JsonParser.parseString(json).asJsonObject
         val locations = body.getAsJsonArray("locations")
+        val directions = body.getAsJsonObject("directions_options")
 
-        assertEquals("route", transport.requests.single().url.substringAfterLast('/'))
+        assertEquals(WalkingHttpMethod.GET, request.method)
+        assertEquals("", request.body)
+        assertEquals("route", URI(request.url).path.substringAfterLast('/'))
         assertEquals(0.0, locations[0].asJsonObject.get("lat").asDouble, 0.0)
         assertEquals(0.0, locations[1].asJsonObject.get("lon").asDouble, 0.0)
+        assertEquals(5, locations[0].asJsonObject.get("radius").asInt)
         assertEquals("pedestrian", body.get("costing").asString)
+        assertEquals("km", directions.get("units").asString)
+        assertEquals("en", directions.get("language").asString)
         assertEquals(12.5, result.route.leg.durationSeconds, 0.0)
         assertEquals(200.0, result.route.leg.distanceMeters, 0.0)
         assertEquals(listOf(same, same), result.route.geometry)

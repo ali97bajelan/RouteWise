@@ -22,12 +22,15 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
+enum class WalkingHttpMethod { GET, POST }
+
 data class WalkingHttpRequest(
     val url: String,
     val headers: Map<String, String>,
     val body: String,
     val timeoutMillis: Int,
     val maxResponseBytes: Int,
+    val method: WalkingHttpMethod = WalkingHttpMethod.POST,
 )
 
 data class WalkingHttpResponse(
@@ -37,26 +40,28 @@ data class WalkingHttpResponse(
 )
 
 interface WalkingHttpTransport {
-    suspend fun post(request: WalkingHttpRequest): WalkingHttpResponse
+    suspend fun execute(request: WalkingHttpRequest): WalkingHttpResponse
 }
 
 class WalkingResponseTooLargeException : IOException("Provider response exceeded the configured limit")
 
 /** Uses a blocking platform connection only on Dispatchers.IO and disconnects it on cancellation. */
 class UrlConnectionWalkingHttpTransport : WalkingHttpTransport {
-    override suspend fun post(request: WalkingHttpRequest): WalkingHttpResponse = withContext(Dispatchers.IO) {
+    override suspend fun execute(request: WalkingHttpRequest): WalkingHttpResponse = withContext(Dispatchers.IO) {
         val connection = URL(request.url).openConnection() as HttpURLConnection
         val job = currentCoroutineContext().job
         val cancellation = job.invokeOnCompletion { cause ->
             if (cause is CancellationException) connection.disconnect()
         }
         try {
-            connection.requestMethod = "POST"
+            connection.requestMethod = request.method.name
             connection.connectTimeout = request.timeoutMillis
             connection.readTimeout = request.timeoutMillis
-            connection.doOutput = true
             request.headers.forEach(connection::setRequestProperty)
-            connection.outputStream.use { output -> output.write(request.body.toByteArray(Charsets.UTF_8)) }
+            if (request.method == WalkingHttpMethod.POST) {
+                connection.doOutput = true
+                connection.outputStream.use { output -> output.write(request.body.toByteArray(Charsets.UTF_8)) }
+            }
             val status = connection.responseCode
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
             val body = stream?.use { input ->
@@ -150,7 +155,7 @@ class ValhallaWalkingProvider(
         val body = routeRequest(source, target)
         val key = "route:$body"
         cached<WalkingRouteResult>(key)?.let { return it }
-        val result = when (val response = post("route", body)) {
+        val result = when (val response = send("route", body, WalkingHttpMethod.GET)) {
             is PostOutcome.Failure -> WalkingRouteResult.Failure(response.error)
             is PostOutcome.Response -> parseRouteResponse(response.value, source, target)
         }
@@ -166,7 +171,7 @@ class ValhallaWalkingProvider(
         val body = matrixRequest(sources, targets)
         val key = "matrix:$body"
         cached<WalkingMatrixResult>(key)?.let { return it }
-        val result = when (val response = post("sources_to_targets", body)) {
+        val result = when (val response = send("sources_to_targets", body, WalkingHttpMethod.POST)) {
             is PostOutcome.Failure -> WalkingMatrixResult.Failure(response.error)
             is PostOutcome.Response -> parseMatrixResponse(response.value, sources, targets)
         }
@@ -174,25 +179,28 @@ class ValhallaWalkingProvider(
         return result
     }
 
-    private suspend fun post(path: String, body: String): PostOutcome {
+    private suspend fun send(path: String, body: String, method: WalkingHttpMethod): PostOutcome {
         var attempt = 0
         while (true) {
             val response = try {
                 rateLimiter.acquire()
                 permits.withPermit {
                     withTimeout(config.requestTimeoutMillis) {
-                        transport.post(
+                        transport.execute(
                             WalkingHttpRequest(
-                                url = "${config.baseUri.toString().trimEnd('/')}/$path",
-                                headers = mapOf(
-                                    "Accept" to "application/json",
-                                    "Content-Type" to "application/json; charset=utf-8",
-                                    "User-Agent" to config.userAgent,
-                                    "X-Client-Id" to config.clientId,
-                                ),
-                                body = body,
+                                url = requestUrl(path, body, method),
+                                headers = buildMap {
+                                    put("Accept", "application/json")
+                                    if (method == WalkingHttpMethod.POST) {
+                                        put("Content-Type", "application/json; charset=utf-8")
+                                    }
+                                    put("User-Agent", config.userAgent)
+                                    put("X-Client-Id", config.clientId)
+                                },
+                                body = if (method == WalkingHttpMethod.POST) body else "",
                                 timeoutMillis = config.requestTimeoutMillis.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
                                 maxResponseBytes = config.maxResponseBytes,
+                                method = method,
                             )
                         )
                     }
@@ -359,9 +367,20 @@ class ValhallaWalkingProvider(
         return JsonObject().apply {
             add("locations", locations)
             addProperty("costing", "pedestrian")
-            addProperty("units", "kilometers")
-            addProperty("shape_format", "polyline6")
+            add("directions_options", JsonObject().apply {
+                addProperty("units", "km")
+                addProperty("language", "en")
+            })
         }.toString()
+    }
+
+    private fun requestUrl(path: String, body: String, method: WalkingHttpMethod): String {
+        val endpoint = "${config.baseUri.toString().trimEnd('/')}/$path"
+        return if (method == WalkingHttpMethod.GET) {
+            "$endpoint?json=${java.net.URLEncoder.encode(body, Charsets.UTF_8.name())}"
+        } else {
+            endpoint
+        }
     }
 
     private fun matrixRequest(sources: List<Coordinate>, targets: List<Coordinate>): String {
@@ -379,6 +398,7 @@ class ValhallaWalkingProvider(
     private fun location(coordinate: Coordinate) = JsonObject().apply {
         addProperty("lat", coordinate.latitude)
         addProperty("lon", coordinate.longitude)
+        addProperty("radius", 5)
     }
 
     private fun providerProvenance() = TimingProvenance(
