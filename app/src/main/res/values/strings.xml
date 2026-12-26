@@ -63,6 +63,10 @@
     <string name="saved_metro_walking_distance">مسافت برآوردی پیاده‌روی: %1$d متر</string>
     <string name="saved_metro_remove">حذف مسیر ذخیره‌شده</string>
     <string name="saved_metro_remove_description">حذف مسیر ذخیره‌شده از %1$s به %2$s</string>
+    <string name="saved_metro_retry">تلاش دوباره برای بارگذاری</string>
+    <string name="saved_metro_clear">حذف مسیرهای ذخیره‌شده</string>
+    <string name="saved_metro_clear_title">همهٔ مسیرهای ذخیره‌شده حذف شوند؟</string>
+    <string name="saved_metro_clear_confirmation">همهٔ مسیرهای ذخیره‌شده در این دستگاه حذف می‌شوند. این کار بازگشت‌پذیر نیست.</string>
     <string name="back_to_directory">بازگشت به ایستگاه‌ها</string>
     <string name="directory_search">جست‌وجوی ایستگاه</string>
     <string name="directory_favorites_only">ایستگاه‌های محبوب</string>

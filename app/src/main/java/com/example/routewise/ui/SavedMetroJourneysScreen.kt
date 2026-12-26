@@ -15,12 +15,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,10 +50,12 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val english = LocalConfiguration.current.locales[0].language == "en"
     val store = remember(context) { SavedMetroJourneyStore(context) }
-    val state by store.state.collectAsState(initial = SavedMetroJourneyState.Loading)
+    var reloadVersion by remember { mutableIntStateOf(0) }
+    val state by key(reloadVersion) { store.state.collectAsState(initial = SavedMetroJourneyState.Loading) }
     val scope = rememberCoroutineScope()
     var removing by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
@@ -70,7 +75,19 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
                 }
                 when (val current = state) {
                     SavedMetroJourneyState.Loading -> item { Text(stringResource(R.string.saved_metro_loading)) }
-                    SavedMetroJourneyState.Unavailable -> item { Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error) }
+                    SavedMetroJourneyState.Unavailable -> item {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
+                            TextButton(onClick = { failed = false; reloadVersion++ }, enabled = !removing,
+                                modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(stringResource(R.string.saved_metro_retry))
+                            }
+                            TextButton(onClick = { confirmClear = true }, enabled = !removing,
+                                modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(stringResource(R.string.saved_metro_clear))
+                            }
+                        }
+                    }
                     is SavedMetroJourneyState.Ready -> {
                         if (current.journeys.isEmpty()) item { Text(stringResource(R.string.saved_metro_empty)) }
                         items(current.journeys.reversed(), key = { it.id }) { journey ->
@@ -87,6 +104,35 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.saved_metro_clear_title)) },
+            text = { Text(stringResource(R.string.saved_metro_clear_confirmation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmClear = false
+                    removing = true
+                    failed = false
+                    scope.launch {
+                        try {
+                            store.clear()
+                            reloadVersion++
+                        } catch (_: IOException) {
+                            failed = true
+                        } finally {
+                            removing = false
+                        }
+                    }
+                }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.saved_metro_clear)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.map_picker_cancel))
+                }
+            },
+        )
     }
 }
 

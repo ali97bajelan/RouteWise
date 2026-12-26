@@ -96,11 +96,15 @@ class SavedMetroJourneyStoreTest {
                 produceFile = { File(temporaryFolder.root, "invalid.preferences_pb") },
             )
             val key = stringPreferencesKey("journeys_v1")
-            dataStore.edit { it[key] = "{invalid" }
+            val unrelated = stringPreferencesKey("unrelated")
+            dataStore.edit { it[key] = "{invalid"; it[unrelated] = "preserved" }
             val store = SavedMetroJourneyStore(dataStore)
             assertEquals(SavedMetroJourneyState.Unavailable, store.state.first())
             assertTrue(runCatching { store.save(journey("new")) }.exceptionOrNull() is IOException)
             assertEquals("{invalid", dataStore.data.first()[key])
+            store.clear()
+            assertEquals(SavedMetroJourneyState.Ready(emptyList()), store.state.first())
+            assertEquals("preserved", dataStore.data.first()[unrelated])
         } finally {
             job.cancelAndJoin()
         }

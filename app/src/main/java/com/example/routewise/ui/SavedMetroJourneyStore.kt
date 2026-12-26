@@ -98,6 +98,11 @@ internal class SavedMetroJourneyStore internal constructor(private val dataStore
         }
     }
 
+    /** Explicit recovery action; does not parse damaged route data or alter other preferences. */
+    suspend fun clear() {
+        dataStore.edit { preferences -> preferences.remove(key) }
+    }
+
     private fun decode(raw: String?): List<SavedMetroJourney> {
         if (raw == null) return emptyList()
         try {

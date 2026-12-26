@@ -63,6 +63,10 @@
     <string name="saved_metro_walking_distance">Estimated walking distance: %1$d m</string>
     <string name="saved_metro_remove">Remove saved route</string>
     <string name="saved_metro_remove_description">Remove saved route from %1$s to %2$s</string>
+    <string name="saved_metro_retry">Retry loading</string>
+    <string name="saved_metro_clear">Delete saved routes</string>
+    <string name="saved_metro_clear_title">Delete all saved routes?</string>
+    <string name="saved_metro_clear_confirmation">This deletes all saved routes on this device. This cannot be undone.</string>
     <string name="back_to_directory">Back to stations</string>
     <string name="directory_search">Search stations</string>
     <string name="directory_favorites_only">Favorite stations</string>
