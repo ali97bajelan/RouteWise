@@ -6,7 +6,7 @@ Research date: 2026-12-25 Asia/Tehran. The specification is the project source o
 
 **Feasible as an offline metro-topology MVP; real service validation and multimodal integration are not yet approved.** The app now bundles a dated ODbL community metro graph and returns mapped stop sequences, but this is not an operator-verified service graph. The OSM entrance/barrier and walking-time ground-truth checks remain incomplete, no verified source for current segment times, headways, transfer times or operating windows was located, and the public Valhalla instance has no established production availability commitment. Keep those values unknown until sourced and do not present the community snapshot as live or authoritative service.
 
-The repository contains a single `:app` module. The launcher provides offline station-to-station metro topology routing and map-based endpoint selection. It now requests best-effort access/egress walks through the public OSRM FOSSGIS foot demo and displays route geometry, distance, and estimated duration. These walks connect selected points with nearest mapped station coordinates, not verified station entrances. Live metro schedules, verified station access, production provider approval, and Iran reachability remain unresolved.
+The repository contains a single `:app` module. The launcher provides offline station-to-station metro topology routing and map-based endpoint selection. It now requests best-effort access/egress walks through the public OSRM FOSSGIS foot demo and displays route geometry, distance, and estimated duration. These walks connect selected points with matched mapped entrances chosen by straight-line proximity; entrance access is not verified. Live metro schedules, verified station access, production provider approval, and Iran reachability remain unresolved.
 
 ## Transit data candidates
 
@@ -59,7 +59,7 @@ If evaluating standard OSM raster tiles, follow the [OSMF tile policy](https://o
 
 1. Acquire and audit a dated OSM extract and independently current operator information; reconcile all operational stations, entrances, ordered directed service patterns, branches, transfer complexes and suburban services. Track omissions and licences.
 2. Complete the verified entrance, barrier and timing tests and establish permission and service limits for a provider. Capture reproducible request/response evidence and test network reachability from Iran.
-3. The app uses the pinned community graph for offline metro topology and the public OSRM foot demo for best-effort map-selected walk legs. Keep snapshot provenance, unknown train times, walking estimates, station-access caveats, external-coordinate disclosure and provider attribution visible. Verify operator service, route completeness, provider permission, Iran connectivity and walking ground truth before making operational or release claims.
+3. The app uses the pinned community graph for offline metro topology and the public OSRM foot demo for best-effort map-selected walk legs. Keep snapshot and timetable provenance, unavailable train times, walking estimates, station-access caveats, external-coordinate disclosure and provider attribution visible. Bundled Line 6 and 7 schedules cover some uninterrupted rides but are not live and have uncertain effective dates. Verify operator service, route completeness, provider permission, Iran connectivity and walking ground truth before making operational or release claims.
 
 ## Follow-up: mapped entrance and documented barrier
 
