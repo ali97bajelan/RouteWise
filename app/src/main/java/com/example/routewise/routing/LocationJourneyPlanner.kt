@@ -126,6 +126,7 @@ internal class LocationJourneyPlanner(
             { it.pair.originId },
             { it.pair.destinationId },
         )).take(LOCATION_ROUTE_LIMIT)
+        currentCoroutineContext().ensureActive()
         return LocationJourneyPlan(
             journeys = journeys,
             hasTruncatedMetroSearch = pairs.any { it.result.truncated },
@@ -142,6 +143,8 @@ internal class LocationJourneyPlanner(
     private suspend fun walk(source: Coordinate, target: Coordinate): WalkingRouteResult {
         currentCoroutineContext().ensureActive()
         if (source == target) return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(0.0, 0.0), emptyList()))
-        return walkingProvider.route(source, target)
+        val result = walkingProvider.route(source, target)
+        currentCoroutineContext().ensureActive()
+        return result
     }
 }

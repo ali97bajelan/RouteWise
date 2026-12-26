@@ -1,6 +1,10 @@
 package com.example.routewise.routing
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -223,6 +227,37 @@ class LocationJourneyPlannerTest {
 
         assertEquals((1..10).toList(), result.journeys.map { it.metroStops })
         assertEquals(10, result.journeys.size)
+    }
+
+    @Test fun cancellationAfterProviderReturnsStopsRemainingRequestsAndDiscardsResults() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.2)
+        val from = station("from", origin.copy(longitude = 51.001))
+        val to = station("to", destination.copy(longitude = 51.199))
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var calls = 0
+        val provider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
+                calls++
+                started.complete(Unit)
+                withContext(NonCancellable) { release.await() }
+                return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(60.0, 100.0), listOf(source, target)))
+            }
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(provider) { start, end, _ ->
+            MetroRouter.Result(listOf(path(start, end, 1)), truncated = false)
+        }
+        val search = async { planner.plan(origin, destination, listOf(from, to)) }
+        started.await()
+        search.cancel()
+        release.complete(Unit)
+        search.join()
+
+        assertTrue(search.isCancelled)
+        assertEquals(1, calls)
     }
 
     private fun station(id: String, coordinate: Coordinate, vararg entrances: Coordinate): CandidateStation {
