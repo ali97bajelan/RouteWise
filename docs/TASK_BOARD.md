@@ -24,7 +24,7 @@ Last reviewed: 2026-12-25. The project specification is the source of truth; [FE
 ## Metro dataset and persistence
 
 - [ ] Define versioned station, entrance, line, service-pattern, ride, transfer, timing, and provenance schemas, including operational status and explicit unknowns. A tested Kotlin staging model, JSON v1 schema, development-time validator, and bounded Android stream reader are documented in [METRO_DATASET.md](METRO_DATASET.md); production validation remains.
-- [ ] Build reproducible extraction, generation, and validation tooling; check IDs, references, coordinates, ordered stops, branches, connectivity, and legitimate disconnected services.
+- [ ] Build reproducible extraction, generation, and validation tooling; check IDs, references, coordinates, ordered stops, branches, connectivity, and legitimate disconnected services. The staging validator now provides a deterministic weak-connectivity and missing-link review; generation and independent review of disconnected services remain.
 - [ ] Reconcile the complete operational network, including suburban extensions, and exclude unverified planned or closed stations.
 - [ ] Review ODbL and other source obligations; retain URLs, licences, extraction dates, versions, and attribution.
 - [ ] Import a validated dataset into Room and implement atomic upgrades with retention of the last valid version; test failed imports and migrations.

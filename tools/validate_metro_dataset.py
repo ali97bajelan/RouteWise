@@ -109,12 +109,77 @@ def validate(data):
     return errors
 
 
+def connectivity_report(data):
+    """Report topology for a structurally valid dataset; never infer a missing edge."""
+    states = {(station, pattern["id"]) for pattern in data["patterns"]
+              for station in pattern["orderedStationIds"]}
+    neighbours = {state: set() for state in states}
+    rides = {(ride["patternId"], ride["fromStationId"], ride["toStationId"])
+             for ride in data["rides"]}
+    transfers = {(transfer["from"]["stationId"], transfer["from"]["patternId"],
+                  transfer["to"]["stationId"], transfer["to"]["patternId"])
+                 for transfer in data["transfers"]}
+
+    def connect(left, right):
+        neighbours[left].add(right)
+        neighbours[right].add(left)
+
+    for pattern, source, target in rides:
+        connect((source, pattern), (target, pattern))
+    for from_station, from_pattern, to_station, to_pattern in transfers:
+        connect((from_station, from_pattern), (to_station, to_pattern))
+
+    remaining = set(states)
+    components = []
+    while remaining:
+        start = min(remaining)
+        remaining.remove(start)
+        stack = [start]
+        component = []
+        while stack:
+            state = stack.pop()
+            component.append(state)
+            for neighbour in sorted(neighbours[state]):
+                if neighbour in remaining:
+                    remaining.remove(neighbour)
+                    stack.append(neighbour)
+        components.append([{"stationId": station, "patternId": pattern}
+                           for station, pattern in sorted(component)])
+
+    missing_rides = sorted(
+        (pattern["id"], source, target)
+        for pattern in data["patterns"]
+        for source, target in zip(pattern["orderedStationIds"], pattern["orderedStationIds"][1:])
+        if (pattern["id"], source, target) not in rides
+    )
+    patterns_by_station = {}
+    for station, pattern in states:
+        patterns_by_station.setdefault(station, set()).add(pattern)
+    missing_transfers = sorted(
+        (station, source, target)
+        for station, patterns in patterns_by_station.items()
+        for source in patterns for target in patterns
+        if source != target and (station, source, station, target) not in transfers
+    )
+    return {
+        "datasetVersion": data["metadata"]["datasetVersion"],
+        "weakComponents": components,
+        "stationsWithoutPattern": sorted({station["id"] for station in data["stations"]} - set(patterns_by_station)),
+        "missingRideRecords": [{"patternId": pattern, "fromStationId": source, "toStationId": target}
+                               for pattern, source, target in missing_rides],
+        "unlinkedSameStationPatternPairs": [{"stationId": station, "fromPatternId": source, "toPatternId": target}
+                                             for station, source, target in missing_transfers],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
+    parser.add_argument("--connectivity-report", action="store_true", help="emit a JSON topology review for valid input")
     args = parser.parse_args()
     try:
-        errors = validate(load_json(args.dataset))
+        data = load_json(args.dataset)
+        errors = validate(data)
     except (OSError, ValueError) as exc:
         print(f"Cannot read JSON: {exc}", file=sys.stderr)
         return 2
@@ -122,7 +187,10 @@ def main():
         for error in errors:
             print(error, file=sys.stderr)
         return 1
-    print("Structurally valid staging dataset; operational suitability is NOT established.")
+    if args.connectivity_report:
+        print(json.dumps(connectivity_report(data), ensure_ascii=False, indent=2))
+    else:
+        print("Structurally valid staging dataset; operational suitability is NOT established.")
     return 0
 
 

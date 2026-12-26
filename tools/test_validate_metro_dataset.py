@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
-from validate_metro_dataset import SCHEMA, load_json, validate
+from validate_metro_dataset import SCHEMA, connectivity_report, load_json, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tools/fixtures/metro-dataset-synthetic-v1.json"
@@ -67,6 +67,56 @@ class DatasetValidationTest(unittest.TestCase):
             with self.subTest(timestamp=timestamp):
                 self.data["metadata"]["generatedAt"] = timestamp
                 self.assertTrue(validate(self.data))
+
+    def test_connectivity_reports_gaps_without_inventing_transfers(self):
+        pattern = copy.deepcopy(self.data["patterns"][0])
+        pattern["id"] = "q"
+        pattern["orderedStationIds"] = ["b", "a"]
+        self.data["patterns"].append(pattern)
+        station = copy.deepcopy(self.data["stations"][0])
+        station["id"] = "c"
+        self.data["stations"].append(station)
+        self.assertEqual([], validate(self.data))
+        report = connectivity_report(self.data)
+        self.assertEqual(3, len(report["weakComponents"]))
+        self.assertEqual(["c"], report["stationsWithoutPattern"])
+        self.assertEqual([{"patternId": "q", "fromStationId": "b", "toStationId": "a"}], report["missingRideRecords"])
+        self.assertEqual(4, len(report["unlinkedSameStationPatternPairs"]))
+        shuffled = copy.deepcopy(self.data)
+        shuffled["patterns"].reverse()
+        shuffled["stations"].reverse()
+        self.assertEqual(report, connectivity_report(shuffled))
+
+        self.data["rides"].append({"patternId": "q", "fromStationId": "b", "toStationId": "a", "duration": None, "sourceIds": ["fixture"]})
+        self.data["transfers"].append({"from": {"stationId": "b", "patternId": "p"},
+            "to": {"stationId": "a", "patternId": "q"}, "duration": None,
+            "accessibility": "UNKNOWN", "sourceIds": ["fixture"]})
+        self.assertEqual([], validate(self.data))
+        report = connectivity_report(self.data)
+        self.assertEqual(1, len(report["weakComponents"]))
+        self.assertEqual([], report["missingRideRecords"])
+        # A cross-station transfer does not imply either same-station direction.
+        self.assertEqual(4, len(report["unlinkedSameStationPatternPairs"]))
+        self.data["transfers"].append({"from": {"stationId": "b", "patternId": "p"},
+            "to": {"stationId": "b", "patternId": "q"}, "duration": None,
+            "accessibility": "UNKNOWN", "sourceIds": ["fixture"]})
+        pairs = connectivity_report(self.data)["unlinkedSameStationPatternPairs"]
+        self.assertNotIn({"stationId": "b", "fromPatternId": "p", "toPatternId": "q"}, pairs)
+        self.assertIn({"stationId": "b", "fromPatternId": "q", "toPatternId": "p"}, pairs)
+
+    def test_connectivity_cli_only_reports_structurally_valid_data(self):
+        result = subprocess.run([sys.executable, str(CLI), str(FIXTURE), "--connectivity-report"], capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual("synthetic-1", report["datasetVersion"])
+        self.assertEqual(1, len(report["weakComponents"]))
+        self.data["patterns"][0]["lineId"] = "missing"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "invalid.json"
+            path.write_text(json.dumps(self.data), encoding="utf-8")
+            result = subprocess.run([sys.executable, str(CLI), str(path), "--connectivity-report"], capture_output=True, text=True)
+            self.assertEqual(1, result.returncode)
+            self.assertEqual("", result.stdout)
 
     def test_nan_and_duplicate_keys_are_rejected_by_cli(self):
         for contents in ('{"metadata": NaN}', '{"metadata": {}, "metadata": {}}'):
