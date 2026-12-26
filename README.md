@@ -1,6 +1,6 @@
 # RouteWise
 
-RouteWise provides offline metro-topology routing for Tehran using a bundled community network snapshot. For map-selected endpoints, it can also request best-effort walking legs between each selected point and its nearest mapped station, with estimated distance, duration, and route geometry. It does not provide live metro service information or verified station access.
+RouteWise provides offline metro-topology routing for Tehran using a bundled community network snapshot. The planner uses a persistent map with a responsive route panel and selectable alternatives. For map-selected endpoints, it requests best-effort walking legs between each selected point and its nearest mapped station, with estimated distance, duration, and route geometry. Metro paths are drawn schematically from station points. It does not provide live metro service information or verified station access.
 
 ## Design brief
 

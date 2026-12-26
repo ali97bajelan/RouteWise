@@ -143,4 +143,11 @@
     <string name="walking_attribution">© OpenFreeMap · © OpenMapTiles · © مشارکت‌کنندگان OpenStreetMap · مسیریابی با OSRM</string>
     <string name="walking_openstreetmap">حق نشر OpenStreetMap</string>
     <string name="walking_fix_map">اصلاح نقشه</string>
+    <string name="metro_walk_mode">مترو + پیاده‌روی</string>
+    <string name="map_access_legend">پیاده‌روی تا مترو</string>
+    <string name="map_egress_legend">پیاده‌روی تا مقصد</string>
+    <string name="map_route_origin">مبدأ</string>
+    <string name="map_route_destination">مقصد</string>
+    <string name="map_metro_schematic">مترو · شماتیک</string>
+    <string name="map_route_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
 </resources>

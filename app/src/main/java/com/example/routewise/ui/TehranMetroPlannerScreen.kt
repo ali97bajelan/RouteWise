@@ -5,9 +5,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,8 +18,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -33,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +47,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.routewise.R
@@ -56,7 +62,6 @@ import com.example.routewise.routing.MetroRouter
 import com.example.routewise.routing.OsrmWalkingProvider
 import com.example.routewise.routing.ServicePattern
 import com.example.routewise.routing.WalkingError
-import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.WalkingRouteResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +70,11 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 private enum class MapPickTarget { ORIGIN, DESTINATION }
+
+private val SearchPairSaver = Saver<Pair<String, String>?, List<String>>(
+    save = { pair -> pair?.let { listOf(it.first, it.second) } },
+    restore = { values -> values.takeIf { it.size == 2 }?.let { it[0] to it[1] } },
+)
 
 private sealed interface WalkingRoutesUiState {
     data object Idle : WalkingRoutesUiState
@@ -96,8 +106,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     var originMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
     var destinationMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
     var mapPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
-    var searchPair by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var searchPair by rememberSaveable(stateSaver = SearchPairSaver) {
+        mutableStateOf<Pair<String, String>?>(null)
+    }
     var walkingRequestToken by remember { mutableIntStateOf(0) }
+    var selectedRouteIndex by rememberSaveable { mutableIntStateOf(0) }
     var walkingState by remember { mutableStateOf<WalkingRoutesUiState>(WalkingRoutesUiState.Idle) }
     val walkingProvider = remember { OsrmWalkingProvider() }
 
@@ -119,6 +132,37 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
             router?.routeProfiles(origin, destination, limitPerProfile = 3, maxTransfers = 5)
         }
     }
+    LaunchedEffect(searchPair) { selectedRouteIndex = 0 }
+
+    val selectedPath = result?.paths?.getOrNull(selectedRouteIndex)
+    val selectedMetroStations = remember(selectedPath, snapshot) {
+        if (selectedPath == null || snapshot == null) {
+            emptyList()
+        } else {
+            buildRouteSteps(selectedPath, snapshot)
+                .flatMap { step ->
+                    when (step) {
+                        is MetroRouteStep.Ride -> step.stationIds
+                        is MetroRouteStep.Transfer -> listOf(step.stationId)
+                    }
+                }
+                .distinct()
+                .mapNotNull(snapshot.stations::get)
+        }
+    }
+    val mapOrigin = originMapPoint?.let(::decodeMapCoordinate)?.let {
+        Coordinate(it.latitude, it.longitude)
+    } ?: originId?.let { snapshot?.stations?.get(it) }?.let {
+        Coordinate(it.latitude, it.longitude)
+    }
+    val mapDestination = destinationMapPoint?.let(::decodeMapCoordinate)?.let {
+        Coordinate(it.latitude, it.longitude)
+    } ?: destinationId?.let { snapshot?.stations?.get(it) }?.let {
+        Coordinate(it.latitude, it.longitude)
+    }
+    val completedWalking = walkingState as? WalkingRoutesUiState.Ready
+    val accessRoute = (completedWalking?.access as? WalkingRouteResult.Success)?.route
+    val egressRoute = (completedWalking?.egress as? WalkingRouteResult.Success)?.route
 
     LaunchedEffect(searchPair, originMapPoint, destinationMapPoint, snapshot, walkingRequestToken) {
         val pair = searchPair
@@ -162,13 +206,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
         walkingState = WalkingRoutesUiState.Ready(access, egress)
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-            contentAlignment = Alignment.TopCenter,
-        ) {
+    val panelListState = rememberLazyListState()
+    val plannerPanelContent: @Composable (Modifier) -> Unit = { panelModifier ->
         LazyColumn(
-            modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
+            state = panelListState,
+            modifier = panelModifier.widthIn(max = 640.dp).fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -191,15 +233,23 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                 Text(stringResource(R.string.metro_planner_title), style = MaterialTheme.typography.headlineMedium)
             }
             item {
-                MetroDataNotice(
-                    snapshot = snapshot,
-                    failed = loadFailed,
-                    onOpenSource = {
-                        uriHandler.openUri("https://github.com/aliinreallife/metto-data/tree/89c3d8126a94a4e3e453314fbe5c9abfc87cca52/data/cities/tehran")
-                    },
-                    onOpenLicense = {
-                        uriHandler.openUri("https://github.com/aliinreallife/metto-data/blob/89c3d8126a94a4e3e453314fbe5c9abfc87cca52/DATA_LICENSE.md")
-                    },
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                ) {
+                    Text(
+                        stringResource(R.string.metro_walk_mode),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
+            }
+            item {
+                Text(
+                    stringResource(R.string.map_picker_online_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (snapshot != null) {
@@ -368,9 +418,15 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                             }
                         }
                     } else {
-                        items(result.paths, key = { it.edges.hashCode() }) { path ->
-                            val index = result.paths.indexOf(path) + 1
-                            MetroRouteCard(index, path, snapshot, english)
+                        itemsIndexed(result.paths, key = { _, path -> path.edges.hashCode() }) { index, path ->
+                            MetroRouteCard(
+                                index = index + 1,
+                                path = path,
+                                snapshot = snapshot,
+                                english = english,
+                                selected = index == selectedRouteIndex,
+                                onSelect = { selectedRouteIndex = index },
+                            )
                         }
                         if (result.truncated) {
                             item {
@@ -378,6 +434,18 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                             }
                         }
                     }
+                }
+                item {
+                    MetroDataNotice(
+                        snapshot = snapshot,
+                        failed = loadFailed,
+                        onOpenSource = {
+                            uriHandler.openUri("https://github.com/aliinreallife/metto-data/tree/89c3d8126a94a4e3e453314fbe5c9abfc87cca52/data/cities/tehran")
+                        },
+                        onOpenLicense = {
+                            uriHandler.openUri("https://github.com/aliinreallife/metto-data/blob/89c3d8126a94a4e3e453314fbe5c9abfc87cca52/DATA_LICENSE.md")
+                        },
+                    )
                 }
             } else if (loadFailed) {
                 item {
@@ -387,6 +455,54 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                 item { Text(stringResource(R.string.metro_snapshot_loading)) }
             }
         }
+    }
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            if (maxWidth >= 840.dp) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    JourneyRouteMap(
+                        origin = mapOrigin,
+                        destination = mapDestination,
+                        metroStations = selectedMetroStations,
+                        accessRoute = accessRoute,
+                        egressRoute = egressRoute,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    Surface(
+                        modifier = Modifier.fillMaxHeight().widthIn(min = 360.dp, max = 480.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        tonalElevation = 4.dp,
+                    ) {
+                        plannerPanelContent(Modifier.fillMaxSize())
+                    }
+                }
+            } else {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    JourneyRouteMap(
+                        origin = mapOrigin,
+                        destination = mapDestination,
+                        metroStations = selectedMetroStations,
+                        accessRoute = accessRoute,
+                        egressRoute = egressRoute,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .fillMaxHeight(0.78f),
+                        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        tonalElevation = 4.dp,
+                    ) {
+                        plannerPanelContent(Modifier.fillMaxSize())
+                    }
+                }
+            }
         }
     }
 
@@ -433,8 +549,6 @@ private fun WalkingRoutesSummary(
     destinationStationName: String,
 ) {
     val uriHandler = LocalUriHandler.current
-    val accessLabel = stringResource(R.string.walking_access_title, originStationName)
-    val egressLabel = stringResource(R.string.walking_egress_title, destinationStationName)
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -466,8 +580,6 @@ private fun WalkingRoutesSummary(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    val accessRoute = (state.access as? WalkingRouteResult.Success)?.route
-                    val egressRoute = (state.egress as? WalkingRouteResult.Success)?.route
                     if (state.access != null) {
                         WalkingLegSummary(
                             label = stringResource(R.string.walking_access_title, originStationName),
@@ -478,15 +590,6 @@ private fun WalkingRoutesSummary(
                         WalkingLegSummary(
                             label = stringResource(R.string.walking_egress_title, destinationStationName),
                             result = state.egress,
-                        )
-                    }
-                    if (accessRoute != null || egressRoute != null) {
-                        WalkingRoutePreview(
-                            accessRoute = accessRoute,
-                            egressRoute = egressRoute,
-                            accessLabel = accessLabel,
-                            egressLabel = egressLabel,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp),
                         )
                     }
                     Text(
@@ -722,11 +825,26 @@ private fun buildRouteSteps(path: MetroPath, snapshot: TehranMetroSnapshot): Lis
 }
 
 @Composable
-private fun MetroRouteCard(index: Int, path: MetroPath, snapshot: TehranMetroSnapshot, english: Boolean) {
+private fun MetroRouteCard(
+    index: Int,
+    path: MetroPath,
+    snapshot: TehranMetroSnapshot,
+    english: Boolean,
+    selected: Boolean,
+    onSelect: () -> Unit,
+) {
     Surface(
+        modifier = Modifier.fillMaxWidth().selectable(
+            selected = selected,
+            onClick = onSelect,
+            role = Role.RadioButton,
+        ),
         shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(
+            if (selected) 2.dp else 1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
