@@ -65,6 +65,7 @@ import com.example.routewise.data.findTrip
 import com.example.routewise.data.readMetroTimetable
 import com.example.routewise.data.readStationDirectory
 import com.example.routewise.data.routingStations
+import com.example.routewise.data.matchedDirectoryStations
 import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LOCATION_ROUTE_LIMIT
@@ -102,6 +103,7 @@ private sealed interface MetroSnapshotUiState {
     data class Ready(
         val snapshot: TehranMetroSnapshot,
         val stations: List<CandidateStation>,
+        val directoryStationIds: Map<String, String>,
     ) : MetroSnapshotUiState
     data object Failed : MetroSnapshotUiState
 }
@@ -156,7 +158,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                 } catch (_: RuntimeException) {
                     null
                 }
-                MetroSnapshotUiState.Ready(metro, metro.routingStations(directory))
+                MetroSnapshotUiState.Ready(
+                    metro,
+                    metro.routingStations(directory),
+                    metro.matchedDirectoryStations(directory).mapValues { it.value.id },
+                )
             }
         } catch (error: CancellationException) {
             throw error
@@ -636,13 +642,14 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
     }
 
     val activeStationTarget = stationPickTarget
-    if (activeStationTarget != null && snapshot != null) {
+    if (activeStationTarget != null && snapshot != null && network != null) {
         val isOrigin = activeStationTarget == MapPickTarget.ORIGIN
         StationPickerDialog(
             title = stringResource(
                 if (isOrigin) R.string.station_picker_title_origin else R.string.station_picker_title_destination,
             ),
             snapshot = snapshot,
+            directoryStationIds = network.directoryStationIds,
             english = english,
             onDismiss = { stationPickTarget = null },
             onSelect = { station ->

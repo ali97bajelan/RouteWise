@@ -135,6 +135,8 @@
     <string name="station_picker_title_destination">Choose destination station</string>
     <string name="station_picker_search_hint">Search by station name</string>
     <string name="station_picker_no_results">No stations found.</string>
+    <string name="station_picker_favorites_note">Only favorites uniquely matched to routable stations are shown. Manage favorites in the station directory.</string>
+    <string name="station_picker_favorites_error">Favorite stations could not be loaded. Reopen the picker to try again.</string>
     <string name="station_point_summary">%1$s station: %2$s</string>
     <string name="map_pick_origin">Choose start on map</string>
     <string name="map_pick_destination">Choose destination on map</string>

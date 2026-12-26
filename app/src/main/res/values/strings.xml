@@ -135,6 +135,8 @@
     <string name="station_picker_title_destination">انتخاب ایستگاه مقصد</string>
     <string name="station_picker_search_hint">جست‌وجو بر اساس نام ایستگاه</string>
     <string name="station_picker_no_results">ایستگاهی پیدا نشد.</string>
+    <string name="station_picker_favorites_note">فقط محبوب‌هایی نمایش داده می‌شوند که به‌طور یکتا با ایستگاه‌های قابل مسیریابی تطبیق یافته‌اند. محبوب‌ها را در فهرست ایستگاه‌ها مدیریت کنید.</string>
+    <string name="station_picker_favorites_error">بارگذاری ایستگاه‌های محبوب ممکن نشد. انتخاب‌گر را دوباره باز کنید.</string>
     <string name="station_point_summary">%1$s · ایستگاه %2$s</string>
     <string name="map_pick_origin">انتخاب مبدأ روی نقشه</string>
     <string name="map_pick_destination">انتخاب مقصد روی نقشه</string>

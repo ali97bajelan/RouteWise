@@ -35,7 +35,8 @@ private fun entranceMatchName(name: String): String =
         .removePrefix("ایستگاهمترو")
         .removeSuffix("metrostation")
 
-internal fun TehranMetroSnapshot.routingStations(directory: StationDirectory?): List<CandidateStation> {
+/** Maps only one-to-one, nearby directory matches to routable snapshot stations. */
+internal fun TehranMetroSnapshot.matchedDirectoryStations(directory: StationDirectory?): Map<String, DirectoryStation> {
     val entriesByName = directory?.stations.orEmpty().flatMap { entry ->
         (listOf(entry.nameFa, entry.nameEn) + entry.aliases)
             .map(::entranceMatchName)
@@ -58,9 +59,16 @@ internal fun TehranMetroSnapshot.routingStations(directory: StationDirectory?): 
             .singleOrNull()
     }
     val matchCounts = matches.values.filterNotNull().groupingBy { it.id }.eachCount()
+    return matches.entries.mapNotNull { (station, match) ->
+        match?.takeIf { matchCounts[it.id] == 1 }?.let { station.id to it }
+    }.toMap()
+}
+
+internal fun TehranMetroSnapshot.routingStations(directory: StationDirectory?): List<CandidateStation> {
+    val matches = matchedDirectoryStations(directory)
+    val routableStations = graph.states.map { it.stationId }.distinct().map(stations::getValue)
     return routableStations.map { station ->
-        val entrances = matches[station]
-            ?.takeIf { matchCounts[it.id] == 1 }
+        val entrances = matches[station.id]
             ?.entrances.orEmpty()
             .map { StationAccess(it.id, Coordinate(it.latitude, it.longitude), isEntrance = true) }
         CandidateStation(

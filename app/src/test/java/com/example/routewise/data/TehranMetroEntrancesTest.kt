@@ -30,6 +30,20 @@ class TehranMetroEntrancesTest {
         assertEquals("with-alias-entrance", stations.getValue("two").entrances.single().id)
         assertTrue(stations.getValue("three").entrances.isEmpty())
         assertTrue(stations.getValue("four").entrances.isEmpty())
+        assertEquals(mapOf("one" to "near", "two" to "with-alias"),
+            snapshot.matchedDirectoryStations(directory).mapValues { it.value.id })
+    }
+
+    @Test fun doesNotMatchOneDirectoryStationToMultipleRoutableStations() {
+        val snapshot = snapshot(listOf(
+            station("one", "Test", 51.0),
+            station("two", "Test", 51.0005),
+        ))
+        val directory = StationDirectory("test", "test", "test", listOf(entry("shared", "Test", 51.0002)))
+
+        assertTrue(snapshot.matchedDirectoryStations(directory).isEmpty())
+        assertTrue(snapshot.routingStations(directory).all { it.entrances.isEmpty() })
+        assertTrue(snapshot.matchedDirectoryStations(null).isEmpty())
     }
 
     @Test fun readsBothMappedSaadiEntrancesFromTheBundledDirectory() {

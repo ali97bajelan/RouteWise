@@ -14,11 +14,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -40,13 +43,19 @@ import com.example.routewise.data.TehranMetroStation
 internal fun StationPickerDialog(
     title: String,
     snapshot: TehranMetroSnapshot,
+    directoryStationIds: Map<String, String>,
     english: Boolean,
     onDismiss: () -> Unit,
     onSelect: (TehranMetroStation) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val stations = remember(snapshot, query, english) {
-        if (query.isBlank()) {
+    var favoritesOnly by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val favoriteStore = remember(context) { FavoriteStationStore(context) }
+    val favoriteState by favoriteStore.state.collectAsState(initial = FavoriteStationState.Loading)
+    val favoriteIds = (favoriteState as? FavoriteStationState.Ready)?.ids.orEmpty()
+    val stations = remember(snapshot, query, english, favoritesOnly, favoriteIds, directoryStationIds) {
+        val matching = if (query.isBlank()) {
             snapshot.graph.states.asSequence()
                 .map { (stationId, _) -> stationId }
                 .distinct()
@@ -56,6 +65,7 @@ internal fun StationPickerDialog(
         } else {
             snapshot.searchStations(query)
         }
+        matching.filter { !favoritesOnly || directoryStationIds[it.id]?.let { id -> id in favoriteIds } == true }
     }
 
     Dialog(
@@ -95,9 +105,25 @@ internal fun StationPickerDialog(
                     label = { Text(stringResource(R.string.station_picker_search_hint)) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 )
+                FilterChip(
+                    selected = favoritesOnly,
+                    onClick = { favoritesOnly = !favoritesOnly },
+                    enabled = favoriteState is FavoriteStationState.Ready || favoritesOnly,
+                    label = { Text(stringResource(R.string.directory_favorites_only)) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
+                if (favoriteState is FavoriteStationState.Unavailable) {
+                    Text(stringResource(R.string.station_picker_favorites_error), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error)
+                } else if (favoritesOnly && favoriteState is FavoriteStationState.Ready) {
+                    Text(stringResource(R.string.station_picker_favorites_note), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (stations.isEmpty()) {
                     Text(
-                        stringResource(R.string.station_picker_no_results),
+                        stringResource(if (favoritesOnly && favoriteState is FavoriteStationState.Loading) {
+                            R.string.directory_loading
+                        } else R.string.station_picker_no_results),
                         modifier = Modifier.weight(1f).padding(top = 8.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

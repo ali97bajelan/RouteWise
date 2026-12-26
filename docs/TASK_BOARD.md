@@ -28,7 +28,7 @@ Last reviewed: 2026-12-26. The project specification is the source of truth; [FE
 - [ ] Reconcile the complete operational network, including suburban extensions, and exclude unverified planned or closed stations.
 - [ ] Review ODbL and other source obligations; retain URLs, licences, extraction dates, versions, and attribution. Metto Data's ODbL terms, pin, source links, and attribution are now recorded; separate OSM and any future provider obligations still need review.
 - [ ] Import a validated dataset into Room and implement atomic upgrades with retention of the last valid version; test failed imports and migrations. The pinned JSON snapshot is currently bundled and read directly from assets; production validation, Room, and atomic refresh are not implemented.
-- [ ] Store favorites and saved journeys locally and add bounded provider-compliant walking caches. The station directory can save OSM station IDs as favorites in DataStore and filter the list; persistence and accessibility still need device verification. Language choices use AppCompat per-app locales and theme choices use SharedPreferences; neither is stored in DataStore. Do not retain precise location history by default.
+- [ ] Store favorites and saved journeys locally and add bounded provider-compliant walking caches. The station directory can save OSM station IDs as favorites in DataStore; the station picker can filter to favorites that uniquely match routable snapshot stations. Persistence and accessibility still need device verification. Language choices use AppCompat per-app locales and theme choices use SharedPreferences; neither is stored in DataStore. Do not retain precise location history by default.
 
 ## Routing and timing
 
