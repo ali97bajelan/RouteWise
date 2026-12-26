@@ -30,6 +30,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,6 +71,8 @@ import com.example.routewise.routing.LOCATION_ROUTE_LIMIT
 import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.LocationJourneyPlanner
+import com.example.routewise.routing.LocationJourneyOrder
+import com.example.routewise.routing.orderLocationJourneys
 import com.example.routewise.routing.MINUTES_PER_METRO_STOP
 import com.example.routewise.routing.MINUTES_PER_METRO_TRANSFER
 import com.example.routewise.routing.MetroEdge
@@ -119,6 +122,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
     var searchRequested by rememberSaveable { mutableStateOf(false) }
     var walkingRequestToken by remember { mutableIntStateOf(0) }
     var selectedRouteIndex by rememberSaveable { mutableIntStateOf(0) }
+    var routeOrder by rememberSaveable { mutableStateOf(LocationJourneyOrder.ESTIMATED_EFFORT) }
     val walkingProvider = remember { OsrmWalkingProvider() }
     val timetable = remember {
         val schedules = listOf("line-6.json", "line-7.json").flatMap { filename ->
@@ -174,7 +178,10 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
     }
     val result = plan
     val isSearching = searchRequested && result == null
-    val selectedJourney = result?.journeys?.getOrNull(selectedRouteIndex)
+    val orderedJourneys = remember(result, routeOrder) {
+        result?.let { orderLocationJourneys(it.journeys, routeOrder) }.orEmpty()
+    }
+    val selectedJourney = orderedJourneys.getOrNull(selectedRouteIndex)
     val selectedPath = selectedJourney?.metro
 
     val selectedMetroStations = remember(selectedPath, snapshot) {
@@ -441,6 +448,26 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                             if (result.hasIncompleteWalking) {
                                 Text(stringResource(R.string.metro_walking_partial), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            if (result.journeys.isNotEmpty()) {
+                                Text(stringResource(R.string.metro_sort_options), style = MaterialTheme.typography.titleMedium)
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    LocationJourneyOrder.entries.forEach { order ->
+                                        FilterChip(
+                                            selected = routeOrder == order,
+                                            onClick = { routeOrder = order; selectedRouteIndex = 0 },
+                                            label = {
+                                                Text(stringResource(when (order) {
+                                                    LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_sort_estimated
+                                                    LocationJourneyOrder.LEAST_WALKING -> R.string.metro_sort_walking
+                                                    LocationJourneyOrder.FEWEST_TRANSFERS -> R.string.metro_sort_transfers
+                                                }))
+                                            },
+                                            modifier = Modifier.heightIn(min = 48.dp),
+                                        )
+                                    }
+                                }
+                                Text(stringResource(R.string.metro_sort_scope), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                     if (selectedJourney != null) {
@@ -468,7 +495,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                             }
                         }
                     } else {
-                        itemsIndexed(result.journeys) { index, journey ->
+                        itemsIndexed(orderedJourneys) { index, journey ->
                             MetroRouteCard(
                                 index = index + 1,
                                 journey = journey,

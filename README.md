@@ -1,6 +1,6 @@
 # RouteWise
 
-RouteWise provides offline metro-topology routing for Tehran using a bundled community network snapshot. The planner uses a persistent map with a responsive route panel and selectable alternatives. Choose a start and destination on the map to compare metro routes across the three nearest routable stations to each point. Route ranking adds estimated walking time, two minutes per metro stop and eight minutes per transfer. The planner shows up to 10 options. Routes with missing walking estimates follow the scored routes. Metro paths are drawn schematically from station points. It does not provide live metro service information or verified station access.
+RouteWise provides offline metro-topology routing for Tehran using a bundled community network snapshot. The planner uses a persistent map with a responsive route panel and selectable alternatives. Choose a start and destination on the map to compare metro routes across the three nearest routable stations to each point. Initial route ranking adds estimated walking time, two minutes per metro stop and eight minutes per transfer. The planner shows up to 10 options, which can be reordered by estimated effort, walking time, or transfer count without another request. Reordering compares only those selected options. Routes with missing walking estimates follow the scored routes for estimated effort and walking time. Metro paths are drawn schematically from station points. It does not provide live metro service information or verified station access.
 
 ## Design brief
 

@@ -167,7 +167,12 @@
     <string name="map_route_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
     <string name="metro_routes_loading">در حال مقایسهٔ مسیرهای مترو و پیاده‌روی…</string>
     <string name="metro_cancel_search">لغو جست‌وجو</string>
-    <string name="metro_walking_partial">گزینه‌هایی که زمان پیاده‌روی آن‌ها مشخص نیست، پس از مسیرهای امتیازدهی‌شده نمایش داده می‌شوند.</string>
+    <string name="metro_walking_partial">برخی برآوردهای پیاده‌روی در دسترس نیستند؛ این گزینه‌ها در ترتیب پیاده‌روی یا هزینهٔ برآوردی در پایان می‌آیند.</string>
+    <string name="metro_sort_options">ترتیب گزینه‌ها</string>
+    <string name="metro_sort_estimated">هزینهٔ برآوردی</string>
+    <string name="metro_sort_walking">کمترین زمان پیاده‌روی</string>
+    <string name="metro_sort_transfers">کمترین تعویض</string>
+    <string name="metro_sort_scope">ترتیب فقط گزینه‌های نمایش‌داده‌شده را مقایسه می‌کند، نه همهٔ مسیرهای ممکن را. هزینهٔ مترو تخمینی و جایگزین زمان قطار است.</string>
     <string name="metro_walking_unknown">مسافت پیاده‌روی نامشخص</string>
     <string name="walking_no_mapped_entrance">ورودی تطبیق‌یافته‌ای در نقشهٔ همراه برنامه وجود ندارد.</string>
     <string name="timetable_departure">زمان حرکت (به وقت تهران)</string>

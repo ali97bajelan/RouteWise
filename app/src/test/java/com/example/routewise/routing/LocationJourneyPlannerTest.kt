@@ -68,6 +68,14 @@ class LocationJourneyPlannerTest {
         assertSame(fastestMetro.egressRoute, longerMetro.egressRoute)
         assertTrue(result.hasIncompleteWalking)
         assertTrue(result.hasTruncatedMetroSearch)
+        val byWalking = orderLocationJourneys(result.journeys, LocationJourneyOrder.LEAST_WALKING)
+        assertEquals(
+            result.journeys.mapNotNull { it.walkingSeconds }.sorted(),
+            byWalking.mapNotNull { it.walkingSeconds },
+        )
+        assertTrue(byWalking.takeLast(3).all { it.walkingSeconds == null })
+        assertEquals(result.journeys, orderLocationJourneys(result.journeys, LocationJourneyOrder.ESTIMATED_EFFORT))
+        assertEquals(6, requests.size)
     }
 
     @Test fun sharingTheNearestStationStillReturnsJourneysBetweenOtherStationPairs() = runBlocking {
@@ -159,6 +167,10 @@ class LocationJourneyPlannerTest {
         val result = planner.plan(origin, destination, listOf(from, to))
 
         assertEquals(listOf(directFive, directSix, withTransfer, directSeven), result.journeys.map { it.metro })
+        assertEquals(
+            listOf(directFive, directSix, directSeven, withTransfer),
+            orderLocationJourneys(result.journeys, LocationJourneyOrder.FEWEST_TRANSFERS).map { it.metro },
+        )
     }
 
     @Test fun limitsTheOverallListAfterRankingAcrossStationPairs() = runBlocking {

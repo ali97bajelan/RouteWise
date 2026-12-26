@@ -30,6 +30,20 @@ internal data class LocationJourneyPlan(
     val hasIncompleteWalking: Boolean,
 )
 
+/** Reorders the already selected options without fetching walking routes again. */
+internal enum class LocationJourneyOrder { ESTIMATED_EFFORT, LEAST_WALKING, FEWEST_TRANSFERS }
+
+internal fun orderLocationJourneys(
+    journeys: List<LocationJourney>,
+    order: LocationJourneyOrder,
+): List<LocationJourney> = when (order) {
+    LocationJourneyOrder.ESTIMATED_EFFORT -> journeys
+    LocationJourneyOrder.LEAST_WALKING -> journeys.sortedWith(
+        compareBy<LocationJourney>({ it.walkingSeconds == null }, { it.walkingSeconds ?: 0.0 }),
+    )
+    LocationJourneyOrder.FEWEST_TRANSFERS -> journeys.sortedBy { it.metro.transfers }
+}
+
 internal class LocationJourneyPlanner(
     private val walkingProvider: WalkingProvider,
     private val metroRoute: (String, String, Int) -> MetroRouter.Result,
