@@ -21,9 +21,16 @@ class LocationJourneyPlannerTest {
                 val distance = when (target) {
                     starts[0].coordinate -> 100.0
                     starts[1].coordinate -> 300.0
-                    else -> if (source == ends[0].coordinate) 200.0 else 50.0
+                    else -> if (source == ends[1].coordinate) 200.0 else 50.0
                 }
-                return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(distance, distance), listOf(source, target)))
+                val seconds = when {
+                    target == starts[0].coordinate -> 120.0
+                    target == starts[1].coordinate -> 260.0
+                    source == ends[0].coordinate -> 140.0
+                    source == ends[1].coordinate -> 40.0
+                    else -> 80.0
+                }
+                return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(seconds, distance), listOf(source, target)))
             }
 
             override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
@@ -46,12 +53,19 @@ class LocationJourneyPlannerTest {
         assertEquals(starts.take(3).flatMap { from -> ends.take(3).map { to -> StationPair(from.id, to.id) } }, metroRequests)
         assertEquals(starts.take(3).map { origin to it.coordinate } + ends.take(3).map { it.coordinate to destination }, requests)
         assertEquals(9, result.journeys.size)
-        assertEquals(listOf(1, 2, 2, 2, 2, 2, 2, 2, 3), result.journeys.map { it.metroStops })
-        assertEquals(500.0, result.journeys[0].walkingMeters)
+        assertEquals(
+            listOf(400.0, 500.0, 520.0, 540.0, 580.0, 760.0, null, null, null),
+            result.journeys.map { it.rankingSeconds },
+        )
+        val fastest = result.journeys.first()
+        val fastestMetro = result.journeys.single { it.metroStops == 1 }
+        assertEquals(2, fastest.metroStops)
+        assertEquals(300.0, fastest.walkingMeters)
         assertEquals(150.0, result.journeys[1].walkingMeters)
-        assertNull(result.journeys[7].walkingMeters)
-        assertSame(result.journeys.first().accessRoute, result.journeys.last().accessRoute)
-        assertSame(result.journeys.first().egressRoute, result.journeys.last().egressRoute)
+        assertNull(result.journeys.last().walkingMeters)
+        val longerMetro = result.journeys.single { it.metroStops == 3 }
+        assertSame(fastestMetro.accessRoute, longerMetro.accessRoute)
+        assertSame(fastestMetro.egressRoute, longerMetro.egressRoute)
         assertTrue(result.hasIncompleteWalking)
         assertTrue(result.hasTruncatedMetroSearch)
     }

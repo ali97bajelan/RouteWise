@@ -3,7 +3,8 @@ package com.example.routewise.routing
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-internal const val TRANSFER_COST_IN_STOPS = 4
+internal const val MINUTES_PER_METRO_STOP = 2
+internal const val MINUTES_PER_METRO_TRANSFER = 4 * MINUTES_PER_METRO_STOP
 
 internal data class LocationJourney(
     val pair: StationPair,
@@ -12,11 +13,14 @@ internal data class LocationJourney(
     val egress: WalkingRouteResult?,
 ) {
     val metroStops = metro.stops
-    val metroCost = metroStops + TRANSFER_COST_IN_STOPS * metro.transfers
+    val metroSeconds = (metroStops * MINUTES_PER_METRO_STOP + metro.transfers * MINUTES_PER_METRO_TRANSFER) * 60.0
     val accessRoute get() = (access as? WalkingRouteResult.Success)?.route
     val egressRoute get() = (egress as? WalkingRouteResult.Success)?.route
     val walkingMeters: Double? =
         accessRoute?.let { start -> egressRoute?.let { end -> start.leg.distanceMeters + end.leg.distanceMeters } }
+    val walkingSeconds: Double? =
+        accessRoute?.let { start -> egressRoute?.let { end -> start.leg.durationSeconds + end.leg.durationSeconds } }
+    val rankingSeconds: Double? = walkingSeconds?.plus(metroSeconds)
 }
 
 internal data class LocationJourneyPlan(
@@ -55,7 +59,9 @@ internal class LocationJourneyPlanner(
         val journeys = connected.flatMap { (pair, result) ->
             result.paths.map { path -> LocationJourney(pair, path, access.getValue(pair.originId), egress.getValue(pair.destinationId)) }
         }.sortedWith(compareBy<LocationJourney>(
-            { it.metroCost },
+            { it.rankingSeconds == null },
+            { it.rankingSeconds ?: it.metroSeconds },
+            { it.walkingSeconds ?: Double.POSITIVE_INFINITY },
             { it.walkingMeters ?: Double.POSITIVE_INFINITY },
             { it.metro.transfers },
             { it.pair.originId },

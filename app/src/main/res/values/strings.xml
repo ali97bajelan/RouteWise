@@ -96,7 +96,7 @@
     <string name="metro_find_routes">پیداکردن مسیرهای مترو</string>
     <string name="metro_swap">تعویض مبدأ و مقصد</string>
     <string name="metro_results_title">مسیرهای ممکن با مترو</string>
-    <string name="metro_results_caption">مسیرها بر اساس تعداد توقف‌های مترو رتبه‌بندی می‌شوند و هر تعویض معادل %1$d توقف است. در امتیاز برابر، مسیر با مسافت پیاده‌روی کمتر اولویت دارد. زمان سفر و وضعیت لحظه‌ای سرویس در دسترس نیست.</string>
+    <string name="metro_results_caption">برای رتبه‌بندی، زمان برآوردی پیاده‌روی با %1$d دقیقه برای هر توقف مترو و %2$d دقیقه برای هر تعویض جمع می‌شود. زمان سفر و وضعیت لحظه‌ای سرویس در دسترس نیست.</string>
     <string name="metro_no_route">در شبکهٔ ثبت‌شده مسیری پیدا نشد. ممکن است دادهٔ اتصال خطوط ناقص باشد.</string>
     <string name="metro_search_incomplete">جست‌وجوی مسیر کامل نشد؛ ممکن است گزینه‌ای پیدا نشده باشد.</string>
     <string name="metro_snapshot_error">بارگذاری شبکهٔ مترو انجام نشد.</string>
@@ -157,7 +157,7 @@
     <string name="map_metro_schematic">مترو · شماتیک</string>
     <string name="map_route_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
     <string name="metro_routes_loading">در حال مقایسهٔ مسیرهای مترو و پیاده‌روی…</string>
-    <string name="metro_walking_partial">مسافت پیاده‌روی برای بعضی گزینه‌ها در دسترس نیست.</string>
+    <string name="metro_walking_partial">گزینه‌هایی که زمان پیاده‌روی آن‌ها مشخص نیست، پس از مسیرهای امتیازدهی‌شده نمایش داده می‌شوند.</string>
     <string name="metro_walking_unknown">مسافت پیاده‌روی نامشخص</string>
     <string name="walking_no_mapped_entrance">ورودی تطبیق‌یافته‌ای در نقشهٔ همراه برنامه وجود ندارد.</string>
 </resources>
