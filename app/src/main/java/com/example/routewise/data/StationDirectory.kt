@@ -1,12 +1,16 @@
 package com.example.routewise.data
 
 import android.content.Context
+import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import java.io.InputStream
 
 internal fun readStationDirectory(context: Context): StationDirectory =
-    context.assets.open("metro/station-directory.json").bufferedReader(Charsets.UTF_8).use {
-        parseStationDirectory(it.readText())
-    }
+    context.assets.open("metro/station-directory.json").use { readStationDirectory(it) }
+
+/** Reads bounded UTF-8 from a caller-owned stream. */
+internal fun readStationDirectory(input: InputStream, maxBytes: Int = TehranMetroSnapshotReader.MAX_ASSET_BYTES): StationDirectory =
+    parseStationDirectory(TehranMetroSnapshotReader.readJson(input, maxBytes).asJsonObject)
 
 /** A mapped observation, not a guarantee of current service or public access. */
 data class DirectoryEntrance(val id: String, val nameFa: String, val nameEn: String, val latitude: Double, val longitude: Double)
@@ -16,7 +20,10 @@ data class StationDirectory(val snapshot: String, val attribution: String, val l
 /** Parse the bundled, generated directory. Rejected input must not be displayed as an empty network. */
 fun parseStationDirectory(json: String): StationDirectory {
     require(json.length <= 2_000_000)
-    val root = JsonParser.parseString(json).asJsonObject
+    return parseStationDirectory(JsonParser.parseString(json).asJsonObject)
+}
+
+private fun parseStationDirectory(root: JsonObject): StationDirectory {
     val snapshot = root["snapshot"].asString
     val attribution = root["attribution"].asString
     val licenseUrl = root["licenseUrl"].asString

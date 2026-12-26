@@ -119,11 +119,11 @@ object TehranMetroSnapshotReader {
             if (count == 0) {
                 val byte = input.read()
                 if (byte < 0) break
-                require(total < maxBytes) { "Metro snapshot asset exceeds byte limit" }
+                require(total < maxBytes) { "Metro data asset exceeds byte limit" }
                 output.write(byte)
                 total++
             } else {
-                require(count <= maxBytes - total) { "Metro snapshot asset exceeds byte limit" }
+                require(count <= maxBytes - total) { "Metro data asset exceeds byte limit" }
                 output.write(buffer, 0, count)
                 total += count
             }

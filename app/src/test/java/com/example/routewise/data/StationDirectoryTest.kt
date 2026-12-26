@@ -2,6 +2,8 @@ package com.example.routewise.data
 
 import org.junit.Assert.*
 import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.nio.charset.CharacterCodingException
 
 class StationDirectoryTest {
     private fun input(): String = requireNotNull(javaClass.getResourceAsStream("/metro/station-directory.json"))
@@ -31,5 +33,25 @@ class StationDirectoryTest {
         assertThrows(Exception::class.java) { parseStationDirectory("{") }
         assertThrows(IllegalArgumentException::class.java) { parseStationDirectory(json.replace("35.787222", "999.0")) }
         assertThrows(IllegalArgumentException::class.java) { parseStationDirectory(json.replace("https://www.openstreetmap.org/copyright", "https://example.invalid")) }
+    }
+
+    @Test fun streamReaderHonorsByteLimitAndLeavesInputOpen() {
+        val bytes = input().toByteArray(Charsets.UTF_8)
+        var closed = false
+        val input = object : ByteArrayInputStream(bytes) {
+            override fun close() { closed = true; super.close() }
+        }
+        assertEquals(148, readStationDirectory(input, bytes.size).stations.size)
+        assertFalse(closed)
+
+        val oversized = ByteArrayInputStream(bytes)
+        assertThrows(IllegalArgumentException::class.java) { readStationDirectory(oversized, bytes.size - 2) }
+        assertEquals(1, oversized.available())
+    }
+
+    @Test fun streamReaderRejectsInvalidUtf8() {
+        assertThrows(CharacterCodingException::class.java) {
+            readStationDirectory(ByteArrayInputStream(byteArrayOf(0xc3.toByte(), 0x28)))
+        }
     }
 }
