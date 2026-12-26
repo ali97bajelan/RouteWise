@@ -113,6 +113,10 @@ internal class LocationJourneyPlanner(
 
         val journeys = connected.flatMap { (pair, result) ->
             result.paths.map { path -> LocationJourney(pair, path, access.getValue(pair.originId), egress.getValue(pair.destinationId)) }
+        }.distinctBy { journey ->
+            journey.pair to journey.metro.edges.map { edge ->
+                ItinerarySegment(edge is MetroEdge.Transfer, edge.from, edge.to)
+            }
         }.sortedWith(compareBy<LocationJourney>(
             { it.rankingSeconds == null },
             { it.rankingSeconds ?: it.metroSeconds },

@@ -203,6 +203,28 @@ class LocationJourneyPlannerTest {
         assertEquals(listOf(1, 1, 2, 2, 3, 3, 4, 4, 5, 5), result.journeys.map { it.metroStops })
     }
 
+    @Test fun deduplicatesDirectedPathsBeforeApplyingTheResultLimit() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = origin.copy(longitude = 51.2)
+        val walkingProvider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
+                error("Selected stations require no walking request")
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(walkingProvider) { from, to, _ ->
+            val paths = (1..10).map { path(from, to, it) }
+            MetroRouter.Result(listOf(paths.first(), paths.first().copy()) + paths.drop(1), truncated = false)
+        }
+
+        val result = planner.plan(
+            origin, destination, listOf(station("from", origin), station("to", destination)), "from", "to",
+        )
+
+        assertEquals((1..10).toList(), result.journeys.map { it.metroStops })
+        assertEquals(10, result.journeys.size)
+    }
+
     private fun station(id: String, coordinate: Coordinate, vararg entrances: Coordinate): CandidateStation {
         val positions = entrances.toList().ifEmpty { listOf(coordinate) }
         return CandidateStation(id, coordinate, positions.mapIndexed { index, point ->
