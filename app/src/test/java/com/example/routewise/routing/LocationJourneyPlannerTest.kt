@@ -115,6 +115,38 @@ class LocationJourneyPlannerTest {
         assertTrue(result.journeys.all { it.access == null && it.egress == null && it.walkingMeters == null })
     }
 
+    @Test fun aTransferCostsFourRideStopsInTheRouteRanking() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = origin.copy(longitude = 51.2)
+        val from = station("from", origin)
+        val to = station("to", destination)
+        val directFive = path(from.id, to.id, 5)
+        val directSix = path(from.id, to.id, 6)
+        val directSeven = path(from.id, to.id, 7)
+        val beforeTransfer = MetroState("transfer", "first")
+        val afterTransfer = MetroState("transfer", "second")
+        val withTransfer = MetroPath(listOf(
+            MetroEdge.Ride(MetroState(from.id, "first"), beforeTransfer, null, 1),
+            MetroEdge.Transfer(beforeTransfer, afterTransfer, null, 1),
+            MetroEdge.Ride(afterTransfer, MetroState(to.id, "second"), null, 1),
+        ))
+        val walkingProvider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
+                error("The points are already at the entrances")
+
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(walkingProvider) { start, _ ->
+            val paths = if (start == from.id) listOf(withTransfer, directSeven, directSix, directFive) else emptyList()
+            MetroRouter.Result(paths, truncated = false)
+        }
+
+        val result = planner.plan(origin, destination, listOf(from, to))
+
+        assertEquals(listOf(directFive, directSix, withTransfer, directSeven), result.journeys.map { it.metro })
+    }
+
     private fun station(id: String, coordinate: Coordinate, vararg entrances: Coordinate): CandidateStation {
         val positions = entrances.toList().ifEmpty { listOf(coordinate) }
         return CandidateStation(id, coordinate, positions.mapIndexed { index, point ->

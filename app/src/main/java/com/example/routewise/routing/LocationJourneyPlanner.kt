@@ -3,6 +3,8 @@ package com.example.routewise.routing
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
+internal const val TRANSFER_COST_IN_STOPS = 4
+
 internal data class LocationJourney(
     val pair: StationPair,
     val metro: MetroPath,
@@ -10,6 +12,7 @@ internal data class LocationJourney(
     val egress: WalkingRouteResult?,
 ) {
     val metroStops = metro.stops
+    val metroCost = metroStops + TRANSFER_COST_IN_STOPS * metro.transfers
     val accessRoute get() = (access as? WalkingRouteResult.Success)?.route
     val egressRoute get() = (egress as? WalkingRouteResult.Success)?.route
     val walkingMeters: Double? =
@@ -52,7 +55,7 @@ internal class LocationJourneyPlanner(
         val journeys = connected.flatMap { (pair, result) ->
             result.paths.map { path -> LocationJourney(pair, path, access.getValue(pair.originId), egress.getValue(pair.destinationId)) }
         }.sortedWith(compareBy<LocationJourney>(
-            { it.metroStops },
+            { it.metroCost },
             { it.walkingMeters ?: Double.POSITIVE_INFINITY },
             { it.metro.transfers },
             { it.pair.originId },

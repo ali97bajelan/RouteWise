@@ -96,7 +96,7 @@
     <string name="metro_find_routes">پیداکردن مسیرهای مترو</string>
     <string name="metro_swap">تعویض مبدأ و مقصد</string>
     <string name="metro_results_title">مسیرهای ممکن با مترو</string>
-    <string name="metro_results_caption">مسیرها به ترتیب کمترین توقف مترو و سپس کوتاه‌ترین مسافت پیاده‌روی نمایش داده می‌شوند. زمان سفر و وضعیت لحظه‌ای سرویس در دسترس نیست.</string>
+    <string name="metro_results_caption">مسیرها بر اساس تعداد توقف‌های مترو رتبه‌بندی می‌شوند و هر تعویض معادل %1$d توقف است. در امتیاز برابر، مسیر با مسافت پیاده‌روی کمتر اولویت دارد. زمان سفر و وضعیت لحظه‌ای سرویس در دسترس نیست.</string>
     <string name="metro_no_route">در شبکهٔ ثبت‌شده مسیری پیدا نشد. ممکن است دادهٔ اتصال خطوط ناقص باشد.</string>
     <string name="metro_search_incomplete">جست‌وجوی مسیر کامل نشد؛ ممکن است گزینه‌ای پیدا نشده باشد.</string>
     <string name="metro_snapshot_error">بارگذاری شبکهٔ مترو انجام نشد.</string>

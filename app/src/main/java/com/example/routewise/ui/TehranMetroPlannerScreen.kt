@@ -68,6 +68,7 @@ import com.example.routewise.routing.MetroPath
 import com.example.routewise.routing.MetroRouter
 import com.example.routewise.routing.OsrmWalkingProvider
 import com.example.routewise.routing.ServicePattern
+import com.example.routewise.routing.TRANSFER_COST_IN_STOPS
 import com.example.routewise.routing.WalkingError
 import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.WalkingRouteResult
@@ -305,7 +306,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(R.string.metro_results_title), style = MaterialTheme.typography.titleLarge)
-                            Text(stringResource(R.string.metro_results_caption), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                stringResource(R.string.metro_results_caption, TRANSFER_COST_IN_STOPS),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                             if (result.hasTruncatedMetroSearch) {
                                 Text(stringResource(R.string.metro_search_incomplete), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                             }
