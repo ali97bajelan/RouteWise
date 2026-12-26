@@ -86,8 +86,9 @@ class OkHttpWalkingHttpTransport internal constructor(
             .addNetworkInterceptor { chain ->
                 val response = chain.proceed(chain.request())
                 val builder = response.newBuilder().removeHeader(ORIGINAL_RETRY_AFTER)
-                if (response.code == 503 && response.header("Retry-After")?.trim() == "0") {
-                    builder.header(ORIGINAL_RETRY_AFTER, "0").header("Retry-After", "1")
+                val retryAfter = response.header("Retry-After")?.trim()
+                if (response.code == 503 && retryAfter != null && retryAfter.toIntOrNull() == 0) {
+                    builder.header(ORIGINAL_RETRY_AFTER, retryAfter).header("Retry-After", "1")
                 }
                 builder.build()
             }

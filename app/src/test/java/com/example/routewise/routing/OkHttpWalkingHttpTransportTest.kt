@@ -1,6 +1,11 @@
 package com.example.routewise.routing
 
 import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.SocketTimeoutException
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -68,5 +73,47 @@ class OkHttpWalkingHttpTransportTest {
         call.enqueued.await()
         call.respond("12345")
         assertTrue(pending.await().exceptionOrNull() is WalkingResponseTooLargeException)
+    }
+
+    @Test fun realHttpCallDoesNotRetry503WithZeroRetryAfter() = runBlocking {
+        for (retryAfter in listOf("0", "00")) {
+            ServerSocket(0, 2, InetAddress.getByName("127.0.0.1")).use { server ->
+                server.soTimeout = 1_000
+                val executor = Executors.newSingleThreadExecutor()
+                try {
+                    val receivedExtraRequest = executor.submit<Boolean> {
+                        fun respond() {
+                            server.accept().use { socket ->
+                                socket.soTimeout = 2_000
+                                val input = socket.getInputStream().bufferedReader(Charsets.US_ASCII)
+                                while (true) {
+                                    val line = input.readLine() ?: break
+                                    if (line.isEmpty()) break
+                                }
+                                val response = "HTTP/1.1 503 Service Unavailable\r\n" +
+                                    "Retry-After: $retryAfter\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                                socket.getOutputStream().write(response.toByteArray(Charsets.US_ASCII))
+                                socket.getOutputStream().flush()
+                            }
+                        }
+                        respond()
+                        try {
+                            respond()
+                            true
+                        } catch (_: SocketTimeoutException) {
+                            false
+                        }
+                    }
+                    val result = OkHttpWalkingHttpTransport().execute(
+                        request().copy(url = "http://127.0.0.1:${server.localPort}/", timeoutMillis = 2_000),
+                    )
+                    assertEquals(503, result.statusCode)
+                    assertEquals(retryAfter, result.headers["Retry-After"])
+                    assertEquals(false, receivedExtraRequest.get(5, TimeUnit.SECONDS))
+                } finally {
+                    executor.shutdownNow()
+                }
+            }
+        }
     }
 }
