@@ -171,7 +171,7 @@
     <string name="walking_no_mapped_entrance">ورودی تطبیق‌یافته‌ای در نقشهٔ همراه برنامه وجود ندارد.</string>
     <string name="timetable_departure">زمان حرکت (به وقت تهران)</string>
     <string name="timetable_holiday">تعطیل رسمی</string>
-    <string name="timetable_notice">برنامه خط ۷ از ربات بله مترو تهران است. در روز تعطیل رسمی گزینه را انتخاب کنید. زمان‌ها برنامه‌ای هستند و ممکن است تغییر کنند.</string>
+    <string name="timetable_notice">زمان‌بندی خطوط ۶ و ۷ بر اساس برنامه‌های ارائه‌شده است. در روز تعطیل رسمی گزینه را انتخاب کنید. زمان‌ها برنامه‌ای هستند و ممکن است تغییر کنند.</string>
     <string name="timetable_train_times">قطار: حرکت %1$s · رسیدن به ایستگاه %2$s</string>
     <string name="timetable_arrival">زمان تقریبی رسیدن: %1$s</string>
     <string name="timetable_walking_unknown">زمان رسیدن به مقصد نامشخص است: زمان پیاده‌روی در دسترس نیست.</string>

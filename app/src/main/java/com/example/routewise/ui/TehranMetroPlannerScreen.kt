@@ -121,8 +121,14 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     var selectedRouteIndex by rememberSaveable { mutableIntStateOf(0) }
     val walkingProvider = remember { OsrmWalkingProvider() }
     val timetable = remember {
-        try { context.assets.open("metro/timetables/line-7.json").bufferedReader().use { readMetroTimetable(it.readText()) } }
-        catch (_: Exception) { null }
+        val schedules = listOf("line-6.json", "line-7.json").flatMap { filename ->
+            try {
+                context.assets.open("metro/timetables/$filename").bufferedReader().use { readMetroTimetable(it.readText()).schedules }
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
+        MetroTimetable(schedules)
     }
     var travelTimeText by rememberSaveable {
         val now = LocalDateTime.now(ZoneId.of("Asia/Tehran"))

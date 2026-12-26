@@ -41,4 +41,19 @@ class MetroTimetableTest {
         assertEquals(LocalDateTime.parse("2026-12-31T05:30:00"), trip.boardAt)
         assertEquals(LocalDateTime.parse("2026-12-31T05:34:00"), trip.alightAt)
     }
+
+    @Test fun line6UsesDirectionAndHolidaySchedule() {
+        val line6 = readMetroTimetable(requireNotNull(javaClass.classLoader?.getResourceAsStream("metro/timetables/line-6.json")).bufferedReader().use { it.readText() })
+        val forward = "tehran:route:line-6-main:active-0:forward"
+        val reverse = "tehran:route:line-6-main:active-1:reverse"
+        val northToSouth = MetroPath(listOf(ride("kouhsar", "shohada-ye-kan", forward)))
+        val southToNorth = MetroPath(listOf(ride("shohada-ye-dowlat-abad", "kiyan-shahr", reverse)))
+        val saturday = LocalDateTime.parse("2026-12-26T05:30:00")
+        assertEquals(LocalDateTime.parse("2026-12-26T05:32:00"), line6.findTrip(northToSouth, saturday, false)?.alightAt)
+        assertEquals(LocalDateTime.parse("2026-12-26T05:34:00"), line6.findTrip(southToNorth, saturday, false)?.alightAt)
+        assertEquals(LocalDateTime.parse("2026-12-26T06:00:00"), line6.findTrip(northToSouth, saturday, true)?.boardAt)
+        assertNull(line6.findTrip(ketabToDadman, saturday, false))
+        val lateTrip = MetroPath(listOf(ride("kiyan-shahr", "shohada-ye-dowlat-abad", "tehran:route:line-6-main:active-1:forward")))
+        assertEquals(LocalDateTime.parse("2027-01-01T00:02:00"), line6.findTrip(lateTrip, LocalDateTime.parse("2026-12-31T23:58:00"), false)?.alightAt)
+    }
 }

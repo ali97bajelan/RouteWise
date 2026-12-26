@@ -5,7 +5,6 @@ import com.example.routewise.routing.MetroPath
 import com.google.gson.Gson
 import java.time.DayOfWeek
 import java.time.LocalDateTime
-import java.time.LocalTime
 
 internal data class TimetableSchedule(val routeId: String, val dayType: String, val stations: List<String>, val trips: List<List<Int>>)
 internal data class MetroTimetable(val schedules: List<TimetableSchedule>)
@@ -30,10 +29,11 @@ internal fun MetroTimetable.findTrip(path: MetroPath, readyAt: LocalDateTime, ho
         if (start < 0 || schedule.stations.drop(start).take(stations.size) != stations) emptySequence()
         else schedule.trips.asSequence().mapNotNull { trip ->
             val end = start + stations.lastIndex
-            if (trip.size != schedule.stations.size || trip[start] !in 0 until 86400 || trip[end] !in 0 until 86400) null
+            if (trip.size != schedule.stations.size || trip[start] !in 0 until 86400 || trip[end] !in 0 until 172800) null
             else {
-                val board = readyAt.toLocalDate().atTime(LocalTime.ofSecondOfDay(trip[start].toLong()))
-                val alight = readyAt.toLocalDate().atTime(LocalTime.ofSecondOfDay(trip[end].toLong()))
+                val midnight = readyAt.toLocalDate().atStartOfDay()
+                val board = midnight.plusSeconds(trip[start].toLong())
+                val alight = midnight.plusSeconds(trip[end].toLong())
                 if (board < readyAt || alight < board) null else ScheduledTrip(board, alight)
             }
         }
