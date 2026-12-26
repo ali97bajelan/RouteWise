@@ -72,6 +72,11 @@ class LocationJourneyPlannerTest {
         assertSame(fastestMetro.egressRoute, longerMetro.egressRoute)
         assertTrue(result.hasIncompleteWalking)
         assertTrue(result.hasTruncatedMetroSearch)
+        assertEquals(3, result.originCandidates)
+        assertEquals(3, result.destinationCandidates)
+        assertEquals(3, result.connectedOrigins)
+        assertEquals(3, result.connectedDestinations)
+        assertTrue(!result.hasUnconnectedCandidates && !result.hasReducedShortlist)
         val byWalking = orderLocationJourneys(result.journeys, LocationJourneyOrder.LEAST_WALKING)
         assertEquals(
             result.journeys.mapNotNull { it.walkingSeconds }.sorted(),
@@ -259,6 +264,37 @@ class LocationJourneyPlannerTest {
 
         assertEquals((1..10).toList(), result.journeys.map { it.metroStops })
         assertEquals(10, result.journeys.size)
+        assertTrue(!result.hasReducedShortlist && !result.hasUnconnectedCandidates)
+    }
+
+    @Test fun reportsCandidatesWithoutConnectingMetroPathsAndReducedShortlists() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.2)
+        val starts = (1..3).map { CandidateStation("start$it", origin.copy(longitude = 51.0 + it * 0.001)) }
+        val ends = (1..3).map { CandidateStation("end$it", destination.copy(longitude = 51.2 - it * 0.001)) }
+        val walkingProvider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
+                error("Stations have no mapped entrances")
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(walkingProvider) { from, to, _ ->
+            val paths = if (from == "start3" || to == "end2") emptyList() else listOf(path(from, to, 1))
+            MetroRouter.Result(paths, truncated = false)
+        }
+
+        val result = planner.plan(origin, destination, starts + ends)
+        assertEquals(3, result.originCandidates)
+        assertEquals(3, result.destinationCandidates)
+        assertEquals(2, result.connectedOrigins)
+        assertEquals(2, result.connectedDestinations)
+        assertTrue(result.hasUnconnectedCandidates)
+        assertTrue(!result.hasReducedShortlist)
+
+        val reduced = planner.plan(origin, destination, listOf(starts[0], ends[0]))
+        assertEquals(2, reduced.originCandidates)
+        assertEquals(2, reduced.destinationCandidates)
+        assertTrue(reduced.hasReducedShortlist)
     }
 
     @Test fun cancellationAfterProviderReturnsStopsRemainingRequestsAndDiscardsResults() = runBlocking {

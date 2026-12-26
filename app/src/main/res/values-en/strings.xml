@@ -119,6 +119,8 @@
     <string name="metro_results_caption">Showing up to %3$d options. Ranking adds estimated walking time, %1$d minutes per metro stop, and %2$d minutes per transfer. Live service status is unavailable.</string>
     <string name="metro_no_route">No route was found in the mapped network. Some line connections may be missing from the data.</string>
     <string name="metro_search_incomplete">Route search did not finish; some options may be missing.</string>
+    <string name="metro_shortlist_reduced">Fewer than three stations were available for at least one map-selected endpoint.</string>
+    <string name="metro_candidates_unconnected">A searched metro path connected %1$d of %2$d start candidates and %3$d of %4$d destination candidates. Other options may be missing.</string>
     <string name="metro_snapshot_error">Could not load the metro network.</string>
     <string name="metro_snapshot_loading">Loading metro data…</string>
     <string name="metro_data_notice">This app uses an offline snapshot of Tehran’s metro network. Closures, operating hours, train departures, journey times, and walking inside stations are not live or independently verified. Line changes are shown where route records share a station ID; transfer time is unknown. Check current service with the operator before travelling.</string>

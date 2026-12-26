@@ -4,6 +4,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 internal const val LOCATION_ROUTE_LIMIT = 10
+internal const val LOCATION_CANDIDATE_LIMIT = 3
 internal const val MINUTES_PER_METRO_STOP = 2
 internal const val MINUTES_PER_METRO_TRANSFER = 4 * MINUTES_PER_METRO_STOP
 
@@ -28,7 +29,15 @@ internal data class LocationJourneyPlan(
     val journeys: List<LocationJourney>,
     val hasTruncatedMetroSearch: Boolean,
     val hasIncompleteWalking: Boolean,
-)
+    val originCandidates: Int,
+    val destinationCandidates: Int,
+    val connectedOrigins: Int,
+    val connectedDestinations: Int,
+    val hasReducedShortlist: Boolean,
+) {
+    val hasUnconnectedCandidates: Boolean
+        get() = connectedOrigins < originCandidates || connectedDestinations < destinationCandidates
+}
 
 /** Reorders the already selected options without fetching walking routes again. */
 internal enum class LocationJourneyOrder { ESTIMATED_EFFORT, LEAST_WALKING, FEWEST_TRANSFERS, BALANCED }
@@ -99,7 +108,7 @@ internal class LocationJourneyPlanner(
     private val walkingProvider: WalkingProvider,
     private val metroRoute: (String, String, Int) -> MetroRouter.Result,
 ) {
-    private val selector = StationSelector(shortlistLimit = 3)
+    private val selector = StationSelector(shortlistLimit = LOCATION_CANDIDATE_LIMIT)
 
     suspend fun plan(
         origin: Coordinate,
@@ -160,6 +169,12 @@ internal class LocationJourneyPlanner(
             journeys = journeys,
             hasTruncatedMetroSearch = pairs.any { it.result.truncated },
             hasIncompleteWalking = (access.values + egress.values).any { it !is WalkingRouteResult.Success },
+            originCandidates = origins.size,
+            destinationCandidates = destinations.size,
+            connectedOrigins = boardingIds.size,
+            connectedDestinations = alightingIds.size,
+            hasReducedShortlist = (originStationId == null && origins.size < LOCATION_CANDIDATE_LIMIT) ||
+                (destinationStationId == null && destinations.size < LOCATION_CANDIDATE_LIMIT),
         )
     }
 
