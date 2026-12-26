@@ -11,8 +11,8 @@ class LocationJourneyPlannerTest {
     @Test fun evaluatesNineNearestStationPairsAndSharesDirectionalWalkingLegs() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = Coordinate(35.0, 51.2)
-        val starts = (1..4).map { CandidateStation("start$it", origin.copy(longitude = origin.longitude + it * 0.001)) }
-        val ends = (1..4).map { CandidateStation("end$it", destination.copy(longitude = destination.longitude - it * 0.001)) }
+        val starts = (1..4).map { station("start$it", origin.copy(longitude = origin.longitude + it * 0.001)) }
+        val ends = (1..4).map { station("end$it", destination.copy(longitude = destination.longitude - it * 0.001)) }
         val requests = mutableListOf<Pair<Coordinate, Coordinate>>()
         val walkingProvider = object : WalkingProvider {
             override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
@@ -59,11 +59,15 @@ class LocationJourneyPlannerTest {
     @Test fun sharingTheNearestStationStillReturnsJourneysBetweenOtherStationPairs() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = origin.copy(longitude = 51.0001)
-        val shared = CandidateStation("shared", origin)
-        val other = CandidateStation("other", origin.copy(longitude = 51.001))
+        val startEntrance = origin.copy(longitude = 51.00002)
+        val endEntrance = origin.copy(longitude = 51.00009)
+        val shared = station("shared", origin, endEntrance, startEntrance)
+        val otherEntrance = origin.copy(longitude = 51.001)
+        val other = station("other", origin.copy(longitude = 51.0015), origin.copy(longitude = 51.002), otherEntrance)
+        val requests = mutableListOf<Pair<Coordinate, Coordinate>>()
         val walkingProvider = object : WalkingProvider {
             override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
-                assertTrue(source != target)
+                requests += source to target
                 return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(100.0, 100.0), listOf(source, target)))
             }
 
@@ -77,8 +81,45 @@ class LocationJourneyPlannerTest {
 
         val result = planner.plan(origin, destination, listOf(shared, other))
 
-        assertEquals(listOf(StationPair("shared", "other"), StationPair("other", "shared")), result.journeys.map { it.pair })
-        assertEquals(100.0, result.journeys.first().walkingMeters)
+        assertEquals(
+            setOf(StationPair("shared", "other"), StationPair("other", "shared")),
+            result.journeys.map { it.pair }.toSet(),
+        )
+        assertEquals(
+            listOf(origin to startEntrance, origin to otherEntrance, endEntrance to destination, otherEntrance to destination),
+            requests,
+        )
+        assertTrue(result.journeys.all { it.walkingMeters == 200.0 })
+    }
+
+    @Test fun missingEntrancesKeepMetroResultsWithoutRequestingStationCenterWalks() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = origin.copy(longitude = 51.2)
+        val from = CandidateStation("from", origin)
+        val to = CandidateStation("to", destination)
+        val walkingProvider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
+                error("A walking request requires a mapped entrance")
+
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(walkingProvider) { start, end ->
+            MetroRouter.Result(listOf(path(start, end, 1)), truncated = false)
+        }
+
+        val result = planner.plan(origin, destination, listOf(from, to))
+
+        assertEquals(2, result.journeys.size)
+        assertTrue(result.hasIncompleteWalking)
+        assertTrue(result.journeys.all { it.access == null && it.egress == null && it.walkingMeters == null })
+    }
+
+    private fun station(id: String, coordinate: Coordinate, vararg entrances: Coordinate): CandidateStation {
+        val positions = entrances.toList().ifEmpty { listOf(coordinate) }
+        return CandidateStation(id, coordinate, positions.mapIndexed { index, point ->
+            StationAccess("$id-$index", point, isEntrance = true)
+        })
     }
 
     private fun path(from: String, to: String, stops: Int): MetroPath {

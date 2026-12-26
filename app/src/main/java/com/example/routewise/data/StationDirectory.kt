@@ -1,6 +1,12 @@
 package com.example.routewise.data
 
+import android.content.Context
 import com.google.gson.JsonParser
+
+internal fun readStationDirectory(context: Context): StationDirectory =
+    context.assets.open("metro/station-directory.json").bufferedReader(Charsets.UTF_8).use {
+        parseStationDirectory(it.readText())
+    }
 
 /** A mapped observation, not a guarantee of current service or public access. */
 data class DirectoryEntrance(val id: String, val nameFa: String, val nameEn: String, val latitude: Double, val longitude: Double)

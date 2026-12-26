@@ -6,8 +6,8 @@ import kotlinx.coroutines.ensureActive
 internal data class LocationJourney(
     val pair: StationPair,
     val metro: MetroPath,
-    val access: WalkingRouteResult,
-    val egress: WalkingRouteResult,
+    val access: WalkingRouteResult?,
+    val egress: WalkingRouteResult?,
 ) {
     val metroStops = metro.stops
     val accessRoute get() = (access as? WalkingRouteResult.Success)?.route
@@ -42,8 +42,12 @@ internal class LocationJourneyPlanner(
         val connected = pairs.filter { it.result.paths.isNotEmpty() }
         val boardingIds = connected.mapTo(hashSetOf()) { it.pair.originId }
         val alightingIds = connected.mapTo(hashSetOf()) { it.pair.destinationId }
-        val access = origins.filter { it.id in boardingIds }.associate { it.id to walk(origin, it.coordinate) }
-        val egress = destinations.filter { it.id in alightingIds }.associate { it.id to walk(it.coordinate, destination) }
+        val access = origins.filter { it.id in boardingIds }.associate { station ->
+            station.id to station.nearestEntrance(origin)?.let { walk(origin, it.coordinate) }
+        }
+        val egress = destinations.filter { it.id in alightingIds }.associate { station ->
+            station.id to station.nearestEntrance(destination)?.let { walk(it.coordinate, destination) }
+        }
 
         val journeys = connected.flatMap { (pair, result) ->
             result.paths.map { path -> LocationJourney(pair, path, access.getValue(pair.originId), egress.getValue(pair.destinationId)) }
@@ -60,6 +64,9 @@ internal class LocationJourneyPlanner(
             hasIncompleteWalking = (access.values + egress.values).any { it !is WalkingRouteResult.Success },
         )
     }
+
+    private fun CandidateStation.nearestEntrance(endpoint: Coordinate): StationAccess? =
+        entrances.minWithOrNull(compareBy({ haversineMeters(endpoint, it.coordinate) }, { it.id }))
 
     private suspend fun walk(source: Coordinate, target: Coordinate): WalkingRouteResult {
         currentCoroutineContext().ensureActive()

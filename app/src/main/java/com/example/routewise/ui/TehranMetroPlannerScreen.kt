@@ -56,6 +56,8 @@ import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.TehranMetroSnapshotReader
 import com.example.routewise.data.TehranMetroLine
 import com.example.routewise.data.TehranMetroStation
+import com.example.routewise.data.readStationDirectory
+import com.example.routewise.data.routingStations
 import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LocationJourney
@@ -72,6 +74,7 @@ import com.example.routewise.routing.WalkingRouteResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -79,7 +82,10 @@ private enum class MapPickTarget { ORIGIN, DESTINATION }
 
 private sealed interface MetroSnapshotUiState {
     data object Loading : MetroSnapshotUiState
-    data class Ready(val snapshot: TehranMetroSnapshot) : MetroSnapshotUiState
+    data class Ready(
+        val snapshot: TehranMetroSnapshot,
+        val stations: List<CandidateStation>,
+    ) : MetroSnapshotUiState
     data object Failed : MetroSnapshotUiState
 }
 
@@ -89,7 +95,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     val english = LocalConfiguration.current.locales[0].language == "en"
     var loadState by remember { mutableStateOf<MetroSnapshotUiState>(MetroSnapshotUiState.Loading) }
-    val snapshot = (loadState as? MetroSnapshotUiState.Ready)?.snapshot
+    val network = loadState as? MetroSnapshotUiState.Ready
+    val snapshot = network?.snapshot
     val loadFailed = loadState == MetroSnapshotUiState.Failed
     var originMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
     var destinationMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
@@ -101,9 +108,19 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
 
     LaunchedEffect(Unit) {
         try {
-            loadState = MetroSnapshotUiState.Ready(
-                withContext(Dispatchers.IO) { TehranMetroSnapshotReader.read(context) },
-            )
+            loadState = withContext(Dispatchers.IO) {
+                val metro = TehranMetroSnapshotReader.read(context)
+                val directory = try {
+                    readStationDirectory(context)
+                } catch (_: IOException) {
+                    null
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: RuntimeException) {
+                    null
+                }
+                MetroSnapshotUiState.Ready(metro, metro.routingStations(directory))
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -139,18 +156,14 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     val accessRoute = selectedJourney?.accessRoute
     val egressRoute = selectedJourney?.egressRoute
 
-    LaunchedEffect(snapshot, mapOrigin, mapDestination, searchRequested, walkingRequestToken) {
-        if (!searchRequested || snapshot == null || mapOrigin == null || mapDestination == null) {
+    LaunchedEffect(network, mapOrigin, mapDestination, searchRequested, walkingRequestToken) {
+        if (!searchRequested || network == null || mapOrigin == null || mapDestination == null) {
             return@LaunchedEffect
         }
         plan = withContext(Dispatchers.Default) {
-            val stations = snapshot.graph.states.map { it.stationId }.distinct().map { id ->
-                val station = snapshot.stations.getValue(id)
-                CandidateStation(id, Coordinate(station.latitude, station.longitude))
-            }
-            val router = MetroRouter(snapshot.graph)
+            val router = MetroRouter(network.snapshot.graph)
             LocationJourneyPlanner(walkingProvider) { from, to -> router.allRoutes(from, to) }
-                .plan(mapOrigin, mapDestination, stations)
+                .plan(mapOrigin, mapDestination, network.stations)
         }
     }
 
@@ -436,8 +449,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
 
 @Composable
 private fun WalkingRoutesSummary(
-    access: WalkingRouteResult,
-    egress: WalkingRouteResult,
+    access: WalkingRouteResult?,
+    egress: WalkingRouteResult?,
     originStationName: String,
     destinationStationName: String,
 ) {
@@ -494,10 +507,15 @@ private fun WalkingRoutesSummary(
 }
 
 @Composable
-private fun WalkingLegSummary(label: String, result: WalkingRouteResult) {
+private fun WalkingLegSummary(label: String, result: WalkingRouteResult?) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         when (result) {
+            null -> Text(
+                stringResource(R.string.walking_no_mapped_entrance),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             is WalkingRouteResult.Success -> Text(
                 stringResource(
                     R.string.walking_route_measure,

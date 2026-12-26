@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.example.routewise.R
 import com.example.routewise.data.DirectoryStation
 import com.example.routewise.data.StationDirectory
-import com.example.routewise.data.parseStationDirectory
+import com.example.routewise.data.readStationDirectory
 import com.example.routewise.data.searchDirectory
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -55,11 +55,7 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
     var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         try {
-            directory = withContext(Dispatchers.IO) {
-                context.assets.open("metro/station-directory.json").bufferedReader(Charsets.UTF_8).use {
-                    parseStationDirectory(it.readText())
-                }
-            }
+            directory = withContext(Dispatchers.IO) { readStationDirectory(context) }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
