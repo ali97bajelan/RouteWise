@@ -183,6 +183,9 @@
     <string name="metro_sort_transfers">Fewest transfers</string>
     <string name="metro_sort_balanced">Balanced</string>
     <string name="metro_balanced_explanation">Balanced ordering compares only options with walking estimates. It combines normalized estimated effort, walking time, and transfers with weights of 50, 30, and 20 respectively. Walking contributes to both effort and walking time; metro costs are proxies.</string>
+    <string name="metro_balanced_score">Balanced score: %1$d / 100</string>
+    <string name="metro_balanced_score_unknown">Balanced score unavailable: walking time unknown</string>
+    <string name="metro_balanced_score_note">Lower scores rank first. Scores are rounded for display and apply only to these options; ordering uses unrounded scores.</string>
     <string name="metro_sort_scope">Ordering compares the options shown, not every possible route. Estimated effort uses proxy metro costs, not train times. Displayed minutes are rounded up; ordering uses unrounded values.</string>
     <string name="metro_order_single">Only one option was found, so there is no comparison.</string>
     <string name="metro_order_walking_unavailable">Walking estimates are unavailable for all displayed options, so this order cannot compare them by walking time.</string>

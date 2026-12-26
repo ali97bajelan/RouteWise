@@ -41,6 +41,15 @@ private fun balancedLocationRanking(journeys: List<LocationJourney>): RankingRes
     return JourneyRanker().rank(candidates, RankingPreset.BALANCED) as RankingResult.Available
 }
 
+/** Normalized scores in input order; null means the walking estimate is incomplete. */
+internal fun balancedLocationScores(journeys: List<LocationJourney>): List<Double?> {
+    val scores = MutableList<Double?>(journeys.size) { null }
+    balancedLocationRanking(journeys).candidates.forEach { ranked ->
+        scores[ranked.candidate.id.toInt()] = ranked.score
+    }
+    return scores
+}
+
 internal fun orderLocationJourneys(
     journeys: List<LocationJourney>,
     order: LocationJourneyOrder,

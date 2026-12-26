@@ -204,6 +204,12 @@ class LocationJourneyPlannerTest {
 
         val ordered = orderLocationJourneys(options, LocationJourneyOrder.BALANCED)
         assertEquals(listOf(direct, fastTransfer, longDirect, unknown), ordered)
+        val scores = balancedLocationScores(ordered)
+        assertEquals(0.5 * 120.0 / 1680.0, scores[0]!!, 0.000001)
+        assertEquals(0.2, scores[1]!!, 0.000001)
+        assertEquals(0.5, scores[2]!!, 0.000001)
+        assertNull(scores[3])
+        assertTrue(balancedLocationScores(emptyList()).isEmpty())
         assertEquals(LocationOrderExplanation.LEADER, explainLocationOrder(ordered, LocationJourneyOrder.BALANCED))
         assertEquals(LocationOrderExplanation.TIED_LEADER, explainLocationOrder(listOf(direct, direct), LocationJourneyOrder.BALANCED))
         assertEquals(LocationOrderExplanation.WALKING_UNAVAILABLE,

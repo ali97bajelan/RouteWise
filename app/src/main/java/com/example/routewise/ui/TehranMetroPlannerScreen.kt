@@ -74,6 +74,7 @@ import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.LocationJourneyPlanner
 import com.example.routewise.routing.LocationJourneyOrder
 import com.example.routewise.routing.LocationOrderExplanation
+import com.example.routewise.routing.balancedLocationScores
 import com.example.routewise.routing.explainLocationOrder
 import com.example.routewise.routing.orderLocationJourneys
 import com.example.routewise.routing.MINUTES_PER_METRO_STOP
@@ -194,6 +195,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
     val isSearching = searchRequested && result == null
     val orderedJourneys = remember(result, routeOrder) {
         result?.let { orderLocationJourneys(it.journeys, routeOrder) }.orEmpty()
+    }
+    val balancedScores = remember(orderedJourneys, routeOrder) {
+        if (routeOrder == LocationJourneyOrder.BALANCED) balancedLocationScores(orderedJourneys) else emptyList()
     }
     val selectedJourney = orderedJourneys.getOrNull(selectedRouteIndex)
     val selectedPath = selectedJourney?.metro
@@ -484,6 +488,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                                 Text(stringResource(R.string.metro_sort_scope), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (routeOrder == LocationJourneyOrder.BALANCED) {
                                     Text(stringResource(R.string.metro_balanced_explanation), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.metro_balanced_score_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 val explanation = explainLocationOrder(orderedJourneys, routeOrder)
                                 val explanationText = when (explanation) {
@@ -539,6 +544,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                             MetroRouteCard(
                                 index = index + 1,
                                 journey = journey,
+                                showBalancedScore = routeOrder == LocationJourneyOrder.BALANCED,
+                                balancedScore = balancedScores.getOrNull(index),
                                 snapshot = snapshot,
                                 english = english,
                                 timetable = timetable,
@@ -865,6 +872,8 @@ private fun MetroDataNotice(snapshot: TehranMetroSnapshot?, failed: Boolean, onO
 private fun MetroRouteCard(
     index: Int,
     journey: LocationJourney,
+    showBalancedScore: Boolean,
+    balancedScore: Double?,
     snapshot: TehranMetroSnapshot,
     english: Boolean,
     timetable: MetroTimetable?,
@@ -933,6 +942,15 @@ private fun MetroRouteCard(
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (showBalancedScore) {
+                    Text(
+                        balancedScore?.let { score ->
+                            stringResource(R.string.metro_balanced_score, (score * 100).roundToInt())
+                        } ?: stringResource(R.string.metro_balanced_score_unknown),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 val walking = journey.walkingMeters
                 if (walking == null || walking.roundToInt() > 0) {
                     Text(
