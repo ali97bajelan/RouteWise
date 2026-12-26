@@ -10,7 +10,7 @@ After every task that changes repository files, review the resulting changes and
 
 Use Conventional Commits with `type(scope): summary`. Omit the scope when no single area fits. Choose a type that matches the work, such as `feat`, `fix`, `refactor`, `docs`, `test`, `build`, or `chore`.
 
-Keep the commit message compact: use a single short subject in the imperative mood, omit the trailing period, and do not add a body.
+Put the suggested commit message in its own fenced code block so it is ready to copy. Keep it compact: use a single short subject in the imperative mood, omit the trailing period, and do not add a body.
 
 Example: `fix(widget): align market watch colors with Folio tokens`
 
