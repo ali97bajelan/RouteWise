@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,15 +54,16 @@ import androidx.compose.ui.unit.dp
 import com.example.routewise.R
 import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.TehranMetroSnapshotReader
-import com.example.routewise.data.TehranMetroStation
 import com.example.routewise.data.TehranMetroLine
+import com.example.routewise.data.TehranMetroStation
+import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.MetroPath
-import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.MetroRouter
 import com.example.routewise.routing.OsrmWalkingProvider
 import com.example.routewise.routing.ServicePattern
 import com.example.routewise.routing.WalkingError
+import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.WalkingRouteResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -424,6 +426,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                                 path = path,
                                 snapshot = snapshot,
                                 english = english,
+                                walkingAccess = accessRoute,
+                                walkingEgress = egressRoute,
                                 selected = index == selectedRouteIndex,
                                 onSelect = { selectedRouteIndex = index },
                             )
@@ -830,9 +834,15 @@ private fun MetroRouteCard(
     path: MetroPath,
     snapshot: TehranMetroSnapshot,
     english: Boolean,
+    walkingAccess: WalkingRoute?,
+    walkingEgress: WalkingRoute?,
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
+    val steps = remember(path, snapshot) { buildRouteSteps(path, snapshot) }
+    val totalWalkingMeters = (walkingAccess?.leg?.distanceMeters ?: 0.0) +
+        (walkingEgress?.leg?.distanceMeters ?: 0.0)
+
     Surface(
         modifier = Modifier.fillMaxWidth().selectable(
             selected = selected,
@@ -846,70 +856,134 @@ private fun MetroRouteCard(
             if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         ),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.metro_route_counts, path.stops, path.transfers),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            buildRouteSteps(path, snapshot).forEach { step ->
-                when (step) {
-                    is MetroRouteStep.Ride -> {
-                        val line = snapshot.lines.getValue(step.pattern.lineId)
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            LineBadge(line, english)
-                            Text(
-                                text = stringResource(R.string.metro_toward, stationName(snapshot.stations.getValue(step.pattern.stationIds.last()), english)),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = step.stationIds.joinToString("  →  ") { stationName(snapshot.stations.getValue(it), english) },
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.metro_route_counts, path.stops, path.transfers),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (totalWalkingMeters > 0.0) {
+                    Text(
+                        stringResource(R.string.route_total_walking, walkingDistanceLabel(totalWalkingMeters)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                walkingAccess?.let { WalkingLegChip(it, MaterialTheme.colorScheme.secondary) }
+                steps.forEach { step ->
+                    when (step) {
+                        is MetroRouteStep.Ride -> {
+                            RouteLineChip(snapshot.lines.getValue(step.pattern.lineId))
+                        }
+                        is MetroRouteStep.Transfer -> {
+                            TransferLegChip(stationName(snapshot.stations.getValue(step.stationId), english))
                         }
                     }
-                    is MetroRouteStep.Transfer -> {
-                        val from = snapshot.lines.getValue(step.fromLineId)
-                        val to = snapshot.lines.getValue(step.toLineId)
-                        Text(
-                            stringResource(
-                                R.string.metro_transfer_at,
-                                stationName(snapshot.stations.getValue(step.stationId), english),
-                                from.code,
-                                to.code,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                    }
                 }
+                walkingEgress?.let { WalkingLegChip(it, MaterialTheme.colorScheme.primary) }
+            }
+
+            steps.filterIsInstance<MetroRouteStep.Ride>().forEach { ride ->
+                Text(
+                    ride.stationIds.joinToString("  →  ") {
+                        stationName(snapshot.stations.getValue(it), english)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun LineBadge(line: TehranMetroLine, english: Boolean) {
-    val lineColor = remember(line.colorHex) {
-        line.colorHex?.let { value -> runCatching { Color(value.toColorInt()) }.getOrNull() }
-    } ?: MaterialTheme.colorScheme.primary
-    Surface(shape = CircleShape, color = lineColor.copy(alpha = 0.16f)) {
+private fun WalkingLegChip(route: WalkingRoute, accentColor: Color) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.55f)),
+    ) {
+        Text(
+            stringResource(R.string.walking_leg_chip, walkingDistanceLabel(route.leg.distanceMeters)),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
+private fun RouteLineChip(line: TehranMetroLine) {
+    val lineColor = metroLineColor(line)
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = lineColor.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, lineColor.copy(alpha = 0.55f)),
+    ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(modifier = Modifier.size(8.dp).background(lineColor, CircleShape))
+            Box(Modifier.size(7.dp).background(lineColor, CircleShape))
             Text(
-                text = if (english) line.nameEn ?: line.code else line.nameFa,
+                stringResource(R.string.metro_line_chip, line.code),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+@Composable
+private fun TransferLegChip(station: String) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Text(
+            stringResource(R.string.metro_transfer_chip, station),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun walkingDistanceLabel(distanceMeters: Double): String =
+    if (distanceMeters >= 1_000.0) {
+        stringResource(R.string.walking_distance_km, distanceMeters / 1_000.0)
+    } else {
+        stringResource(R.string.walking_distance_m, distanceMeters.roundToInt())
+    }
+
+@Composable
+private fun metroLineColor(line: TehranMetroLine): Color {
+    val fallback = MaterialTheme.colorScheme.primary
+    return remember(line.colorHex, fallback) {
+        line.colorHex?.let { value -> runCatching { Color(value.toColorInt()) }.getOrNull() } ?: fallback
     }
 }
 

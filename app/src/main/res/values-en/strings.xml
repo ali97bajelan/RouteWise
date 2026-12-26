@@ -108,6 +108,9 @@
     <string name="metro_source_license">ODbL terms</string>
     <string name="metro_route_option">Option %1$d</string>
     <string name="metro_route_counts">%1$d stops · %2$d transfers</string>
+    <string name="route_total_walking">~%1$s walking</string>
+    <string name="metro_line_chip">Line %1$s</string>
+    <string name="metro_transfer_chip">Change · %1$s</string>
     <string name="metro_toward">Towards %1$s</string>
     <string name="metro_transfer_at">Change at %1$s · line %2$s to line %3$s</string>
     <string name="map_pick_origin">Choose start on map</string>
@@ -131,6 +134,9 @@
     <string name="walking_routes_disclosure">If you choose map points, their coordinates are sent to the public OSRM walking demo to calculate the walk legs. Demo requests may be logged.</string>
     <string name="walking_select_points">Choose start and destination points on the map to calculate their walking legs.</string>
     <string name="walking_routes_loading">Calculating walking routes…</string>
+    <string name="walking_leg_chip">Walk · %1$s</string>
+    <string name="walking_distance_m">%1$d m</string>
+    <string name="walking_distance_km">%1$.1f km</string>
     <string name="walking_access_title">Walk to %1$s station</string>
     <string name="walking_egress_title">Walk from %1$s station</string>
     <string name="walking_route_measure">About %1$d min · %2$d m · estimated</string>

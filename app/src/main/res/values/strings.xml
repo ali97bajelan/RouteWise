@@ -108,6 +108,9 @@
     <string name="metro_source_license">شرایط مجوز ODbL</string>
     <string name="metro_route_option">گزینهٔ %1$d</string>
     <string name="metro_route_counts">%1$d توقف · %2$d تعویض</string>
+    <string name="route_total_walking">حدود %1$s پیاده‌روی</string>
+    <string name="metro_line_chip">خط %1$s</string>
+    <string name="metro_transfer_chip">تعویض · %1$s</string>
     <string name="metro_toward">به‌سمت %1$s</string>
     <string name="metro_transfer_at">تعویض در %1$s · از خط %2$s به خط %3$s</string>
     <string name="map_pick_origin">انتخاب مبدأ روی نقشه</string>
@@ -131,6 +134,9 @@
     <string name="walking_routes_disclosure">اگر نقطه‌ها را روی نقشه انتخاب کنید، مختصات آن‌ها برای محاسبهٔ پیاده‌روی به سرویس عمومی OSRM فرستاده می‌شود. ممکن است درخواست‌ها ثبت شوند.</string>
     <string name="walking_select_points">برای محاسبهٔ پیاده‌روی ابتدا و انتهای سفر را روی نقشه انتخاب کنید.</string>
     <string name="walking_routes_loading">در حال محاسبهٔ مسیرهای پیاده‌روی…</string>
+    <string name="walking_leg_chip">پیاده · %1$s</string>
+    <string name="walking_distance_m">%1$d متر</string>
+    <string name="walking_distance_km">%1$.1f کیلومتر</string>
     <string name="walking_access_title">پیاده‌روی تا ایستگاه %1$s</string>
     <string name="walking_egress_title">پیاده‌روی از ایستگاه %1$s</string>
     <string name="walking_route_measure">حدود %1$d دقیقه · %2$d متر · برآوردی</string>
