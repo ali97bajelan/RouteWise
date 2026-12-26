@@ -159,6 +159,7 @@
     <string name="walking_openstreetmap">OpenStreetMap copyright</string>
     <string name="walking_fix_map">Fix map</string>
     <string name="metro_routes_loading">Comparing metro and walking routes…</string>
+    <string name="metro_cancel_search">Cancel search</string>
     <string name="metro_walking_partial">Options with an unavailable walking estimate appear after scored routes.</string>
     <string name="metro_walking_unknown">Walking distance unavailable</string>
     <string name="walking_no_mapped_entrance">No matched entrance in the bundled map.</string>

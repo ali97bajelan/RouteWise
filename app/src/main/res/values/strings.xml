@@ -166,6 +166,7 @@
     <string name="map_metro_schematic">مترو · شماتیک</string>
     <string name="map_route_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
     <string name="metro_routes_loading">در حال مقایسهٔ مسیرهای مترو و پیاده‌روی…</string>
+    <string name="metro_cancel_search">لغو جست‌وجو</string>
     <string name="metro_walking_partial">گزینه‌هایی که زمان پیاده‌روی آن‌ها مشخص نیست، پس از مسیرهای امتیازدهی‌شده نمایش داده می‌شوند.</string>
     <string name="metro_walking_unknown">مسافت پیاده‌روی نامشخص</string>
     <string name="walking_no_mapped_entrance">ورودی تطبیق‌یافته‌ای در نقشهٔ همراه برنامه وجود ندارد.</string>
