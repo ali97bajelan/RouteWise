@@ -113,6 +113,15 @@
     <string name="metro_transfer_chip">Change · %1$s</string>
     <string name="metro_toward">Towards %1$s</string>
     <string name="metro_transfer_at">Change at %1$s · line %2$s to line %3$s</string>
+    <string name="station_pick_origin">Search start station</string>
+    <string name="station_update_origin">Change start station</string>
+    <string name="station_pick_destination">Search destination station</string>
+    <string name="station_update_destination">Change destination station</string>
+    <string name="station_picker_title_origin">Choose start station</string>
+    <string name="station_picker_title_destination">Choose destination station</string>
+    <string name="station_picker_search_hint">Search by station name</string>
+    <string name="station_picker_no_results">No stations found.</string>
+    <string name="station_point_summary">%1$s station: %2$s</string>
     <string name="map_pick_origin">Choose start on map</string>
     <string name="map_pick_destination">Choose destination on map</string>
     <string name="map_update_origin">Change start point on map</string>

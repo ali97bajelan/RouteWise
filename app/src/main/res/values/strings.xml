@@ -113,6 +113,15 @@
     <string name="metro_transfer_chip">تعویض · %1$s</string>
     <string name="metro_toward">به‌سمت %1$s</string>
     <string name="metro_transfer_at">تعویض در %1$s · از خط %2$s به خط %3$s</string>
+    <string name="station_pick_origin">جست‌وجوی ایستگاه مبدأ</string>
+    <string name="station_update_origin">تغییر ایستگاه مبدأ</string>
+    <string name="station_pick_destination">جست‌وجوی ایستگاه مقصد</string>
+    <string name="station_update_destination">تغییر ایستگاه مقصد</string>
+    <string name="station_picker_title_origin">انتخاب ایستگاه مبدأ</string>
+    <string name="station_picker_title_destination">انتخاب ایستگاه مقصد</string>
+    <string name="station_picker_search_hint">جست‌وجو بر اساس نام ایستگاه</string>
+    <string name="station_picker_no_results">ایستگاهی پیدا نشد.</string>
+    <string name="station_point_summary">%1$s · ایستگاه %2$s</string>
     <string name="map_pick_origin">انتخاب مبدأ روی نقشه</string>
     <string name="map_pick_destination">انتخاب مقصد روی نقشه</string>
     <string name="map_update_origin">تغییر نقطهٔ شروع روی نقشه</string>

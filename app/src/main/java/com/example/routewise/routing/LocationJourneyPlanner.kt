@@ -36,9 +36,17 @@ internal class LocationJourneyPlanner(
 ) {
     private val selector = StationSelector(shortlistLimit = 3)
 
-    suspend fun plan(origin: Coordinate, destination: Coordinate, stations: List<CandidateStation>): LocationJourneyPlan {
-        val origins = selector.shortlist(origin, stations)
-        val destinations = selector.shortlist(destination, stations)
+    suspend fun plan(
+        origin: Coordinate,
+        destination: Coordinate,
+        stations: List<CandidateStation>,
+        originStationId: String? = null,
+        destinationStationId: String? = null,
+    ): LocationJourneyPlan {
+        val origins = originStationId?.let { id -> stations.filter { it.id == id } }
+            ?: selector.shortlist(origin, stations)
+        val destinations = destinationStationId?.let { id -> stations.filter { it.id == id } }
+            ?: selector.shortlist(destination, stations)
         val pairs = buildList {
             for (from in origins) for (to in destinations) {
                 currentCoroutineContext().ensureActive()

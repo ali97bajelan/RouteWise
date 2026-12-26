@@ -103,7 +103,10 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     val loadFailed = loadState == MetroSnapshotUiState.Failed
     var originMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
     var destinationMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
+    var originStationId by rememberSaveable { mutableStateOf<String?>(null) }
+    var destinationStationId by rememberSaveable { mutableStateOf<String?>(null) }
     var mapPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
+    var stationPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     var searchRequested by rememberSaveable { mutableStateOf(false) }
     var walkingRequestToken by remember { mutableIntStateOf(0) }
     var selectedRouteIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -133,7 +136,15 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
 
     val mapOrigin = originMapPoint?.let(::decodeMapCoordinate)?.let { Coordinate(it.latitude, it.longitude) }
     val mapDestination = destinationMapPoint?.let(::decodeMapCoordinate)?.let { Coordinate(it.latitude, it.longitude) }
-    var plan by remember(snapshot, mapOrigin, mapDestination, searchRequested, walkingRequestToken) {
+    var plan by remember(
+        snapshot,
+        mapOrigin,
+        mapDestination,
+        originStationId,
+        destinationStationId,
+        searchRequested,
+        walkingRequestToken,
+    ) {
         mutableStateOf<LocationJourneyPlan?>(null)
     }
     val result = plan
@@ -159,14 +170,28 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     val accessRoute = selectedJourney?.accessRoute
     val egressRoute = selectedJourney?.egressRoute
 
-    LaunchedEffect(network, mapOrigin, mapDestination, searchRequested, walkingRequestToken) {
+    LaunchedEffect(
+        network,
+        mapOrigin,
+        mapDestination,
+        originStationId,
+        destinationStationId,
+        searchRequested,
+        walkingRequestToken,
+    ) {
         if (!searchRequested || network == null || mapOrigin == null || mapDestination == null) {
             return@LaunchedEffect
         }
         plan = withContext(Dispatchers.Default) {
             val router = MetroRouter(network.snapshot.graph)
             LocationJourneyPlanner(walkingProvider) { from, to, limit -> router.rankedRoutes(from, to, limit) }
-                .plan(mapOrigin, mapDestination, network.stations)
+                .plan(
+                    mapOrigin,
+                    mapDestination,
+                    network.stations,
+                    originStationId,
+                    destinationStationId,
+                )
         }
     }
 
@@ -244,12 +269,39 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                                 )
                             }
                         }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            TextButton(
+                                onClick = { stationPickTarget = MapPickTarget.ORIGIN },
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (originStationId == null) R.string.station_pick_origin else R.string.station_update_origin,
+                                    ),
+                                )
+                            }
+                            TextButton(
+                                onClick = { stationPickTarget = MapPickTarget.DESTINATION },
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (destinationStationId == null) R.string.station_pick_destination else R.string.station_update_destination,
+                                    ),
+                                )
+                            }
+                        }
                         MapPointSummary(
                             point = originMapPoint,
+                            selectedStationName = originStationId?.let(snapshot.stations::get)?.let { stationName(it, english) },
                             endpointLabel = stringResource(R.string.metro_origin),
                         )
                         MapPointSummary(
                             point = destinationMapPoint,
+                            selectedStationName = destinationStationId?.let(snapshot.stations::get)?.let { stationName(it, english) },
                             endpointLabel = stringResource(R.string.metro_destination),
                         )
                         Text(
@@ -281,6 +333,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                                     val oldOrigin = originMapPoint
                                     originMapPoint = destinationMapPoint
                                     destinationMapPoint = oldOrigin
+                                    val oldOriginStation = originStationId
+                                    originStationId = destinationStationId
+                                    destinationStationId = oldOriginStation
                                     searchRequested = false
                                     selectedRouteIndex = 0
                                 },
@@ -448,12 +503,45 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
             onDismiss = { mapPickTarget = null },
             onConfirm = { coordinate ->
                 val encoded = coordinate.encodeMapCoordinate()
-                if (encoded != savedCoordinate) {
-                    if (isOrigin) originMapPoint = encoded else destinationMapPoint = encoded
+                val selectedStationId = if (isOrigin) originStationId else destinationStationId
+                if (encoded != savedCoordinate || selectedStationId != null) {
+                    if (isOrigin) {
+                        originMapPoint = encoded
+                        originStationId = null
+                    } else {
+                        destinationMapPoint = encoded
+                        destinationStationId = null
+                    }
                     searchRequested = false
                     selectedRouteIndex = 0
                 }
                 mapPickTarget = null
+            },
+        )
+    }
+
+    val activeStationTarget = stationPickTarget
+    if (activeStationTarget != null && snapshot != null) {
+        val isOrigin = activeStationTarget == MapPickTarget.ORIGIN
+        StationPickerDialog(
+            title = stringResource(
+                if (isOrigin) R.string.station_picker_title_origin else R.string.station_picker_title_destination,
+            ),
+            snapshot = snapshot,
+            english = english,
+            onDismiss = { stationPickTarget = null },
+            onSelect = { station ->
+                val coordinate = MapCoordinate(station.latitude, station.longitude).encodeMapCoordinate()
+                if (isOrigin) {
+                    originMapPoint = coordinate
+                    originStationId = station.id
+                } else {
+                    destinationMapPoint = coordinate
+                    destinationStationId = station.id
+                }
+                searchRequested = false
+                selectedRouteIndex = 0
+                stationPickTarget = null
             },
         )
     }
@@ -568,8 +656,19 @@ private fun walkingErrorMessage(error: WalkingError): Int = when (error) {
 }
 
 @Composable
-private fun MapPointSummary(point: String?, endpointLabel: String) {
-    val coordinate = point?.let(::decodeMapCoordinate) ?: return
+private fun MapPointSummary(point: String?, selectedStationName: String?, endpointLabel: String) {
+    if (point == null) return
+    val stationName = selectedStationName
+    if (stationName != null) {
+        Text(
+            stringResource(R.string.station_point_summary, endpointLabel, stationName),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    val coordinate = decodeMapCoordinate(point) ?: return
     Text(
         stringResource(R.string.map_point_summary, endpointLabel, formatMapCoordinate(coordinate)),
         modifier = Modifier.fillMaxWidth(),
