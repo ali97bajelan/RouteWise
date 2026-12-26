@@ -1,0 +1,73 @@
+package com.example.routewise.routing
+
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class OsrmWalkingProviderTest {
+    private val source = Coordinate(35.0, 51.0)
+    private val target = Coordinate(35.0, 51.001)
+    private val valid = """{"code":"Ok","routes":[{"duration":42.5,"distance":90.0,"geometry":{"coordinates":[[51.0,35.0],[51.001,35.0]]}}]}"""
+
+    private class FakeClock : ProviderClock {
+        var now = 0L
+        val sleeps = mutableListOf<Long>()
+        override fun nowMillis() = now
+        override suspend fun sleep(millis: Long) { sleeps += millis; now += millis }
+    }
+
+    private class FakeTransport(private val reply: suspend () -> WalkingHttpResponse) : WalkingHttpTransport {
+        val requests = mutableListOf<WalkingHttpRequest>()
+        override suspend fun execute(request: WalkingHttpRequest): WalkingHttpResponse {
+            requests += request
+            return reply()
+        }
+    }
+
+    @Test fun parsesDirectionalGeometryAndPacesRequests() = runBlocking {
+        val clock = FakeClock()
+        val transport = FakeTransport { WalkingHttpResponse(200, emptyMap(), valid) }
+        val provider = OsrmWalkingProvider(transport, clock)
+        val result = provider.route(source, target) as WalkingRouteResult.Success
+        assertEquals(listOf(source, target), result.route.geometry)
+        assertEquals(42.5, result.route.leg.durationSeconds, 0.0)
+        assertEquals(90.0, result.route.leg.distanceMeters, 0.0)
+        assertEquals(TimingEvidence.ESTIMATE, result.route.leg.timingProvenance?.evidence)
+        assertTrue(transport.requests.single().url.contains("51.0,35.0;51.001,35.0"))
+        assertEquals(WalkingHttpMethod.GET, transport.requests.single().method)
+        provider.route(source, target)
+        assertEquals(listOf(1_000L), clock.sleeps)
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.Unsupported), provider.matrix(listOf(source), listOf(target)))
+    }
+
+    @Test fun distinguishesNoRouteAndProviderFailures() = runBlocking {
+        suspend fun result(status: Int, body: String) = OsrmWalkingProvider(
+            FakeTransport { WalkingHttpResponse(status, emptyMap(), body) }, FakeClock(),
+        ).route(source, target)
+        assertEquals(WalkingRouteResult.NoRoute, result(400, """{"code":"NoSegment"}"""))
+        assertEquals(WalkingRouteResult.Failure(WalkingError.RateLimited), result(429, ""))
+        assertEquals(WalkingRouteResult.Failure(WalkingError.Unauthorized), result(403, ""))
+        assertEquals(WalkingRouteResult.Failure(WalkingError.Unavailable), result(503, ""))
+        assertEquals(WalkingRouteResult.Failure(WalkingError.InvalidResponse), result(200, "{}"))
+        assertEquals(WalkingRouteResult.Failure(WalkingError.InvalidResponse), result(200, """{"code":"Ok"}"""))
+    }
+
+    @Test fun rejectsBadGeometryAndDistantSnaps() = runBlocking {
+        suspend fun result(body: String) = OsrmWalkingProvider(
+            FakeTransport { WalkingHttpResponse(200, emptyMap(), body) }, FakeClock(),
+        ).route(source, target)
+        assertEquals(WalkingRouteResult.Failure(WalkingError.SnapEvidenceMissing), result(valid.replace("[51.0,35.0],[51.001,35.0]", "[51.0,35.0]")))
+        assertEquals(WalkingRouteResult.Failure(WalkingError.SnapLimitExceeded), result(valid.replace("[51.001,35.0]", "[51.01,35.0]")))
+        assertEquals(WalkingRouteResult.Failure(WalkingError.InvalidResponse), result(valid.replace("42.5", "-1")))
+    }
+
+    @Test fun propagatesCancellationAndMapsNetworkFailure() = runBlocking {
+        val failure = OsrmWalkingProvider(FakeTransport { throw IOException() }, FakeClock())
+        assertEquals(WalkingRouteResult.Failure(WalkingError.NetworkFailure), failure.route(source, target))
+        val cancelled = OsrmWalkingProvider(FakeTransport { throw CancellationException("cancelled") }, FakeClock())
+        assertTrue(runCatching { cancelled.route(source, target) }.exceptionOrNull() is CancellationException)
+    }
+}

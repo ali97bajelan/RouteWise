@@ -98,7 +98,7 @@ class OsrmWalkingProvider(
             ?.firstOrNull()
             ?.takeIf { it.isJsonObject }
             ?.asJsonObject
-            ?: return WalkingRouteResult.NoRoute
+            ?: return WalkingRouteResult.Failure(WalkingError.InvalidResponse)
         val durationSeconds = route.get("duration")?.takeIf { it.isJsonPrimitive }?.asDouble
             ?: return WalkingRouteResult.Failure(WalkingError.InvalidResponse)
         val distanceMeters = route.get("distance")?.takeIf { it.isJsonPrimitive }?.asDouble
