@@ -1,0 +1,69 @@
+package com.example.routewise.routing
+
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
+internal data class LocationJourney(
+    val pair: StationPair,
+    val metro: MetroPath,
+    val access: WalkingRouteResult,
+    val egress: WalkingRouteResult,
+) {
+    val metroStops = metro.stops
+    val accessRoute get() = (access as? WalkingRouteResult.Success)?.route
+    val egressRoute get() = (egress as? WalkingRouteResult.Success)?.route
+    val walkingMeters: Double? =
+        accessRoute?.let { start -> egressRoute?.let { end -> start.leg.distanceMeters + end.leg.distanceMeters } }
+}
+
+internal data class LocationJourneyPlan(
+    val journeys: List<LocationJourney>,
+    val hasTruncatedMetroSearch: Boolean,
+    val hasIncompleteWalking: Boolean,
+)
+
+internal class LocationJourneyPlanner(
+    private val walkingProvider: WalkingProvider,
+    private val metroRoute: (String, String) -> MetroRouter.Result,
+) {
+    private val selector = StationSelector(shortlistLimit = 3)
+
+    suspend fun plan(origin: Coordinate, destination: Coordinate, stations: List<CandidateStation>): LocationJourneyPlan {
+        val origins = selector.shortlist(origin, stations)
+        val destinations = selector.shortlist(destination, stations)
+        val pairs = buildList {
+            for (from in origins) for (to in destinations) {
+                currentCoroutineContext().ensureActive()
+                if (from.id != to.id) {
+                    add(PairEvaluation(StationPair(from.id, to.id), metroRoute(from.id, to.id)))
+                }
+            }
+        }
+        val connected = pairs.filter { it.result.paths.isNotEmpty() }
+        val boardingIds = connected.mapTo(hashSetOf()) { it.pair.originId }
+        val alightingIds = connected.mapTo(hashSetOf()) { it.pair.destinationId }
+        val access = origins.filter { it.id in boardingIds }.associate { it.id to walk(origin, it.coordinate) }
+        val egress = destinations.filter { it.id in alightingIds }.associate { it.id to walk(it.coordinate, destination) }
+
+        val journeys = connected.flatMap { (pair, result) ->
+            result.paths.map { path -> LocationJourney(pair, path, access.getValue(pair.originId), egress.getValue(pair.destinationId)) }
+        }.sortedWith(compareBy<LocationJourney>(
+            { it.metroStops },
+            { it.walkingMeters ?: Double.POSITIVE_INFINITY },
+            { it.metro.transfers },
+            { it.pair.originId },
+            { it.pair.destinationId },
+        ))
+        return LocationJourneyPlan(
+            journeys = journeys,
+            hasTruncatedMetroSearch = pairs.any { it.result.truncated },
+            hasIncompleteWalking = (access.values + egress.values).any { it !is WalkingRouteResult.Success },
+        )
+    }
+
+    private suspend fun walk(source: Coordinate, target: Coordinate): WalkingRouteResult {
+        currentCoroutineContext().ensureActive()
+        if (source == target) return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(0.0, 0.0), emptyList()))
+        return walkingProvider.route(source, target)
+    }
+}

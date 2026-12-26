@@ -44,8 +44,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.routewise.R
-import com.example.routewise.data.TehranMetroSnapshot
-import com.example.routewise.data.TehranMetroStation
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
@@ -64,17 +62,12 @@ internal fun formatMapCoordinate(coordinate: MapCoordinate): String =
 internal fun MapPointPickerDialog(
     title: String,
     initialCoordinate: MapCoordinate,
-    snapshot: TehranMetroSnapshot,
-    english: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (MapCoordinate, TehranMetroStation, Int) -> Unit,
+    onConfirm: (MapCoordinate) -> Unit,
 ) {
     var center by remember(initialCoordinate) { mutableStateOf(initialCoordinate) }
     var mapLoaded by remember { mutableStateOf(false) }
     var mapFailed by remember { mutableStateOf(false) }
-    val nearestStation = remember(snapshot, center) {
-        snapshot.nearestRoutableStation(center.latitude, center.longitude)
-    }
 
     LaunchedEffect(mapLoaded) {
         if (!mapLoaded) {
@@ -171,29 +164,11 @@ internal fun MapPointPickerDialog(
                         }
                     }
                 }
-                if (nearestStation != null) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        val stationName = if (english && !nearestStation.station.nameEn.isNullOrBlank()) {
-                            nearestStation.station.nameEn
-                        } else {
-                            nearestStation.station.nameFa
-                        }
-                        Text(
-                            stringResource(R.string.map_picker_nearest_station, stationName),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        Text(
-                            stringResource(R.string.map_picker_distance, nearestStation.distanceMeters),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            stringResource(R.string.map_picker_coordinates, formatMapCoordinate(center)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                Text(
+                    stringResource(R.string.map_picker_coordinates, formatMapCoordinate(center)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     stringResource(R.string.map_picker_route_disclosure),
                     style = MaterialTheme.typography.bodyMedium,
@@ -205,12 +180,8 @@ internal fun MapPointPickerDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Button(
-                    onClick = {
-                        nearestStation?.let {
-                            onConfirm(center, it.station, it.distanceMeters)
-                        }
-                    },
-                    enabled = nearestStation != null && mapLoaded,
+                    onClick = { onConfirm(center) },
+                    enabled = mapLoaded,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),

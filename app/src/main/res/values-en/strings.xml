@@ -96,7 +96,7 @@
     <string name="metro_find_routes">Find metro routes</string>
     <string name="metro_swap">Swap</string>
     <string name="metro_results_title">Mapped metro routes</string>
-    <string name="metro_results_caption">This snapshot has no live service status or journey times. Routes follow the station order and links recorded in the dataset.</string>
+    <string name="metro_results_caption">Routes are sorted by fewest metro stops, then shortest total walk. Live service status and journey times are unavailable.</string>
     <string name="metro_no_route">No route was found in the mapped network. Some line connections may be missing from the data.</string>
     <string name="metro_search_incomplete">Route search did not finish; some options may be missing.</string>
     <string name="metro_snapshot_error">Could not load the metro network.</string>
@@ -117,7 +117,7 @@
     <string name="map_pick_destination">Choose destination on map</string>
     <string name="map_update_origin">Change start point on map</string>
     <string name="map_update_destination">Change destination point on map</string>
-    <string name="map_point_summary">%1$s point: %2$s · nearest station: %3$s (%4$d m in a straight line)</string>
+    <string name="map_point_summary">%1$s point: %2$s</string>
     <string name="map_picker_cancel">Cancel</string>
     <string name="map_picker_move_map">Pan the map until your chosen point is under the center pin.</string>
     <string name="map_picker_pin_description">Selected point</string>
@@ -127,11 +127,11 @@
     <string name="map_picker_nearest_station">Nearest mapped metro station: %1$s</string>
     <string name="map_picker_distance">%1$d m away in a straight line</string>
     <string name="map_picker_coordinates">Selected point: %1$s</string>
-    <string name="map_picker_route_disclosure">Metro routing starts at the nearest mapped station. After search, the walk to or from that station is estimated separately; station entrance access is unverified.</string>
+    <string name="map_picker_route_disclosure">RouteWise checks the three closest routable stations to each point by straight-line distance. Station entrances are unverified.</string>
     <string name="map_picker_online_note">Map tiles load online and include the viewed area in tile requests. Station matching happens on this device.</string>
     <string name="map_picker_use_point">Use this point</string>
     <string name="walking_routes_title">Walking routes</string>
-    <string name="walking_routes_disclosure">If you choose map points, their coordinates are sent to the public OSRM walking demo to calculate the walk legs. Demo requests may be logged.</string>
+    <string name="walking_routes_disclosure">When you find metro routes, both points are sent to the public OSRM walking demo to calculate the walking legs. The demo may log requests.</string>
     <string name="walking_select_points">Choose start and destination points on the map to calculate their walking legs.</string>
     <string name="walking_routes_loading">Calculating walking routes…</string>
     <string name="walking_leg_chip">Walk · %1$s</string>
@@ -149,4 +149,7 @@
     <string name="walking_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · Routing by OSRM</string>
     <string name="walking_openstreetmap">OpenStreetMap copyright</string>
     <string name="walking_fix_map">Fix map</string>
+    <string name="metro_routes_loading">Comparing metro and walking routes…</string>
+    <string name="metro_walking_partial">Walking distance is unavailable for some options.</string>
+    <string name="metro_walking_unknown">Walking distance unavailable</string>
 </resources>

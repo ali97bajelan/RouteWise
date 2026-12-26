@@ -28,7 +28,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,14 +47,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.routewise.R
 import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.TehranMetroSnapshotReader
 import com.example.routewise.data.TehranMetroLine
 import com.example.routewise.data.TehranMetroStation
+import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
+import com.example.routewise.routing.LocationJourney
+import com.example.routewise.routing.LocationJourneyPlan
+import com.example.routewise.routing.LocationJourneyPlanner
 import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.MetroPath
 import com.example.routewise.routing.MetroRouter
@@ -73,20 +77,6 @@ import kotlin.math.roundToInt
 
 private enum class MapPickTarget { ORIGIN, DESTINATION }
 
-private val SearchPairSaver = Saver<Pair<String, String>?, List<String>>(
-    save = { pair -> pair?.let { listOf(it.first, it.second) } },
-    restore = { values -> values.takeIf { it.size == 2 }?.let { it[0] to it[1] } },
-)
-
-private sealed interface WalkingRoutesUiState {
-    data object Idle : WalkingRoutesUiState
-    data object Loading : WalkingRoutesUiState
-    data class Ready(
-        val access: WalkingRouteResult?,
-        val egress: WalkingRouteResult?,
-    ) : WalkingRoutesUiState
-}
-
 private sealed interface MetroSnapshotUiState {
     data object Loading : MetroSnapshotUiState
     data class Ready(val snapshot: TehranMetroSnapshot) : MetroSnapshotUiState
@@ -101,19 +91,12 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     var loadState by remember { mutableStateOf<MetroSnapshotUiState>(MetroSnapshotUiState.Loading) }
     val snapshot = (loadState as? MetroSnapshotUiState.Ready)?.snapshot
     val loadFailed = loadState == MetroSnapshotUiState.Failed
-    var originQuery by rememberSaveable { mutableStateOf("") }
-    var destinationQuery by rememberSaveable { mutableStateOf("") }
-    var originId by rememberSaveable { mutableStateOf<String?>(null) }
-    var destinationId by rememberSaveable { mutableStateOf<String?>(null) }
     var originMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
     var destinationMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
     var mapPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
-    var searchPair by rememberSaveable(stateSaver = SearchPairSaver) {
-        mutableStateOf<Pair<String, String>?>(null)
-    }
+    var searchRequested by rememberSaveable { mutableStateOf(false) }
     var walkingRequestToken by remember { mutableIntStateOf(0) }
     var selectedRouteIndex by rememberSaveable { mutableIntStateOf(0) }
-    var walkingState by remember { mutableStateOf<WalkingRoutesUiState>(WalkingRoutesUiState.Idle) }
     val walkingProvider = remember { OsrmWalkingProvider() }
 
     LaunchedEffect(Unit) {
@@ -128,15 +111,16 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
         }
     }
 
-    val router = remember(snapshot) { snapshot?.let { MetroRouter(it.graph) } }
-    val result = remember(router, searchPair) {
-        searchPair?.let { (origin, destination) ->
-            router?.routeProfiles(origin, destination, limitPerProfile = 3, maxTransfers = 5)
-        }
+    val mapOrigin = originMapPoint?.let(::decodeMapCoordinate)?.let { Coordinate(it.latitude, it.longitude) }
+    val mapDestination = destinationMapPoint?.let(::decodeMapCoordinate)?.let { Coordinate(it.latitude, it.longitude) }
+    var plan by remember(snapshot, mapOrigin, mapDestination, searchRequested, walkingRequestToken) {
+        mutableStateOf<LocationJourneyPlan?>(null)
     }
-    LaunchedEffect(searchPair) { selectedRouteIndex = 0 }
+    val result = plan
+    val isSearching = searchRequested && result == null
+    val selectedJourney = result?.journeys?.getOrNull(selectedRouteIndex)
+    val selectedPath = selectedJourney?.metro
 
-    val selectedPath = result?.paths?.getOrNull(selectedRouteIndex)
     val selectedMetroStations = remember(selectedPath, snapshot) {
         if (selectedPath == null || snapshot == null) {
             emptyList()
@@ -152,60 +136,22 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                 .mapNotNull(snapshot.stations::get)
         }
     }
-    val mapOrigin = originMapPoint?.let(::decodeMapCoordinate)?.let {
-        Coordinate(it.latitude, it.longitude)
-    } ?: originId?.let { snapshot?.stations?.get(it) }?.let {
-        Coordinate(it.latitude, it.longitude)
-    }
-    val mapDestination = destinationMapPoint?.let(::decodeMapCoordinate)?.let {
-        Coordinate(it.latitude, it.longitude)
-    } ?: destinationId?.let { snapshot?.stations?.get(it) }?.let {
-        Coordinate(it.latitude, it.longitude)
-    }
-    val completedWalking = walkingState as? WalkingRoutesUiState.Ready
-    val accessRoute = (completedWalking?.access as? WalkingRouteResult.Success)?.route
-    val egressRoute = (completedWalking?.egress as? WalkingRouteResult.Success)?.route
+    val accessRoute = selectedJourney?.accessRoute
+    val egressRoute = selectedJourney?.egressRoute
 
-    LaunchedEffect(searchPair, originMapPoint, destinationMapPoint, snapshot, walkingRequestToken) {
-        val pair = searchPair
-        val currentSnapshot = snapshot
-        if (pair == null || currentSnapshot == null) {
-            walkingState = WalkingRoutesUiState.Idle
+    LaunchedEffect(snapshot, mapOrigin, mapDestination, searchRequested, walkingRequestToken) {
+        if (!searchRequested || snapshot == null || mapOrigin == null || mapDestination == null) {
             return@LaunchedEffect
         }
-
-        val originPoint = originMapPoint?.let(::decodeMapCoordinate)
-        val destinationPoint = destinationMapPoint?.let(::decodeMapCoordinate)
-        if (originPoint == null && destinationPoint == null) {
-            walkingState = WalkingRoutesUiState.Ready(access = null, egress = null)
-            return@LaunchedEffect
-        }
-        walkingState = WalkingRoutesUiState.Loading
-
-        suspend fun routeSafely(source: Coordinate, target: Coordinate): WalkingRouteResult =
-            try {
-                walkingProvider.route(source, target)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                WalkingRouteResult.Failure(WalkingError.NetworkFailure)
+        plan = withContext(Dispatchers.Default) {
+            val stations = snapshot.graph.states.map { it.stationId }.distinct().map { id ->
+                val station = snapshot.stations.getValue(id)
+                CandidateStation(id, Coordinate(station.latitude, station.longitude))
             }
-
-        val originStation = currentSnapshot.stations[pair.first]
-        val destinationStation = currentSnapshot.stations[pair.second]
-        val access = if (originPoint != null && originStation != null) {
-            routeSafely(
-                Coordinate(originPoint.latitude, originPoint.longitude),
-                Coordinate(originStation.latitude, originStation.longitude),
-            )
-        } else null
-        val egress = if (destinationPoint != null && destinationStation != null) {
-            routeSafely(
-                Coordinate(destinationStation.latitude, destinationStation.longitude),
-                Coordinate(destinationPoint.latitude, destinationPoint.longitude),
-            )
-        } else null
-        walkingState = WalkingRoutesUiState.Ready(access, egress)
+            val router = MetroRouter(snapshot.graph)
+            LocationJourneyPlanner(walkingProvider) { from, to -> router.allRoutes(from, to) }
+                .plan(mapOrigin, mapDestination, stations)
+        }
     }
 
     val panelListState = rememberLazyListState()
@@ -257,44 +203,6 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
             if (snapshot != null) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        StationSelectionField(
-                            label = stringResource(R.string.metro_origin),
-                            query = originQuery,
-                            selectedId = originId,
-                            snapshot = snapshot,
-                            english = english,
-                            onQueryChange = {
-                                originQuery = it
-                                originId = null
-                                originMapPoint = null
-                                searchPair = null
-                            },
-                            onSelect = {
-                                originId = it.id
-                                originQuery = stationName(it, english)
-                                originMapPoint = null
-                                searchPair = null
-                            },
-                        )
-                        StationSelectionField(
-                            label = stringResource(R.string.metro_destination),
-                            query = destinationQuery,
-                            selectedId = destinationId,
-                            snapshot = snapshot,
-                            english = english,
-                            onQueryChange = {
-                                destinationQuery = it
-                                destinationId = null
-                                destinationMapPoint = null
-                                searchPair = null
-                            },
-                            onSelect = {
-                                destinationId = it.id
-                                destinationQuery = stationName(it, english)
-                                destinationMapPoint = null
-                                searchPair = null
-                            },
-                        )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -323,14 +231,10 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                         MapPointSummary(
                             point = originMapPoint,
                             endpointLabel = stringResource(R.string.metro_origin),
-                            snapshot = snapshot,
-                            english = english,
                         )
                         MapPointSummary(
                             point = destinationMapPoint,
                             endpointLabel = stringResource(R.string.metro_destination),
-                            snapshot = snapshot,
-                            english = english,
                         )
                         Text(
                             stringResource(R.string.map_picker_route_disclosure),
@@ -342,20 +246,14 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        if (originId != null && originId == destinationId) {
-                            Text(stringResource(R.string.metro_same_station), color = MaterialTheme.colorScheme.error)
-                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Button(
                                 onClick = {
-                                    val origin = originId
-                                    val destination = destinationId
-                                    if (origin != null && destination != null && origin != destination) {
-                                        searchPair = origin to destination
-                                        walkingRequestToken++
-                                    }
+                                    selectedRouteIndex = 0
+                                    searchRequested = true
+                                    walkingRequestToken++
                                 },
-                                enabled = originId != null && destinationId != null && originId != destinationId,
+                                enabled = mapOrigin != null && mapDestination != null && !isSearching,
                                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
@@ -364,22 +262,29 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                             }
                             TextButton(
                                 onClick = {
-                                    val oldId = originId
-                                    val oldQuery = originQuery
-                                    val oldMapPoint = originMapPoint
-                                    originId = destinationId
-                                    originQuery = destinationQuery
+                                    val oldOrigin = originMapPoint
                                     originMapPoint = destinationMapPoint
-                                    destinationId = oldId
-                                    destinationQuery = oldQuery
-                                    destinationMapPoint = oldMapPoint
-                                    searchPair = null
+                                    destinationMapPoint = oldOrigin
+                                    searchRequested = false
+                                    selectedRouteIndex = 0
                                 },
-                                enabled = originId != null || destinationId != null,
+                                enabled = mapOrigin != null || mapDestination != null,
                                 modifier = Modifier.heightIn(min = 48.dp),
                             ) {
                                 Text(stringResource(R.string.metro_swap))
                             }
+                        }
+                    }
+                }
+                if (isSearching) {
+                    item {
+                        Row(
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                            Text(stringResource(R.string.metro_routes_loading), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -388,24 +293,25 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(R.string.metro_results_title), style = MaterialTheme.typography.titleLarge)
                             Text(stringResource(R.string.metro_results_caption), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (result.hasTruncatedMetroSearch) {
+                                Text(stringResource(R.string.metro_search_incomplete), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            }
+                            if (result.hasIncompleteWalking) {
+                                Text(stringResource(R.string.metro_walking_partial), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
-                    item {
-                        WalkingRoutesSummary(
-                            state = walkingState,
-                            needsOriginPoint = originMapPoint == null,
-                            needsDestinationPoint = destinationMapPoint == null,
-                            originStationName = searchPair?.first
-                                ?.let(snapshot.stations::get)
-                                ?.let { stationName(it, english) }
-                                .orEmpty(),
-                            destinationStationName = searchPair?.second
-                                ?.let(snapshot.stations::get)
-                                ?.let { stationName(it, english) }
-                                .orEmpty(),
-                        )
+                    if (selectedJourney != null) {
+                        item {
+                            WalkingRoutesSummary(
+                                access = selectedJourney.access,
+                                egress = selectedJourney.egress,
+                                originStationName = stationName(snapshot.stations.getValue(selectedJourney.pair.originId), english),
+                                destinationStationName = stationName(snapshot.stations.getValue(selectedJourney.pair.destinationId), english),
+                            )
+                        }
                     }
-                    if (result.paths.isEmpty()) {
+                    if (result.journeys.isEmpty()) {
                         item {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
@@ -420,22 +326,15 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                             }
                         }
                     } else {
-                        itemsIndexed(result.paths, key = { _, path -> path.edges.hashCode() }) { index, path ->
+                        itemsIndexed(result.journeys) { index, journey ->
                             MetroRouteCard(
                                 index = index + 1,
-                                path = path,
+                                journey = journey,
                                 snapshot = snapshot,
                                 english = english,
-                                walkingAccess = accessRoute,
-                                walkingEgress = egressRoute,
                                 selected = index == selectedRouteIndex,
                                 onSelect = { selectedRouteIndex = index },
                             )
-                        }
-                        if (result.truncated) {
-                            item {
-                                Text(stringResource(R.string.metro_search_incomplete), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                            }
                         }
                     }
                 }
@@ -514,30 +413,21 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
     if (activeMapTarget != null && snapshot != null) {
         val isOrigin = activeMapTarget == MapPickTarget.ORIGIN
         val savedCoordinate = if (isOrigin) originMapPoint else destinationMapPoint
-        val selectedStationId = if (isOrigin) originId else destinationId
-        val selectedStation = selectedStationId?.let(snapshot.stations::get)
         val initialCoordinate = savedCoordinate?.let(::decodeMapCoordinate)
-            ?: selectedStation?.let { MapCoordinate(it.latitude, it.longitude) }
             ?: MapCoordinate(35.6892, 51.3890)
         MapPointPickerDialog(
             title = stringResource(
                 if (isOrigin) R.string.map_pick_origin else R.string.map_pick_destination,
             ),
             initialCoordinate = initialCoordinate,
-            snapshot = snapshot,
-            english = english,
             onDismiss = { mapPickTarget = null },
-            onConfirm = { coordinate, station, _ ->
-                if (isOrigin) {
-                    originId = station.id
-                    originQuery = stationName(station, english)
-                    originMapPoint = coordinate.encodeMapCoordinate()
-                } else {
-                    destinationId = station.id
-                    destinationQuery = stationName(station, english)
-                    destinationMapPoint = coordinate.encodeMapCoordinate()
+            onConfirm = { coordinate ->
+                val encoded = coordinate.encodeMapCoordinate()
+                if (encoded != savedCoordinate) {
+                    if (isOrigin) originMapPoint = encoded else destinationMapPoint = encoded
+                    searchRequested = false
+                    selectedRouteIndex = 0
                 }
-                searchPair = null
                 mapPickTarget = null
             },
         )
@@ -546,9 +436,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
 
 @Composable
 private fun WalkingRoutesSummary(
-    state: WalkingRoutesUiState,
-    needsOriginPoint: Boolean,
-    needsDestinationPoint: Boolean,
+    access: WalkingRouteResult,
+    egress: WalkingRouteResult,
     originStationName: String,
     destinationStationName: String,
 ) {
@@ -563,68 +452,41 @@ private fun WalkingRoutesSummary(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.walking_routes_title), style = MaterialTheme.typography.titleMedium)
-            when (state) {
-                WalkingRoutesUiState.Idle -> {
-                    Text(stringResource(R.string.walking_select_points), style = MaterialTheme.typography.bodyMedium)
+            WalkingLegSummary(
+                label = stringResource(R.string.walking_access_title, originStationName),
+                result = access,
+            )
+            WalkingLegSummary(
+                label = stringResource(R.string.walking_egress_title, destinationStationName),
+                result = egress,
+            )
+            Text(
+                stringResource(R.string.walking_snap_and_access_caveat),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.walking_attribution),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(
+                    onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                ) {
+                    Text(stringResource(R.string.walking_openstreetmap))
                 }
-                WalkingRoutesUiState.Loading -> {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                        Text(stringResource(R.string.walking_routes_loading), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-                is WalkingRoutesUiState.Ready -> {
-                    if (needsOriginPoint || needsDestinationPoint) {
-                        Text(
-                            stringResource(R.string.walking_select_points),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (state.access != null) {
-                        WalkingLegSummary(
-                            label = stringResource(R.string.walking_access_title, originStationName),
-                            result = state.access,
-                        )
-                    }
-                    if (state.egress != null) {
-                        WalkingLegSummary(
-                            label = stringResource(R.string.walking_egress_title, destinationStationName),
-                            result = state.egress,
-                        )
-                    }
-                    Text(
-                        stringResource(R.string.walking_snap_and_access_caveat),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        stringResource(R.string.walking_attribution),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TextButton(
-                            onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") },
-                            modifier = Modifier.heightIn(min = 48.dp),
-                            contentPadding = PaddingValues(horizontal = 8.dp),
-                        ) {
-                            Text(stringResource(R.string.walking_openstreetmap))
-                        }
-                        TextButton(
-                            onClick = { uriHandler.openUri("https://www.openstreetmap.org/edit") },
-                            modifier = Modifier.heightIn(min = 48.dp),
-                            contentPadding = PaddingValues(horizontal = 8.dp),
-                        ) {
-                            Text(stringResource(R.string.walking_fix_map))
-                        }
-                    }
+                TextButton(
+                    onClick = { uriHandler.openUri("https://www.openstreetmap.org/edit") },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                ) {
+                    Text(stringResource(R.string.walking_fix_map))
                 }
             }
         }
@@ -639,7 +501,7 @@ private fun WalkingLegSummary(label: String, result: WalkingRouteResult) {
             is WalkingRouteResult.Success -> Text(
                 stringResource(
                     R.string.walking_route_measure,
-                    ceil(result.route.leg.durationSeconds / 60.0).toInt().coerceAtLeast(1),
+                    ceil(result.route.leg.durationSeconds / 60.0).toInt(),
                     result.route.leg.distanceMeters.roundToInt(),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
@@ -676,78 +538,14 @@ private fun walkingErrorMessage(error: WalkingError): Int = when (error) {
 }
 
 @Composable
-private fun MapPointSummary(
-    point: String?,
-    endpointLabel: String,
-    snapshot: TehranMetroSnapshot,
-    english: Boolean,
-) {
+private fun MapPointSummary(point: String?, endpointLabel: String) {
     val coordinate = point?.let(::decodeMapCoordinate) ?: return
-    val nearest = remember(snapshot, coordinate) {
-        snapshot.nearestRoutableStation(coordinate.latitude, coordinate.longitude)
-    } ?: return
-    val nearestName = stationName(nearest.station, english)
     Text(
-        stringResource(
-            R.string.map_point_summary,
-            endpointLabel,
-            formatMapCoordinate(coordinate),
-            nearestName,
-            nearest.distanceMeters,
-        ),
+        stringResource(R.string.map_point_summary, endpointLabel, formatMapCoordinate(coordinate)),
         modifier = Modifier.fillMaxWidth(),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-}
-
-@Composable
-private fun StationSelectionField(
-    label: String,
-    query: String,
-    selectedId: String?,
-    snapshot: TehranMetroSnapshot,
-    english: Boolean,
-    onQueryChange: (String) -> Unit,
-    onSelect: (TehranMetroStation) -> Unit,
-) {
-    val suggestions = remember(snapshot, query, selectedId) {
-        if (selectedId == null) snapshot.searchStations(query).take(6) else emptyList()
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(label) },
-            singleLine = true,
-        )
-        if (suggestions.isNotEmpty()) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    suggestions.forEach { station ->
-                        TextButton(
-                            onClick = { onSelect(station) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                        ) {
-                            Text(
-                                text = stationName(station, english),
-                                modifier = Modifier.fillMaxWidth(),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -831,17 +629,16 @@ private fun buildRouteSteps(path: MetroPath, snapshot: TehranMetroSnapshot): Lis
 @Composable
 private fun MetroRouteCard(
     index: Int,
-    path: MetroPath,
+    journey: LocationJourney,
     snapshot: TehranMetroSnapshot,
     english: Boolean,
-    walkingAccess: WalkingRoute?,
-    walkingEgress: WalkingRoute?,
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
+    val path = journey.metro
     val steps = remember(path, snapshot) { buildRouteSteps(path, snapshot) }
-    val totalWalkingMeters = (walkingAccess?.leg?.distanceMeters ?: 0.0) +
-        (walkingEgress?.leg?.distanceMeters ?: 0.0)
+    val from = stationName(snapshot.stations.getValue(journey.pair.originId), english)
+    val to = stationName(snapshot.stations.getValue(journey.pair.destinationId), english)
 
     Surface(
         modifier = Modifier.fillMaxWidth().selectable(
@@ -849,7 +646,7 @@ private fun MetroRouteCard(
             onClick = onSelect,
             role = Role.RadioButton,
         ),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         color = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(
             if (selected) 2.dp else 1.dp,
@@ -860,36 +657,28 @@ private fun MetroRouteCard(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.metro_route_counts, path.stops, path.transfers),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (totalWalkingMeters > 0.0) {
-                    Text(
-                        stringResource(R.string.route_total_walking, walkingDistanceLabel(totalWalkingMeters)),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.route_stations, from, to), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.metro_route_counts, journey.metroStops, path.transfers),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val walking = journey.walkingMeters
+                Text(
+                    if (walking == null) stringResource(R.string.metro_walking_unknown)
+                    else stringResource(R.string.route_total_walking, walkingDistanceLabel(walking)),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                walkingAccess?.let { WalkingLegChip(it, MaterialTheme.colorScheme.secondary) }
+                journey.accessRoute?.let { WalkingLegChip(it, MaterialTheme.colorScheme.secondary) }
                 steps.forEach { step ->
                     when (step) {
                         is MetroRouteStep.Ride -> {
@@ -900,7 +689,7 @@ private fun MetroRouteCard(
                         }
                     }
                 }
-                walkingEgress?.let { WalkingLegChip(it, MaterialTheme.colorScheme.primary) }
+                journey.egressRoute?.let { WalkingLegChip(it, MaterialTheme.colorScheme.primary) }
             }
 
             steps.filterIsInstance<MetroRouteStep.Ride>().forEach { ride ->

@@ -110,6 +110,64 @@ class MetroRouter(private val graph: MetroGraph) {
         return Result(results.flatMap { it.paths }.distinctBy { it.edges }, results.any { it.truncated })
     }
 
+    /** Enumerates simple passenger paths within the expansion budget. */
+    fun allRoutes(
+        originId: String,
+        destinationId: String,
+        maxExpansions: Int = 100_000,
+    ): Result {
+        require(maxExpansions > 0)
+        if (originId == destinationId) return Result(emptyList(), false)
+
+        val paths = mutableListOf<MetroPath>()
+        val edges = mutableListOf<MetroEdge>()
+        val visited = hashSetOf<MetroState>()
+        val budget = Budget(maxExpansions)
+
+        fun visit(state: MetroState) {
+            if (budget.remaining == 0) {
+                budget.truncated = true
+                return
+            }
+            budget.remaining--
+            val lastEdge = edges.lastOrNull()
+            if (state.stationId == destinationId) {
+                if (lastEdge is MetroEdge.Ride) paths += MetroPath(edges.toList())
+                return
+            }
+            for (edge in graph.outgoing[state].orEmpty()) {
+                if (!canTraverse(edge, visited, lastEdge, canTransfer = true)) continue
+                edges += edge
+                visited += edge.to
+                visit(edge.to)
+                visited.remove(edge.to)
+                edges.removeAt(edges.lastIndex)
+                if (budget.truncated) return
+            }
+        }
+
+        for (start in graph.states.filter { it.stationId == originId }.sortedBy { it.patternId }) {
+            visited += start
+            visit(start)
+            visited.remove(start)
+            if (budget.truncated) break
+        }
+        return Result(paths, budget.truncated)
+    }
+
+    private fun canTraverse(
+        edge: MetroEdge,
+        visited: Set<MetroState>,
+        lastEdge: MetroEdge?,
+        canTransfer: Boolean,
+    ): Boolean {
+        if (edge.to in visited) return false
+        return when (edge) {
+            is MetroEdge.Ride -> visited.none { it.stationId == edge.to.stationId }
+            is MetroEdge.Transfer -> canTransfer && lastEdge is MetroEdge.Ride
+        }
+    }
+
     private fun search(originId: String, destinationId: String, limit: Int, maxTransfers: Int,
         maxExpansions: Int, profile: Profile): Result {
         require(limit > 0 && maxTransfers >= 0 && maxExpansions > 0)
@@ -150,11 +208,8 @@ class MetroRouter(private val graph: MetroGraph) {
                 }
                 for (edge in graph.outgoing[label.state].orEmpty()) {
                     if (current.edges.size == root.edges.size && edge in banned) continue
-                    if (current.edges.isEmpty() && edge is MetroEdge.Transfer) continue
-                    if (edge.to in label.visited) continue
-                    if (edge is MetroEdge.Ride && label.visited.any { it.stationId == edge.to.stationId }) continue
+                    if (!canTraverse(edge, label.visited, current.edges.lastOrNull(), label.transfers < maxTransfers)) continue
                     if (profile == Profile.KNOWN_DURATION && edge.durationSeconds == null) continue
-                    if (edge is MetroEdge.Transfer && (label.lastWasTransfer || label.transfers >= maxTransfers)) continue
                     val next = extend(current, edge)
                     val previous = best[next.label]
                     if (previous == null || next.cost < previous) {

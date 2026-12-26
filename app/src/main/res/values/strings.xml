@@ -96,7 +96,7 @@
     <string name="metro_find_routes">پیداکردن مسیرهای مترو</string>
     <string name="metro_swap">تعویض مبدأ و مقصد</string>
     <string name="metro_results_title">مسیرهای ممکن با مترو</string>
-    <string name="metro_results_caption">زمان سفر و سرویس لحظه‌ای در این نسخه موجود نیست. مسیرها از ترتیب و پیوندهای ثبت‌شدهٔ ایستگاه‌ها ساخته شده‌اند.</string>
+    <string name="metro_results_caption">مسیرها به ترتیب کمترین توقف مترو و سپس کوتاه‌ترین مسافت پیاده‌روی نمایش داده می‌شوند. زمان سفر و وضعیت لحظه‌ای سرویس در دسترس نیست.</string>
     <string name="metro_no_route">در شبکهٔ ثبت‌شده مسیری پیدا نشد. ممکن است دادهٔ اتصال خطوط ناقص باشد.</string>
     <string name="metro_search_incomplete">جست‌وجوی مسیر کامل نشد؛ ممکن است گزینه‌ای پیدا نشده باشد.</string>
     <string name="metro_snapshot_error">بارگذاری شبکهٔ مترو انجام نشد.</string>
@@ -117,7 +117,7 @@
     <string name="map_pick_destination">انتخاب مقصد روی نقشه</string>
     <string name="map_update_origin">تغییر نقطهٔ شروع روی نقشه</string>
     <string name="map_update_destination">تغییر نقطهٔ مقصد روی نقشه</string>
-    <string name="map_point_summary">%1$s · نقطهٔ %2$s · نزدیک‌ترین ایستگاه: %3$s، فاصلهٔ مستقیم %4$d متر</string>
+    <string name="map_point_summary">%1$s · نقطهٔ %2$s</string>
     <string name="map_picker_cancel">انصراف</string>
     <string name="map_picker_move_map">نقشه را جابه‌جا کنید تا نقطهٔ دلخواه زیر نشانگر وسط قرار بگیرد.</string>
     <string name="map_picker_pin_description">نقطهٔ انتخاب‌شده</string>
@@ -127,11 +127,11 @@
     <string name="map_picker_nearest_station">نزدیک‌ترین ایستگاه ثبت‌شدهٔ مترو: %1$s</string>
     <string name="map_picker_distance">%1$d متر فاصلهٔ مستقیم تا ایستگاه</string>
     <string name="map_picker_coordinates">نقطهٔ انتخاب‌شده: %1$s</string>
-    <string name="map_picker_route_disclosure">مسیر مترو از نزدیک‌ترین ایستگاه ثبت‌شده شروع می‌شود. پس از جست‌وجو پیاده‌روی تا یا از ایستگاه جداگانه برآورد می‌شود؛ دسترسی ورودی ایستگاه تأیید نشده است.</string>
+    <string name="map_picker_route_disclosure">سه ایستگاه قابل مسیریابی نزدیک به هر نقطه بر اساس فاصلهٔ مستقیم بررسی می‌شوند. دسترسی به ورودی ایستگاه‌ها تأیید نشده است.</string>
     <string name="map_picker_online_note">کاشی‌های نقشه آنلاین بارگیری می‌شوند و محدودهٔ نمایش را در درخواست‌ها دارند. تطبیق ایستگاه روی همین دستگاه انجام می‌شود.</string>
     <string name="map_picker_use_point">استفاده از این نقطه</string>
     <string name="walking_routes_title">مسیرهای پیاده‌روی</string>
-    <string name="walking_routes_disclosure">اگر نقطه‌ها را روی نقشه انتخاب کنید، مختصات آن‌ها برای محاسبهٔ پیاده‌روی به سرویس عمومی OSRM فرستاده می‌شود. ممکن است درخواست‌ها ثبت شوند.</string>
+    <string name="walking_routes_disclosure">با انتخاب گزینهٔ پیداکردن مسیرهای مترو، مختصات دو نقطه برای محاسبهٔ پیاده‌روی به سرویس عمومی OSRM فرستاده می‌شود. درخواست‌ها ممکن است ثبت شوند.</string>
     <string name="walking_select_points">برای محاسبهٔ پیاده‌روی ابتدا و انتهای سفر را روی نقشه انتخاب کنید.</string>
     <string name="walking_routes_loading">در حال محاسبهٔ مسیرهای پیاده‌روی…</string>
     <string name="walking_leg_chip">پیاده · %1$s</string>
@@ -156,4 +156,7 @@
     <string name="map_route_destination">مقصد</string>
     <string name="map_metro_schematic">مترو · شماتیک</string>
     <string name="map_route_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
+    <string name="metro_routes_loading">در حال مقایسهٔ مسیرهای مترو و پیاده‌روی…</string>
+    <string name="metro_walking_partial">مسافت پیاده‌روی برای بعضی گزینه‌ها در دسترس نیست.</string>
+    <string name="metro_walking_unknown">مسافت پیاده‌روی نامشخص</string>
 </resources>

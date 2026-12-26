@@ -129,4 +129,19 @@ class MetroRouterTest {
         assertTrue(limited.truncated)
     }
 
+    @Test fun enumeratesEverySimpleRouteAcrossBoardingPatterns() {
+        val patterns = (1..4).map { id -> ServicePattern("p$id", "l$id", "End", listOf("A", "D")) }
+        val graph = MetroGraph(patterns, patterns.map { ride(it.id, "A", "D") })
+        val router = MetroRouter(graph)
+
+        val result = router.allRoutes("A", "D")
+        assertEquals(patterns.map { it.id }, result.paths.map { it.edges.single().from.patternId })
+        assertFalse(result.truncated)
+        assertTrue(router.allRoutes("A", "A").paths.isEmpty())
+
+        val limited = router.allRoutes("A", "D", maxExpansions = 2)
+        assertEquals(result.paths.take(1), limited.paths)
+        assertTrue(limited.truncated)
+    }
+
 }

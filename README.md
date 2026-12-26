@@ -1,6 +1,6 @@
 # RouteWise
 
-RouteWise provides offline metro-topology routing for Tehran using a bundled community network snapshot. The planner uses a persistent map with a responsive route panel and selectable alternatives. For map-selected endpoints, it requests best-effort walking legs between each selected point and its nearest mapped station, with estimated distance, duration, and route geometry. Metro paths are drawn schematically from station points. It does not provide live metro service information or verified station access.
+RouteWise provides offline metro-topology routing for Tehran using a bundled community network snapshot. The planner uses a persistent map with a responsive route panel and selectable alternatives. Choose a start and destination on the map to compare metro routes across the three nearest routable stations to each point. Routes are ordered by metro stops, then by estimated total walking distance. Metro paths are drawn schematically from station points. It does not provide live metro service information or verified station access.
 
 ## Design brief
 
@@ -8,9 +8,9 @@ Design for someone navigating Tehran who needs a clear route from one place to a
 
 ### Suggested journey and screens
 
-The app now has station search, map-based endpoint selection, metro alternatives, and a shared walking-route summary. Full per-journey multimodal comparison remains a future step:
+The app has map-based endpoint selection, ranked metro alternatives, and walking details for the selected route.
 
-1. **Plan a trip:** choose metro anchors and select exact start and destination points on the map.
+1. **Plan a trip:** select the start and destination points on the map, then find routes.
 2. **Compare routes:** show walking, metro and transfer information for available alternatives. Make missing or incomplete information visible.
 3. **Journey details:** present the sequence of walking legs, station access, metro lines and directions, stops, transfers and exit walking. A map and a step-by-step view are possible approaches.
 4. **Feedback states:** cover loading, no route, incomplete results, unavailable location or network, and routing-provider errors.
@@ -19,10 +19,10 @@ Explore accessible typography, contrast, touch targets and clear non-color cues 
 
 ## Current state and constraints
 
-- The app launches an offline Tehran metro planner with searchable origin and destination fields and mapped route alternatives. It shows station sequences, line changes, stop counts and transfer counts.
+- The app launches an offline Tehran metro planner with map-based origin and destination selection and mapped route alternatives. It shows station sequences, line changes, stop counts and transfer counts.
 - The planner bundles a community snapshot with 151 station records, 7 lines, 9 ordered route records and 163 segments. Metto Data reports dataset version `2026.10.22`, generated at `2026-09-11T14:35:21.093Z`. The app uses only source-marked operational stops and segments. These labels are not operator-verified.
 - Line changes are inferred where distinct route records reuse the same station ID. Transfer times are unknown. The planner has no live departures, operating hours, closure updates, or complete journey-time estimates.
-- After a map-selected route search, exact selected coordinates are sent to the public OSRM foot demo for access/egress estimates. The app shows attribution, estimated time/distance, and returned GeoJSON geometry. The public demo has no production SLA; availability from Iran and app-use permission remain unverified. Routes connect selected points to nearest snapshot station coordinates, not verified entrances, and do not verify the snap connector or current pedestrian access.
+- After a map-selected route search, exact selected coordinates are sent to the public OSRM foot demo for access/egress estimates. The app shows attribution, estimated time/distance, and returned GeoJSON geometry. The public demo has no production SLA; availability from Iran and app-use permission remain unverified. Walking legs connect selected points to nearby snapshot station coordinates, not verified entrances, and do not verify the snap connector or current pedestrian access.
 - The separate 2026-12-23 OpenStreetMap station and entrance directory is still available, but its candidate identities and entrances are not reconciled with the metro snapshot and are not used by routing.
 - This is a real-data metro topology MVP, not a production-ready or complete journey planner. Current service, topology completeness, transfer usability, station access, and dataset freshness still need operator or ground-truth validation. See [the metro dataset provenance](docs/data/tehran-metro-community-snapshot/README.md) and [feasibility study](docs/FEASIBILITY.md).
 
