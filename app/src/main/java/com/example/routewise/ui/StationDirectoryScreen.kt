@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -44,7 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun StationDirectoryScreen(onShowDemo: () -> Unit) {
+fun StationDirectoryScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
     val english = LocalConfiguration.current.locales[0].language == "en"
@@ -80,7 +81,7 @@ fun StationDirectoryScreen(onShowDemo: () -> Unit) {
                             Text(stringResource(R.string.directory_uncertainty), modifier = Modifier.fillMaxWidth().padding(16.dp),
                                 style = MaterialTheme.typography.bodyMedium, color = Color(0xFFFDE68A))
                         }
-                        TextButton(onClick = onShowDemo) { Text(stringResource(R.string.open_demo)) }
+                        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back_to_planner)) }
                     }
                 }
                 item {

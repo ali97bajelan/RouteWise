@@ -2,14 +2,14 @@
 
 Last reviewed: 2026-12-26. The project specification is the source of truth; [FEASIBILITY.md](FEASIBILITY.md) records research evidence and unresolved release gates. Check a box only when the entire item is complete and verified.
 
-**Current status:** the app includes a searchable directory based on the reviewed 2026-12-23 OSM station and entrance snapshot and a separate, clearly labeled fictional route comparison. The directory does not establish current service or access. The project has no complete verified service graph or integrated pedestrian provider and is not a usable or production-ready journey planner; never present fixtures as real Tehran directions.
+**Current status:** the launch flow is now a metro-only offline planner backed by a pinned Metto Data community snapshot (version `2026.10.22`, generated 2026-09-11). It searches mapped station pairs and shows ordered stop sequences, line changes, stop counts, and transfer counts without travel-time claims. The source status and topology are not operator-verified; transfers are inferred from shared station IDs. No live service, timetable, walking routing, or verified station access is available. The separate 2026-12-23 OSM station directory remains disconnected from routing. This is a real-data topology MVP, not a complete or production-ready journey planner. See [metro snapshot provenance](data/tehran-metro-community-snapshot/README.md).
 
 ## Next priorities
 
-- [ ] **Validate the metro data:** a [dated research extract and stop-to-station candidate review](data/tehran-metro-osm/README.md) includes six additional line 5 station nodes. Verify physical-station identities and candidate gates, and obtain current authoritative operator information for operational stations, service patterns, branches, transfers, directions, and suburban extensions. Record provenance, completeness, and redistribution rights.
+- [ ] **Validate the metro data:** the planner now uses a pinned ODbL community graph, while the [dated OSM extract and stop-to-station review](data/tehran-metro-osm/README.md) still contain six additional line 5 candidates. Verify physical station identities and gates; check operating stations, service patterns, branches, interchanges, directions, and suburban extensions against current operator information. Record provenance, coverage, freshness, and redistribution rights.
 - [ ] **Validate walking routes:** independently check current access, route geometry, and observed walking times for the entrance, barrier, and short-walk cases. Investigate the approximately 19 m entrance snap and define how the app reports or rejects uncertain access.
 - [ ] **Resolve provider and map terms:** verify routing and tile permissions, quotas, attribution, caching, coverage, and reachability from Iran before choosing providers for real-data integration.
-- [x] **Build fixture-only end-to-end planning:** the synthetic flow feeds a labeled comparison screen with missing-time and truncation disclosures. This fixed demo has no map, real station data, or pedestrian provider.
+- [x] **Build fixture-only end-to-end planning:** synthetic routing fixtures and coverage remain for development. The launcher no longer exposes the fixture comparison; the live app flow uses the bundled metro snapshot.
 
 ## Feasibility and external data
 
@@ -26,8 +26,8 @@ Last reviewed: 2026-12-26. The project specification is the source of truth; [FE
 - [ ] Define versioned station, entrance, line, service-pattern, ride, transfer, timing, and provenance schemas, including operational status and explicit unknowns. A tested Kotlin staging model, JSON v1 schema, development-time validator, and bounded Android stream reader are documented in [METRO_DATASET.md](METRO_DATASET.md); production validation remains.
 - [ ] Build reproducible extraction, generation, and validation tooling; check IDs, references, coordinates, ordered stops, branches, connectivity, and legitimate disconnected services. The staging validator now provides a deterministic weak-connectivity and missing-link review; generation and independent review of disconnected services remain.
 - [ ] Reconcile the complete operational network, including suburban extensions, and exclude unverified planned or closed stations.
-- [ ] Review ODbL and other source obligations; retain URLs, licences, extraction dates, versions, and attribution.
-- [ ] Import a validated dataset into Room and implement atomic upgrades with retention of the last valid version; test failed imports and migrations.
+- [ ] Review ODbL and other source obligations; retain URLs, licences, extraction dates, versions, and attribution. Metto Data's ODbL terms, pin, source links, and attribution are now recorded; separate OSM and any future provider obligations still need review.
+- [ ] Import a validated dataset into Room and implement atomic upgrades with retention of the last valid version; test failed imports and migrations. The pinned JSON snapshot is currently bundled and read directly from assets; production validation, Room, and atomic refresh are not implemented.
 - [ ] Store settings in DataStore, favorites and saved journeys locally, and bounded provider-compliant walking caches. Do not retain precise location history by default.
 
 ## Routing and timing
@@ -48,13 +48,13 @@ Last reviewed: 2026-12-26. The project specification is the source of truth; [FE
 
 Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) as the visual and content reference for Android UI work. The supplied component sticker sheets are not yet available.
 
-- [x] Configure Compose, Material 3, and lifecycle dependencies and add a launch activity for the fixture demo.
-- [ ] Configure the remaining app architecture, coroutines, persistence, networking, and serialization dependencies as their features are implemented. The fixture save flow now uses Preferences DataStore and Android coroutine support; networking integration remains blocked on provider approval.
-- [ ] Build the search screen with a permitted interactive map, map-selected and draggable endpoints, swap, optional current location, search progress, cancellation, and visible errors.
+- [x] Configure Compose, Material 3, and lifecycle dependencies and add a launch activity. The launcher now opens the metro-only planner.
+- [ ] Configure the remaining app architecture, coroutines, persistence, networking, and serialization dependencies as their features are implemented. The planner reads bundled JSON on an IO dispatcher. Preferences DataStore remains only in the legacy fixture-save helper; real journey persistence and approved network integrations are not implemented.
+- [ ] Build the search screen with a permitted interactive map, map-selected and draggable endpoints, optional current location, progress, cancellation, and visible errors. The launch flow now has searchable metro station endpoints, swap, local route search, load errors, and incomplete-search disclosure; map/location selection and walking-origin routing are not implemented.
 - [ ] Add optional address search only through a permitted service; never use public Nominatim for client-side autocomplete. Explain external coordinate transmission and keep location permission optional.
-- [x] Build results with up to five initial alternatives, show-more, actual metrics, timing confidence, partial coverage, missing values, and comparable recommendation labels. The fixture demo shows five routes initially, can reveal the remaining candidates, and labels the top match for the active comparison; all values remain explicitly fictional.
-- [ ] Build journey details with ordered legs, intermediate stops, line and verified direction, transfer information, pedestrian geometry, and verified or explicitly schematic metro geometry. The fixture detail view shows ordered sample legs, intermediate stops, sample directions, transfers, and explicit geometry-unavailable notices; verified route geometry remains blocked on validated data.
-- [ ] Save journeys for offline viewing; handle permission denial, offline state, unavailable services, and reduced candidate sets. Fictional sample route IDs persist on-device for offline demo viewing; production journey snapshots and provider or permission failure states remain.
+- [ ] Build results with up to five initial alternatives, actual multimodal metrics, timing confidence, partial coverage, and comparable recommendation labels. The launch flow now shows metro-only alternatives from the snapshot with mapped stop and transfer counts; no journey-time ranking or walking coverage is available.
+- [ ] Build journey details with ordered legs, intermediate stops, line and verified direction, transfer information, pedestrian geometry, and verified or explicitly schematic metro geometry. Current metro results show actual snapshot stop order, line labels, inferred changes, and unknown transfer time; walking legs and verified geometry remain blocked on validated data.
+- [ ] Save journeys for offline viewing; handle permission denial, offline state, unavailable services, and reduced candidate sets. The metro graph itself is offline; saving selected real journeys and provider or permission failure states remain.
 - [ ] Support Persian RTL as primary and English as secondary, dark mode, accessible text and touch targets, and line labels that do not rely on color.
 
 ## Verification and release
@@ -62,9 +62,9 @@ Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) as the visual and content reference for
 - [ ] Expand unit tests for itinerary deduplication, candidate search profiles, timing components, unknown values, service windows, and ranking explanations.
 - [ ] Add integration tests for provider parsing, matrix fallback, rate limiting, partial failures, cancellation, caching, and dataset validation/import/update.
 - [ ] Add UI tests for map selection, swap, results and reranking without refetch, journey details, Persian RTL, permission denial, and saved offline journeys.
-- [x] Run Gradle build, unit tests, lint, and available device/UI tests; record actual results and blockers. On 2026-12-26, `:app:assembleDebug`, `:app:testDebugUnitTest` (85 passed), and `:app:lintDebug` succeeded. `:app:connectedDebugAndroidTest` previously passed 1 context-only test on the API 36.1 emulator. Persian RTL and journey-flow UI coverage remain unverified.
-- [ ] Update [README](../README.md) with setup, architecture, source attribution, provider limits, fixture-only status, and known gaps.
-- [ ] Release only when the specified acceptance criteria are met; if external validation remains blocked, deliver a clearly labeled fixture-only prototype with its limitations.
+- [x] Run Gradle build, unit tests, lint, and available device/UI tests; record actual results and blockers. On 2026-12-26, the pre-integration build, `:app:testDebugUnitTest` (85 passed), and `:app:lintDebug` succeeded; `:app:connectedDebugAndroidTest` previously passed 1 context-only test on the API 36.1 emulator. After the metro snapshot integration, `:app:assembleDebug` succeeded. Tests and lint were not rerun for this change; Persian RTL and journey-flow UI coverage remain unverified.
+- [x] Update [README](../README.md) with setup, the current metro snapshot, source attribution, provider limits, and known gaps.
+- [ ] Release only when the specified acceptance criteria are met; if external validation remains blocked, deliver a clearly labeled snapshot-based metro MVP with its limitations.
 
 ## Later releases
 

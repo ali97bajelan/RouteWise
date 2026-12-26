@@ -1,0 +1,459 @@
+package com.example.routewise.ui
+
+import androidx.core.graphics.toColorInt
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.routewise.R
+import com.example.routewise.data.TehranMetroSnapshot
+import com.example.routewise.data.TehranMetroSnapshotReader
+import com.example.routewise.data.TehranMetroStation
+import com.example.routewise.data.TehranMetroLine
+import com.example.routewise.routing.MetroEdge
+import com.example.routewise.routing.MetroPath
+import com.example.routewise.routing.MetroRouter
+import com.example.routewise.routing.ServicePattern
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private sealed interface MetroSnapshotUiState {
+    data object Loading : MetroSnapshotUiState
+    data class Ready(val snapshot: TehranMetroSnapshot) : MetroSnapshotUiState
+    data object Failed : MetroSnapshotUiState
+}
+
+@Composable
+fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    val english = LocalConfiguration.current.locales[0].language == "en"
+    var loadState by remember { mutableStateOf<MetroSnapshotUiState>(MetroSnapshotUiState.Loading) }
+    val snapshot = (loadState as? MetroSnapshotUiState.Ready)?.snapshot
+    val loadFailed = loadState == MetroSnapshotUiState.Failed
+    var originQuery by rememberSaveable { mutableStateOf("") }
+    var destinationQuery by rememberSaveable { mutableStateOf("") }
+    var originId by rememberSaveable { mutableStateOf<String?>(null) }
+    var destinationId by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchPair by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    LaunchedEffect(Unit) {
+        try {
+            loadState = MetroSnapshotUiState.Ready(
+                withContext(Dispatchers.IO) { TehranMetroSnapshotReader.read(context) },
+            )
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            loadState = MetroSnapshotUiState.Failed
+        }
+    }
+
+    val router = remember(snapshot) { snapshot?.let { MetroRouter(it.graph) } }
+    val result = remember(router, searchPair) {
+        searchPair?.let { (origin, destination) ->
+            router?.routeProfiles(origin, destination, limitPerProfile = 3, maxTransfers = 5)
+        }
+    }
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(
+            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+        LazyColumn(
+            modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("ROUTEWISE", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.metro_planner_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(onClick = onBrowseStations, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.metro_browse_directory))
+                    }
+                }
+            }
+            item {
+                Text(stringResource(R.string.metro_planner_title), style = MaterialTheme.typography.headlineMedium)
+            }
+            item {
+                MetroDataNotice(
+                    snapshot = snapshot,
+                    failed = loadFailed,
+                    onOpenSource = {
+                        uriHandler.openUri("https://github.com/aliinreallife/metto-data/tree/89c3d8126a94a4e3e453314fbe5c9abfc87cca52/data/cities/tehran")
+                    },
+                    onOpenLicense = {
+                        uriHandler.openUri("https://github.com/aliinreallife/metto-data/blob/89c3d8126a94a4e3e453314fbe5c9abfc87cca52/DATA_LICENSE.md")
+                    },
+                )
+            }
+            if (snapshot != null) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        StationSelectionField(
+                            label = stringResource(R.string.metro_origin),
+                            query = originQuery,
+                            selectedId = originId,
+                            snapshot = snapshot,
+                            english = english,
+                            onQueryChange = {
+                                originQuery = it
+                                originId = null
+                                searchPair = null
+                            },
+                            onSelect = {
+                                originId = it.id
+                                originQuery = stationName(it, english)
+                                searchPair = null
+                            },
+                        )
+                        StationSelectionField(
+                            label = stringResource(R.string.metro_destination),
+                            query = destinationQuery,
+                            selectedId = destinationId,
+                            snapshot = snapshot,
+                            english = english,
+                            onQueryChange = {
+                                destinationQuery = it
+                                destinationId = null
+                                searchPair = null
+                            },
+                            onSelect = {
+                                destinationId = it.id
+                                destinationQuery = stationName(it, english)
+                                searchPair = null
+                            },
+                        )
+                        if (originId != null && originId == destinationId) {
+                            Text(stringResource(R.string.metro_same_station), color = MaterialTheme.colorScheme.error)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Button(
+                                onClick = {
+                                    val origin = originId
+                                    val destination = destinationId
+                                    if (origin != null && destination != null && origin != destination) {
+                                        searchPair = origin to destination
+                                    }
+                                },
+                                enabled = originId != null && destinationId != null && originId != destinationId,
+                                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                            ) {
+                                Text(stringResource(R.string.metro_find_routes))
+                            }
+                            TextButton(
+                                onClick = {
+                                    val oldId = originId
+                                    val oldQuery = originQuery
+                                    originId = destinationId
+                                    originQuery = destinationQuery
+                                    destinationId = oldId
+                                    destinationQuery = oldQuery
+                                    searchPair = null
+                                },
+                                enabled = originId != null || destinationId != null,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text(stringResource(R.string.metro_swap))
+                            }
+                        }
+                    }
+                }
+                if (result != null) {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.metro_results_title), style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.metro_results_caption), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (result.paths.isEmpty()) {
+                        item {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            ) {
+                                Text(
+                                    stringResource(R.string.metro_no_route),
+                                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
+                    } else {
+                        items(result.paths, key = { it.edges.hashCode() }) { path ->
+                            val index = result.paths.indexOf(path) + 1
+                            MetroRouteCard(index, path, snapshot, english)
+                        }
+                        if (result.truncated) {
+                            item {
+                                Text(stringResource(R.string.metro_search_incomplete), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
+                }
+            } else if (loadFailed) {
+                item {
+                    Text(stringResource(R.string.metro_snapshot_error), color = MaterialTheme.colorScheme.error)
+                }
+            } else {
+                item { Text(stringResource(R.string.metro_snapshot_loading)) }
+            }
+        }
+        }
+    }
+}
+
+@Composable
+private fun StationSelectionField(
+    label: String,
+    query: String,
+    selectedId: String?,
+    snapshot: TehranMetroSnapshot,
+    english: Boolean,
+    onQueryChange: (String) -> Unit,
+    onSelect: (TehranMetroStation) -> Unit,
+) {
+    val suggestions = remember(snapshot, query, selectedId) {
+        if (selectedId == null) snapshot.searchStations(query).take(6) else emptyList()
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(label) },
+            singleLine = true,
+        )
+        if (suggestions.isNotEmpty()) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    suggestions.forEach { station ->
+                        TextButton(
+                            onClick = { onSelect(station) },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        ) {
+                            Text(
+                                text = stationName(station, english),
+                                modifier = Modifier.fillMaxWidth(),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetroDataNotice(snapshot: TehranMetroSnapshot?, failed: Boolean, onOpenSource: () -> Unit, onOpenLicense: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.metro_data_notice),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.metro_data_attribution),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (snapshot != null) {
+                Text(
+                    text = stringResource(R.string.metro_snapshot_version, snapshot.generatedAt.take(10), snapshot.version),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (failed) {
+                Text(stringResource(R.string.metro_snapshot_error), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onOpenSource, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.metro_source_data))
+                }
+                TextButton(onClick = onOpenLicense, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.metro_source_license))
+                }
+            }
+        }
+    }
+}
+
+private sealed interface MetroRouteStep {
+    data class Ride(val pattern: ServicePattern, val stationIds: List<String>) : MetroRouteStep
+    data class Transfer(val stationId: String, val fromLineId: String, val toLineId: String) : MetroRouteStep
+}
+
+private fun buildRouteSteps(path: MetroPath, snapshot: TehranMetroSnapshot): List<MetroRouteStep> {
+    val result = mutableListOf<MetroRouteStep>()
+    var activePattern: ServicePattern? = null
+    var activeStations = mutableListOf<String>()
+
+    fun finishRide() {
+        activePattern?.let { result += MetroRouteStep.Ride(it, activeStations.toList()) }
+        activePattern = null
+        activeStations = mutableListOf()
+    }
+
+    path.edges.forEach { edge ->
+        when (edge) {
+            is MetroEdge.Ride -> {
+                val pattern = snapshot.graph.patterns.getValue(edge.from.patternId)
+                if (activePattern?.id != pattern.id) {
+                    finishRide()
+                    activePattern = pattern
+                    activeStations += edge.from.stationId
+                }
+                activeStations += edge.to.stationId
+            }
+            is MetroEdge.Transfer -> {
+                finishRide()
+                val fromLine = snapshot.graph.patterns.getValue(edge.from.patternId).lineId
+                val toLine = snapshot.graph.patterns.getValue(edge.to.patternId).lineId
+                result += MetroRouteStep.Transfer(edge.from.stationId, fromLine, toLine)
+            }
+        }
+    }
+    finishRide()
+    return result
+}
+
+@Composable
+private fun MetroRouteCard(index: Int, path: MetroPath, snapshot: TehranMetroSnapshot, english: Boolean) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.metro_route_counts, path.stops, path.transfers),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            buildRouteSteps(path, snapshot).forEach { step ->
+                when (step) {
+                    is MetroRouteStep.Ride -> {
+                        val line = snapshot.lines.getValue(step.pattern.lineId)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            LineBadge(line, english)
+                            Text(
+                                text = stringResource(R.string.metro_toward, stationName(snapshot.stations.getValue(step.pattern.stationIds.last()), english)),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = step.stationIds.joinToString("  →  ") { stationName(snapshot.stations.getValue(it), english) },
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
+                    is MetroRouteStep.Transfer -> {
+                        val from = snapshot.lines.getValue(step.fromLineId)
+                        val to = snapshot.lines.getValue(step.toLineId)
+                        Text(
+                            stringResource(
+                                R.string.metro_transfer_at,
+                                stationName(snapshot.stations.getValue(step.stationId), english),
+                                from.code,
+                                to.code,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LineBadge(line: TehranMetroLine, english: Boolean) {
+    val lineColor = remember(line.colorHex) {
+        line.colorHex?.let { value -> runCatching { Color(value.toColorInt()) }.getOrNull() }
+    } ?: MaterialTheme.colorScheme.primary
+    Surface(shape = CircleShape, color = lineColor.copy(alpha = 0.16f)) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(modifier = Modifier.size(8.dp).background(lineColor, CircleShape))
+            Text(
+                text = if (english) line.nameEn ?: line.code else line.nameFa,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+private fun stationName(station: TehranMetroStation, english: Boolean): String =
+    if (english && !station.nameEn.isNullOrBlank()) station.nameEn else station.nameFa
+

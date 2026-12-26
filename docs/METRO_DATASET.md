@@ -1,6 +1,6 @@
 # Metro dataset staging contract
 
-The Kotlin version 1 model in `app/src/main/java/com/example/routewise/data/MetroDataset.kt` and [JSON Schema](data/metro-dataset-v1.schema.json) define a staging contract for future dataset ingestion. No operational Tehran data is included, and the fixture demonstration does not consume this model. An Android stream reader bounds and decodes UTF-8 input before validating the staging model; a generator, Room import and upgrade procedure are not implemented.
+The Kotlin version 1 model in `app/src/main/java/com/example/routewise/data/MetroDataset.kt` and [JSON Schema](data/metro-dataset-v1.schema.json) define a staging contract for future dataset ingestion. The app separately bundles the pinned Metto Data community snapshot for its metro-only planner; see [its provenance and runtime interpretation](data/tehran-metro-community-snapshot/README.md). The planner currently reads those source JSON assets with `TehranMetroSnapshotReader`; it does not convert them to this v1 staging format. The v1 contract, reader and validator still do not establish operational validity, and a generator, Room import and upgrade procedure are not implemented.
 
 Metadata records the schema version, a dataset version and generation instant. Source records retain an identifier, URL, licence description and extraction instant; every data record references at least one source. These fields record claims about provenance and do not establish permission or accuracy. Review original source terms and ODbL obligations before distribution.
 

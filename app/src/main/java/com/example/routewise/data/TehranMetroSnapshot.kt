@@ -1,0 +1,211 @@
+package com.example.routewise.data
+
+import android.content.Context
+import com.example.routewise.routing.MetroEdge
+import com.example.routewise.routing.MetroGraph
+import com.example.routewise.routing.MetroState
+import com.example.routewise.routing.ServicePattern
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+
+data class TehranMetroStation(
+    val id: String,
+    val nameFa: String,
+    val nameEn: String?,
+    val status: String,
+)
+
+data class TehranMetroLine(
+    val id: String,
+    val code: String,
+    val nameFa: String,
+    val nameEn: String?,
+    val colorHex: String?,
+)
+
+data class TehranMetroSnapshot(
+    val version: String,
+    val generatedAt: String,
+    val stations: Map<String, TehranMetroStation>,
+    val lines: Map<String, TehranMetroLine>,
+    val graph: MetroGraph,
+) {
+    fun searchStations(query: String): List<TehranMetroStation> {
+        val needle = normalizeStationSearch(query)
+        if (needle.isEmpty()) return emptyList()
+        val routableStationIds = graph.states.map(MetroState::stationId).toSet()
+        return stations.values.asSequence()
+            .filter { it.id in routableStationIds }
+            .filter { station ->
+                listOfNotNull(station.nameFa, station.nameEn).any {
+                    normalizeStationSearch(it).contains(needle)
+                }
+            }
+            .sortedWith(
+                compareBy<TehranMetroStation>(
+                    { station -> if (listOfNotNull(station.nameFa, station.nameEn).any { normalizeStationSearch(it).startsWith(needle) }) 0 else 1 },
+                    { station -> normalizeStationSearch(station.nameEn.orEmpty()) },
+                )
+            )
+            .toList()
+    }
+}
+
+/** Loads the pinned, bundled community snapshot. The source is mapped data, not a live feed. */
+object TehranMetroSnapshotReader {
+    fun read(context: Context): TehranMetroSnapshot {
+        val meta = context.readMetroJson("metro/tehran/meta.json").asJsonObject
+        val sourceLines = context.readMetroJson("metro/tehran/lines.json").asJsonArray
+        val sourceStations = context.readMetroJson("metro/tehran/stations.json").asJsonArray
+        val sourceGraph = context.readMetroJson("metro/tehran/graph.json").asJsonObject
+
+        val stations = sourceStations.map(JsonElement::getAsJsonObject).associate { station ->
+            val names = station.getAsJsonObject("names")
+            val id = station.requiredString("id")
+            id to TehranMetroStation(
+                id = id,
+                nameFa = names.requiredString("fa"),
+                nameEn = names.optionalString("en"),
+                status = station.requiredString("status"),
+            )
+        }
+        require(stations.size == sourceStations.size()) { "Duplicate station IDs in metro snapshot" }
+
+        val lines = sourceLines.map(JsonElement::getAsJsonObject).associate { line ->
+            val names = line.getAsJsonObject("names")
+            val id = line.requiredString("id")
+            id to TehranMetroLine(
+                id = id,
+                code = line.requiredString("code"),
+                nameFa = names.requiredString("fa"),
+                nameEn = names.optionalString("en"),
+                colorHex = line.optionalString("color"),
+            )
+        }
+        require(lines.size == sourceLines.size()) { "Duplicate line IDs in metro snapshot" }
+
+        val segmentsByRoutePair = sourceGraph.getAsJsonArray("segments")
+            .map(JsonElement::getAsJsonObject)
+            .associateBy { segment ->
+                Triple(
+                    segment.requiredString("routeId"),
+                    segment.requiredString("from"),
+                    segment.requiredString("to"),
+                )
+            }
+        val graphPatterns = mutableListOf<ServicePattern>()
+        val routeForPattern = mutableMapOf<String, String>()
+        val graphEdges = mutableListOf<MetroEdge>()
+
+        sourceGraph.getAsJsonArray("routes").map(JsonElement::getAsJsonObject).forEach { route ->
+            val routeId = route.requiredString("id")
+            val lineId = route.requiredString("lineId")
+            require(lineId in lines) { "Unknown line '$lineId' in metro snapshot" }
+            val stops = route.getAsJsonArray("stops").map(JsonElement::getAsJsonObject)
+            val runs = mutableListOf<List<String>>()
+            var currentRun = mutableListOf<String>()
+
+            fun finishRun() {
+                if (currentRun.size >= 2) runs += currentRun.toList()
+                currentRun = mutableListOf()
+            }
+
+            stops.forEachIndexed { index, stop ->
+                val stationId = stop.requiredString("stationId")
+                val stationIsOperational = stop.optionalString("status") == "operational" &&
+                    stations[stationId]?.status == "operational"
+                if (!stationIsOperational) {
+                    finishRun()
+                } else if (currentRun.isEmpty()) {
+                    currentRun += stationId
+                } else {
+                    val segment = segmentsByRoutePair[Triple(routeId, currentRun.last(), stationId)]
+                    if (segment?.optionalString("status") == "operational") {
+                        currentRun += stationId
+                    } else {
+                        finishRun()
+                        currentRun += stationId
+                    }
+                }
+                if (index == stops.lastIndex) finishRun()
+            }
+
+            runs.forEachIndexed { runIndex, stationIds ->
+                val forwardId = "$routeId:active-$runIndex:forward"
+                val reverseId = "$routeId:active-$runIndex:reverse"
+                val forward = ServicePattern(forwardId, lineId, "forward", stationIds)
+                val reverse = ServicePattern(reverseId, lineId, "reverse", stationIds.reversed())
+                graphPatterns += forward
+                graphPatterns += reverse
+                routeForPattern[forwardId] = routeId
+                routeForPattern[reverseId] = routeId
+                addRides(graphEdges, forward)
+                addRides(graphEdges, reverse)
+            }
+        }
+
+        val patternsAtStation = graphPatterns
+            .flatMap { pattern -> pattern.stationIds.map { it to pattern } }
+            .groupBy({ it.first }, { it.second })
+        patternsAtStation.forEach { (stationId, patterns) ->
+            for (firstIndex in patterns.indices) {
+                for (secondIndex in firstIndex + 1 until patterns.size) {
+                    val first = patterns[firstIndex]
+                    val second = patterns[secondIndex]
+                    if (routeForPattern[first.id] == routeForPattern[second.id]) continue
+                    graphEdges += MetroEdge.Transfer(
+                        from = MetroState(stationId, first.id),
+                        to = MetroState(stationId, second.id),
+                        durationSeconds = null,
+                        searchCost = 2,
+                    )
+                    graphEdges += MetroEdge.Transfer(
+                        from = MetroState(stationId, second.id),
+                        to = MetroState(stationId, first.id),
+                        durationSeconds = null,
+                        searchCost = 2,
+                    )
+                }
+            }
+        }
+
+        val snapshot = TehranMetroSnapshot(
+            version = meta.requiredString("datasetVersion"),
+            generatedAt = meta.requiredString("generatedAt"),
+            stations = stations,
+            lines = lines,
+            graph = MetroGraph(graphPatterns, graphEdges.distinctBy { it.from to it.to }),
+        )
+        require(snapshot.graph.patterns.isNotEmpty()) { "Metro snapshot has no routable patterns" }
+        return snapshot
+    }
+
+    private fun addRides(edges: MutableList<MetroEdge>, pattern: ServicePattern) {
+        pattern.stationIds.zipWithNext().forEach { (from, to) ->
+            edges += MetroEdge.Ride(
+                from = MetroState(from, pattern.id),
+                to = MetroState(to, pattern.id),
+                durationSeconds = null,
+                searchCost = 1,
+            )
+        }
+    }
+}
+
+private fun Context.readMetroJson(path: String): JsonElement =
+    assets.open(path).bufferedReader(Charsets.UTF_8).use { JsonParser.parseReader(it) }
+
+private fun JsonObject.requiredString(name: String): String {
+    val value = get(name)
+    require(value != null && value.isJsonPrimitive && value.asJsonPrimitive.isString) {
+        "Missing string field '$name' in metro snapshot"
+    }
+    return value.asString
+}
+
+private fun JsonObject.optionalString(name: String): String? {
+    val value = get(name) ?: return null
+    return if (value.isJsonNull) null else value.asString
+}
+

@@ -1,6 +1,6 @@
 # RouteWise
 
-RouteWise is an early Android prototype for planning journeys in Tehran using walking and the metro. The intended experience is to help a traveler choose an origin and destination, compare practical journeys, and understand the walking, train and transfer portions of a trip.
+RouteWise now provides offline, metro-only station-to-station routing for Tehran using a bundled community network snapshot. It can show mapped stop sequences and line changes; it does not yet plan the walking portions of a full trip or provide live service information.
 
 ## Design brief
 
@@ -8,7 +8,7 @@ Design for someone navigating Tehran who needs a clear route from one place to a
 
 ### Suggested journey and screens
 
-The intended real-data experience includes these screens; the app currently offers a mapped station directory and a separate fictional route comparison:
+The app now has a station-search and metro-route flow. The larger multimodal experience remains a future step:
 
 1. **Plan a trip:** choose origin and destination, with a map or location search if available.
 2. **Compare routes:** show walking, metro and transfer information for available alternatives. Make missing or incomplete information visible.
@@ -19,20 +19,24 @@ Explore accessible typography, contrast, touch targets and clear non-color cues 
 
 ## Current state and constraints
 
-- The app launches a searchable directory of 148 mapped Tehran and Karaj station candidates and their recorded entrances from the 2026-12-23 OSM snapshot. It does not provide real origin selection, a map, or a connected walking-routing service. A separately labeled fictional route demo remains available.
-- The prototype can select candidate stations based on supplied walking results and evaluate directed metro paths, including transfers. Its data and outputs are suitable for development fixtures only.
-- The user reviewed the mapped entrances; exact source observations, current access, service and timing remain incomplete. Station names and entrance associations are candidates, not guarantees of current operation. Walking routes, accessibility and provider availability also need verification. Do not present fixture routes as real directions.
-- The demo does not provide complete journey times or fastest-route comparisons because its waiting times are unknown; it does not invent estimates.
-- MapLibre, map styles and pedestrian routing services are research candidates, not established integrations. See [the feasibility study](docs/FEASIBILITY.md) for evidence and outstanding checks.
+- The app launches an offline Tehran metro planner with searchable origin and destination fields and mapped route alternatives. It shows station sequences, line changes, stop counts and transfer counts.
+- The planner bundles a community snapshot with 151 station records, 7 lines, 9 ordered route records and 163 segments. Metto Data reports dataset version `2026.10.22`, generated at `2026-09-11T14:35:21.093Z`. The app uses only source-marked operational stops and segments. These labels are not operator-verified.
+- Line changes are inferred where distinct route records reuse the same station ID. Transfer times are unknown. The planner has no live departures, operating hours, closure updates, walk-up access, walking routes or journey-time estimates.
+- The separate 2026-12-23 OpenStreetMap station and entrance directory is still available, but its candidate identities and entrances are not reconciled with the metro snapshot and are not used by routing.
+- This is a real-data metro topology MVP, not a production-ready or complete journey planner. Current service, topology completeness, transfer usability, station access, and dataset freshness still need operator or ground-truth validation. See [the metro dataset provenance](docs/data/tehran-metro-community-snapshot/README.md) and [feasibility study](docs/FEASIBILITY.md).
 
 ## Handoff decisions
 
-Please propose the core trip-planning flow, route comparison and detail screens, key states, and a reusable visual system. Identify assumptions and questions for the product team, especially language, map interaction, location permissions, accessibility information and which route attributes matter most. Realistic sample content should be clearly labeled as illustrative.
+Next product work should validate the community metro snapshot against current operator information, reconcile metro and OpenStreetMap station identities, and select a permitted walking provider. Keep unsupported times and access information unknown until verified.
 
 ## Project notes
 
-The project has one Android module (`:app`), uses Kotlin for its routing logic, and targets Android API 28 and above. Open the project in Android Studio and sync Gradle, or run `./gradlew :app:assembleDebug :app:testDebugUnitTest` to build and test. The station directory and launchable demo are not a real journey planner. Routing logic is under `app/src/main/java/com/example/routewise/routing/`, with corresponding unit tests under `app/src/test/`.
+The project has one Android module (`:app`), uses Kotlin for its routing logic, and targets Android API 28 and above. Open the project in Android Studio and sync Gradle, or run `./gradlew :app:assembleDebug :app:testDebugUnitTest` to build and test. Routing logic is under `app/src/main/java/com/example/routewise/routing/`; the metro snapshot loader is under `app/src/main/java/com/example/routewise/data/`. Tests remain under `app/src/test/`.
 
+
+## Metro network data
+
+The bundled metro graph is pinned to Metto Data commit `89c3d8126a94a4e3e453314fbe5c9abfc87cca52` and licensed under ODbL 1.0. See [the full provenance and app interpretation](docs/data/tehran-metro-community-snapshot/README.md). The bundled machine-readable JSON files are under `app/src/main/assets/metro/tehran/`.
 
 ## Station directory data
 
