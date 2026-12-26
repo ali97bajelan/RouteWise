@@ -2,24 +2,17 @@ package com.example.routewise.routing
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URI
-import java.net.URL
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
 enum class WalkingHttpMethod { GET, POST }
@@ -44,52 +37,6 @@ interface WalkingHttpTransport {
 }
 
 class WalkingResponseTooLargeException : IOException("Provider response exceeded the configured limit")
-
-/** Uses a blocking platform connection only on Dispatchers.IO and disconnects it on cancellation. */
-class UrlConnectionWalkingHttpTransport : WalkingHttpTransport {
-    override suspend fun execute(request: WalkingHttpRequest): WalkingHttpResponse = withContext(Dispatchers.IO) {
-        val connection = URL(request.url).openConnection() as HttpURLConnection
-        val job = currentCoroutineContext().job
-        val cancellation = job.invokeOnCompletion { cause ->
-            if (cause is CancellationException) connection.disconnect()
-        }
-        try {
-            connection.requestMethod = request.method.name
-            connection.connectTimeout = request.timeoutMillis
-            connection.readTimeout = request.timeoutMillis
-            request.headers.forEach(connection::setRequestProperty)
-            if (request.method == WalkingHttpMethod.POST) {
-                connection.doOutput = true
-                connection.outputStream.use { output -> output.write(request.body.toByteArray(Charsets.UTF_8)) }
-            }
-            val status = connection.responseCode
-            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-            val body = stream?.use { input ->
-                val output = ByteArrayOutputStream()
-                val buffer = ByteArray(8 * 1024)
-                var total = 0
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    total += count
-                    if (total > request.maxResponseBytes) throw WalkingResponseTooLargeException()
-                    output.write(buffer, 0, count)
-                }
-                output.toString(Charsets.UTF_8.name())
-            }.orEmpty()
-            val headers = connection.headerFields
-                .filterKeys { it != null }
-                .mapKeys { it.key.orEmpty() }
-                .mapValues { it.value?.firstOrNull().orEmpty() }
-            WalkingHttpResponse(status, headers, body)
-        } catch (error: SocketTimeoutException) {
-            throw error
-        } finally {
-            cancellation.dispose()
-            connection.disconnect()
-        }
-    }
-}
 
 interface ProviderClock {
     fun nowMillis(): Long
@@ -144,7 +91,7 @@ data class ValhallaWalkingProviderConfig(
  */
 class ValhallaWalkingProvider(
     private val config: ValhallaWalkingProviderConfig,
-    private val transport: WalkingHttpTransport = UrlConnectionWalkingHttpTransport(),
+    private val transport: WalkingHttpTransport = OkHttpWalkingHttpTransport(),
     private val clock: ProviderClock = SystemProviderClock,
 ) : WalkingProvider {
     private val permits = Semaphore(config.maxConcurrentRequests)

@@ -17,7 +17,7 @@ import kotlinx.coroutines.withTimeout
  * not a production availability commitment.
  */
 class OsrmWalkingProvider(
-    private val transport: WalkingHttpTransport = UrlConnectionWalkingHttpTransport(),
+    private val transport: WalkingHttpTransport = OkHttpWalkingHttpTransport(),
     clock: ProviderClock = SystemProviderClock,
 ) : WalkingProvider {
     private val requestMutex = Mutex()
