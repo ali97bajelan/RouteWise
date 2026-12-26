@@ -102,7 +102,7 @@ private sealed interface MetroSnapshotUiState {
 }
 
 @Composable
-fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
+fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val english = LocalConfiguration.current.locales[0].language == "en"
@@ -238,8 +238,13 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit) {
                         Text("ROUTEWISE", style = MaterialTheme.typography.titleLarge)
                         Text(stringResource(R.string.metro_planner_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(onClick = onBrowseStations, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.metro_browse_directory))
+                    Column(horizontalAlignment = Alignment.End) {
+                        TextButton(onClick = onSettings, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.settings_title))
+                        }
+                        TextButton(onClick = onBrowseStations, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.metro_browse_directory))
+                        }
                     }
                 }
             }

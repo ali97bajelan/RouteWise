@@ -176,4 +176,11 @@
     <string name="timetable_arrival">زمان تقریبی رسیدن: %1$s</string>
     <string name="timetable_walking_unknown">زمان رسیدن به مقصد نامشخص است: زمان پیاده‌روی در دسترس نیست.</string>
     <string name="timetable_unavailable">زمان رسیدن برنامه‌ای برای این مسیر یا ساعت در دسترس نیست.</string>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_theme">پوسته</string>
+    <string name="settings_system">پیش‌فرض دستگاه</string>
+    <string name="settings_light">روشن</string>
+    <string name="settings_dark">تیره</string>
+    <string name="settings_done">انجام شد</string>
 </resources>

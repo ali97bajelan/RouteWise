@@ -1,6 +1,23 @@
 package com.example.routewise.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
@@ -67,17 +84,70 @@ private val AppTypography = Typography(
 
 @Composable
 fun RouteWiseApp() {
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE) }
+    var theme by remember { mutableStateOf(preferences.getString("theme", "system") ?: "system") }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0]
     val direction = if (locale.language == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
-        MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors, typography = AppTypography) {
+        MaterialTheme(colorScheme = if (theme == "dark" || (theme == "system" && isSystemInDarkTheme())) DarkColors else LightColors, typography = AppTypography) {
             var showStationDirectory by rememberSaveable { mutableStateOf(false) }
             if (showStationDirectory) {
                 BackHandler { showStationDirectory = false }
                 StationDirectoryScreen(onBack = { showStationDirectory = false })
             } else {
-                TehranMetroPlannerScreen(onBrowseStations = { showStationDirectory = true })
+                TehranMetroPlannerScreen(
+                    onBrowseStations = { showStationDirectory = true },
+                    onSettings = { showSettings = true },
+                )
+            }
+            if (showSettings) {
+                SettingsDialog(
+                    theme = theme,
+                    language = AppCompatDelegate.getApplicationLocales().toLanguageTags(),
+                    onTheme = {
+                        theme = it
+                        preferences.edit().putString("theme", it).apply()
+                    },
+                    onLanguage = { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(it)) },
+                    onDismiss = { showSettings = false },
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun SettingsDialog(theme: String, language: String, onTheme: (String) -> Unit, onLanguage: (String) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleMedium)
+                SettingOption(stringResource(R.string.settings_system), language.isEmpty()) { onLanguage("") }
+                SettingOption("فارسی", language.startsWith("fa")) { onLanguage("fa") }
+                SettingOption("English", language.startsWith("en")) { onLanguage("en") }
+                Spacer(Modifier.height(16.dp))
+                Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleMedium)
+                SettingOption(stringResource(R.string.settings_system), theme == "system") { onTheme("system") }
+                SettingOption(stringResource(R.string.settings_light), theme == "light") { onTheme("light") }
+                SettingOption(stringResource(R.string.settings_dark), theme == "dark") { onTheme("dark") }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_done)) } },
+    )
+}
+
+@Composable
+private fun SettingOption(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
