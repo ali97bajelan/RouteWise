@@ -108,6 +108,10 @@
     <string name="metro_source_license">ODbL terms</string>
     <string name="metro_route_option">Option %1$d</string>
     <string name="metro_route_counts">%1$d stops · %2$d transfers</string>
+    <string name="metro_walking_time">Estimated walking: %1$d min</string>
+    <string name="metro_walking_time_unknown">Estimated walking time unavailable</string>
+    <string name="metro_effort_score">Comparison score: %1$d min (includes proxy metro costs)</string>
+    <string name="metro_effort_score_unknown">Comparison score unavailable: walking time unknown</string>
     <string name="metro_ride_step">Ride line %1$s</string>
     <string name="metro_transfer_step">At %1$s, change from line %2$s to line %3$s</string>
     <string name="route_total_walking">~%1$s walking</string>
@@ -167,7 +171,7 @@
     <string name="metro_sort_estimated">Estimated effort</string>
     <string name="metro_sort_walking">Least walking time</string>
     <string name="metro_sort_transfers">Fewest transfers</string>
-    <string name="metro_sort_scope">Ordering compares the options shown, not every possible route. Estimated effort uses proxy metro costs, not train times.</string>
+    <string name="metro_sort_scope">Ordering compares the options shown, not every possible route. Estimated effort uses proxy metro costs, not train times. Displayed minutes are rounded up; ordering uses unrounded values.</string>
     <string name="metro_order_single">Only one option was found, so there is no comparison.</string>
     <string name="metro_order_walking_unavailable">Walking estimates are unavailable for all displayed options, so this order cannot compare them by walking time.</string>
     <string name="metro_order_effort_unavailable">Walking estimates are unavailable for all displayed options. Their order uses proxy metro costs instead.</string>

@@ -108,6 +108,10 @@
     <string name="metro_source_license">شرایط مجوز ODbL</string>
     <string name="metro_route_option">گزینهٔ %1$d</string>
     <string name="metro_route_counts">%1$d توقف · %2$d تعویض</string>
+    <string name="metro_walking_time">زمان برآوردی پیاده‌روی: %1$d دقیقه</string>
+    <string name="metro_walking_time_unknown">زمان برآوردی پیاده‌روی در دسترس نیست</string>
+    <string name="metro_effort_score">امتیاز مقایسه: %1$d دقیقه (شامل هزینهٔ تخمینی مترو)</string>
+    <string name="metro_effort_score_unknown">امتیاز مقایسه در دسترس نیست: زمان پیاده‌روی نامشخص است</string>
     <string name="metro_ride_step">سفر با خط %1$s</string>
     <string name="metro_transfer_step">در %1$s، از خط %2$s به خط %3$s تعویض کنید</string>
     <string name="route_total_walking">حدود %1$s پیاده‌روی</string>
@@ -174,7 +178,7 @@
     <string name="metro_sort_estimated">هزینهٔ برآوردی</string>
     <string name="metro_sort_walking">کمترین زمان پیاده‌روی</string>
     <string name="metro_sort_transfers">کمترین تعویض</string>
-    <string name="metro_sort_scope">ترتیب فقط گزینه‌های نمایش‌داده‌شده را مقایسه می‌کند، نه همهٔ مسیرهای ممکن را. هزینهٔ مترو تخمینی و جایگزین زمان قطار است.</string>
+    <string name="metro_sort_scope">ترتیب فقط گزینه‌های نمایش‌داده‌شده را مقایسه می‌کند، نه همهٔ مسیرهای ممکن را. هزینهٔ مترو تخمینی و جایگزین زمان قطار است. دقیقه‌های نمایش‌داده‌شده رو به بالا گرد می‌شوند؛ ترتیب از مقدار دقیق استفاده می‌کند.</string>
     <string name="metro_order_single">فقط یک گزینه پیدا شد؛ مقایسه‌ای انجام نشده است.</string>
     <string name="metro_order_walking_unavailable">برآورد پیاده‌روی برای هیچ‌یک از گزینه‌های نمایش‌داده‌شده در دسترس نیست؛ بنابراین مقایسه بر اساس زمان پیاده‌روی ممکن نیست.</string>
     <string name="metro_order_effort_unavailable">برآورد پیاده‌روی برای هیچ‌یک از گزینه‌های نمایش‌داده‌شده در دسترس نیست. ترتیب آن‌ها بر پایهٔ هزینهٔ تخمینی مترو است.</string>

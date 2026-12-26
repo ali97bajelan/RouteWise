@@ -940,6 +940,20 @@ private fun MetroRouteCard(
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Text(
+                    journey.walkingSeconds?.let { seconds ->
+                        stringResource(R.string.metro_walking_time, ceil(seconds / 60.0).toInt())
+                    } ?: stringResource(R.string.metro_walking_time_unknown),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    journey.rankingSeconds?.let { seconds ->
+                        stringResource(R.string.metro_effort_score, ceil(seconds / 60.0).toInt())
+                    } ?: stringResource(R.string.metro_effort_score_unknown),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 val walking = journey.walkingMeters
                 if (walking == null || walking.roundToInt() > 0) {
                     Text(
