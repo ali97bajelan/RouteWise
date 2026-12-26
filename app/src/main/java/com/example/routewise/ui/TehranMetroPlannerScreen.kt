@@ -72,6 +72,8 @@ import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.LocationJourneyPlanner
 import com.example.routewise.routing.LocationJourneyOrder
+import com.example.routewise.routing.LocationOrderExplanation
+import com.example.routewise.routing.explainLocationOrder
 import com.example.routewise.routing.orderLocationJourneys
 import com.example.routewise.routing.MINUTES_PER_METRO_STOP
 import com.example.routewise.routing.MINUTES_PER_METRO_TRANSFER
@@ -467,6 +469,27 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onSettings: () -> Uni
                                     }
                                 }
                                 Text(stringResource(R.string.metro_sort_scope), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                val explanation = explainLocationOrder(orderedJourneys, routeOrder)
+                                val explanationText = when (explanation) {
+                                    LocationOrderExplanation.SINGLE_OPTION -> R.string.metro_order_single
+                                    LocationOrderExplanation.WALKING_UNAVAILABLE -> if (routeOrder == LocationJourneyOrder.ESTIMATED_EFFORT) {
+                                        R.string.metro_order_effort_unavailable
+                                    } else {
+                                        R.string.metro_order_walking_unavailable
+                                    }
+                                    LocationOrderExplanation.LEADER, LocationOrderExplanation.TIED_LEADER -> when (routeOrder) {
+                                        LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_order_effort_leader
+                                        LocationJourneyOrder.LEAST_WALKING -> R.string.metro_order_walking_leader
+                                        LocationJourneyOrder.FEWEST_TRANSFERS -> R.string.metro_order_transfers_leader
+                                    }
+                                    null -> null
+                                }
+                                if (explanationText != null) {
+                                    Text(stringResource(explanationText), style = MaterialTheme.typography.bodyMedium)
+                                }
+                                if (explanation == LocationOrderExplanation.TIED_LEADER) {
+                                    Text(stringResource(R.string.metro_order_tied), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                             }
                         }
                     }

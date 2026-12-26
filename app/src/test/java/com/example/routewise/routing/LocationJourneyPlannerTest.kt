@@ -75,6 +75,12 @@ class LocationJourneyPlannerTest {
         )
         assertTrue(byWalking.takeLast(3).all { it.walkingSeconds == null })
         assertEquals(result.journeys, orderLocationJourneys(result.journeys, LocationJourneyOrder.ESTIMATED_EFFORT))
+        assertEquals(LocationOrderExplanation.LEADER, explainLocationOrder(result.journeys, LocationJourneyOrder.ESTIMATED_EFFORT))
+        assertEquals(LocationOrderExplanation.TIED_LEADER, explainLocationOrder(
+            orderLocationJourneys(result.journeys, LocationJourneyOrder.FEWEST_TRANSFERS), LocationJourneyOrder.FEWEST_TRANSFERS,
+        ))
+        assertEquals(LocationOrderExplanation.SINGLE_OPTION, explainLocationOrder(result.journeys.take(1), LocationJourneyOrder.LEAST_WALKING))
+        assertNull(explainLocationOrder(emptyList(), LocationJourneyOrder.LEAST_WALKING))
         assertEquals(6, requests.size)
     }
 
@@ -135,6 +141,8 @@ class LocationJourneyPlannerTest {
         assertEquals(2, result.journeys.size)
         assertTrue(result.hasIncompleteWalking)
         assertTrue(result.journeys.all { it.access == null && it.egress == null && it.walkingMeters == null })
+        assertEquals(LocationOrderExplanation.WALKING_UNAVAILABLE, explainLocationOrder(result.journeys, LocationJourneyOrder.ESTIMATED_EFFORT))
+        assertEquals(LocationOrderExplanation.WALKING_UNAVAILABLE, explainLocationOrder(result.journeys, LocationJourneyOrder.LEAST_WALKING))
     }
 
     @Test fun aTransferCostsFourRideStopsInTheRouteRanking() = runBlocking {

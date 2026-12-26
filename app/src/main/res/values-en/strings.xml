@@ -166,6 +166,13 @@
     <string name="metro_sort_walking">Least walking time</string>
     <string name="metro_sort_transfers">Fewest transfers</string>
     <string name="metro_sort_scope">Ordering compares the options shown, not every possible route. Estimated effort uses proxy metro costs, not train times.</string>
+    <string name="metro_order_single">Only one option was found, so there is no comparison.</string>
+    <string name="metro_order_walking_unavailable">Walking estimates are unavailable for all displayed options, so this order cannot compare them by walking time.</string>
+    <string name="metro_order_effort_unavailable">Walking estimates are unavailable for all displayed options. Their order uses proxy metro costs instead.</string>
+    <string name="metro_order_effort_leader">The first option has the lowest estimated effort among the options shown.</string>
+    <string name="metro_order_walking_leader">The first option has the shortest estimated walking time among the options shown.</string>
+    <string name="metro_order_transfers_leader">The first option has the fewest transfers among the options shown.</string>
+    <string name="metro_order_tied">Another option has the same value for this ordering.</string>
     <string name="metro_walking_unknown">Walking distance unavailable</string>
     <string name="walking_no_mapped_entrance">No matched entrance in the bundled map.</string>
     <string name="timetable_departure">Leave at (Tehran time)</string>

@@ -173,6 +173,13 @@
     <string name="metro_sort_walking">کمترین زمان پیاده‌روی</string>
     <string name="metro_sort_transfers">کمترین تعویض</string>
     <string name="metro_sort_scope">ترتیب فقط گزینه‌های نمایش‌داده‌شده را مقایسه می‌کند، نه همهٔ مسیرهای ممکن را. هزینهٔ مترو تخمینی و جایگزین زمان قطار است.</string>
+    <string name="metro_order_single">فقط یک گزینه پیدا شد؛ مقایسه‌ای انجام نشده است.</string>
+    <string name="metro_order_walking_unavailable">برآورد پیاده‌روی برای هیچ‌یک از گزینه‌های نمایش‌داده‌شده در دسترس نیست؛ بنابراین مقایسه بر اساس زمان پیاده‌روی ممکن نیست.</string>
+    <string name="metro_order_effort_unavailable">برآورد پیاده‌روی برای هیچ‌یک از گزینه‌های نمایش‌داده‌شده در دسترس نیست. ترتیب آن‌ها بر پایهٔ هزینهٔ تخمینی مترو است.</string>
+    <string name="metro_order_effort_leader">گزینهٔ اول کمترین هزینهٔ برآوردی را در میان گزینه‌های نمایش‌داده‌شده دارد.</string>
+    <string name="metro_order_walking_leader">گزینهٔ اول کمترین زمان برآوردی پیاده‌روی را در میان گزینه‌های نمایش‌داده‌شده دارد.</string>
+    <string name="metro_order_transfers_leader">گزینهٔ اول کمترین تعویض را در میان گزینه‌های نمایش‌داده‌شده دارد.</string>
+    <string name="metro_order_tied">گزینهٔ دیگری در این معیار مقدار برابر دارد.</string>
     <string name="metro_walking_unknown">مسافت پیاده‌روی نامشخص</string>
     <string name="walking_no_mapped_entrance">ورودی تطبیق‌یافته‌ای در نقشهٔ همراه برنامه وجود ندارد.</string>
     <string name="timetable_departure">زمان حرکت (به وقت تهران)</string>

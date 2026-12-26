@@ -44,6 +44,28 @@ internal fun orderLocationJourneys(
     LocationJourneyOrder.FEWEST_TRANSFERS -> journeys.sortedBy { it.metro.transfers }
 }
 
+internal enum class LocationOrderExplanation { SINGLE_OPTION, LEADER, TIED_LEADER, WALKING_UNAVAILABLE }
+
+/** Describes the first option in an already ordered, bounded result set. */
+internal fun explainLocationOrder(
+    journeys: List<LocationJourney>,
+    order: LocationJourneyOrder,
+): LocationOrderExplanation? {
+    val first = journeys.firstOrNull() ?: return null
+    if (journeys.size == 1) return LocationOrderExplanation.SINGLE_OPTION
+    val value: (LocationJourney) -> Double? = when (order) {
+        LocationJourneyOrder.ESTIMATED_EFFORT -> { journey -> journey.rankingSeconds }
+        LocationJourneyOrder.LEAST_WALKING -> { journey -> journey.walkingSeconds }
+        LocationJourneyOrder.FEWEST_TRANSFERS -> { journey -> journey.metro.transfers.toDouble() }
+    }
+    val leaderValue = value(first) ?: return LocationOrderExplanation.WALKING_UNAVAILABLE
+    return if (journeys.drop(1).any { value(it) == leaderValue }) {
+        LocationOrderExplanation.TIED_LEADER
+    } else {
+        LocationOrderExplanation.LEADER
+    }
+}
+
 internal class LocationJourneyPlanner(
     private val walkingProvider: WalkingProvider,
     private val metroRoute: (String, String, Int) -> MetroRouter.Result,
