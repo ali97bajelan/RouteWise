@@ -96,27 +96,30 @@ fun RouteWiseApp() {
         MaterialTheme(colorScheme = if (theme == "dark" || (theme == "system" && isSystemInDarkTheme())) DarkColors else LightColors, typography = AppTypography) {
             var showStationDirectory by rememberSaveable { mutableStateOf(false) }
             var showSavedJourneys by rememberSaveable { mutableStateOf(false) }
-            if (showStationDirectory) {
-                BackHandler { showStationDirectory = false }
-                StationDirectoryScreen(onBack = { showStationDirectory = false })
-            } else {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier.fillMaxSize().then(
-                            if (showSavedJourneys) Modifier.clearAndSetSemantics { } else Modifier,
-                        ),
-                    ) {
-                        TehranMetroPlannerScreen(
-                            onBrowseStations = { showStationDirectory = true },
-                            onBrowseSavedJourneys = { showSavedJourneys = true },
-                            onSettings = { showSettings = true },
-                        )
+            val showingSecondaryScreen = showStationDirectory || showSavedJourneys
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier.fillMaxSize().then(
+                        if (showingSecondaryScreen) Modifier.clearAndSetSemantics { } else Modifier,
+                    ),
+                ) {
+                    TehranMetroPlannerScreen(
+                        onBrowseStations = { showStationDirectory = true },
+                        onBrowseSavedJourneys = { showSavedJourneys = true },
+                        onSettings = { showSettings = true },
+                    )
+                }
+                if (showingSecondaryScreen) {
+                    BackHandler {
+                        showStationDirectory = false
+                        showSavedJourneys = false
                     }
-                    if (showSavedJourneys) {
-                        BackHandler { showSavedJourneys = false }
-                        Box(modifier = Modifier.fillMaxSize().pointerInput(Unit) {
-                            awaitPointerEventScope { while (true) awaitPointerEvent() }
-                        }) {
+                    Box(modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+                        awaitPointerEventScope { while (true) awaitPointerEvent() }
+                    }) {
+                        if (showStationDirectory) {
+                            StationDirectoryScreen(onBack = { showStationDirectory = false })
+                        } else {
                             SavedMetroJourneysScreen(onBack = { showSavedJourneys = false })
                         }
                     }
