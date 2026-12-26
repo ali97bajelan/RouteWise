@@ -555,6 +555,9 @@ private fun WalkingRoutesSummary(
     destinationStationName: String,
 ) {
     val uriHandler = LocalUriHandler.current
+    val showAccess = access.shouldDisplayWalkingLeg()
+    val showEgress = egress.shouldDisplayWalkingLeg()
+    if (!showAccess && !showEgress) return
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -565,14 +568,18 @@ private fun WalkingRoutesSummary(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.walking_routes_title), style = MaterialTheme.typography.titleMedium)
-            WalkingLegSummary(
-                label = stringResource(R.string.walking_access_title, originStationName),
-                result = access,
-            )
-            WalkingLegSummary(
-                label = stringResource(R.string.walking_egress_title, destinationStationName),
-                result = egress,
-            )
+            if (showAccess) {
+                WalkingLegSummary(
+                    label = stringResource(R.string.walking_access_title, originStationName),
+                    result = access,
+                )
+            }
+            if (showEgress) {
+                WalkingLegSummary(
+                    label = stringResource(R.string.walking_egress_title, destinationStationName),
+                    result = egress,
+                )
+            }
             Text(
                 stringResource(R.string.walking_snap_and_access_caveat),
                 style = MaterialTheme.typography.bodySmall,
@@ -605,6 +612,11 @@ private fun WalkingRoutesSummary(
         }
     }
 }
+
+private fun WalkingRouteResult?.shouldDisplayWalkingLeg(): Boolean =
+    this !is WalkingRouteResult.Success || route.hasVisibleWalkingDistance()
+
+private fun WalkingRoute.hasVisibleWalkingDistance(): Boolean = leg.distanceMeters.roundToInt() > 0
 
 @Composable
 private fun WalkingLegSummary(label: String, result: WalkingRouteResult?) {
@@ -795,19 +807,23 @@ private fun MetroRouteCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val walking = journey.walkingMeters
-                Text(
-                    if (walking == null) stringResource(R.string.metro_walking_unknown)
-                    else stringResource(R.string.route_total_walking, walkingDistanceLabel(walking)),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (walking == null || walking.roundToInt() > 0) {
+                    Text(
+                        if (walking == null) stringResource(R.string.metro_walking_unknown)
+                        else stringResource(R.string.route_total_walking, walkingDistanceLabel(walking)),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                journey.accessRoute?.let { WalkingLegChip(it, MaterialTheme.colorScheme.secondary) }
+                journey.accessRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let {
+                    WalkingLegChip(it, MaterialTheme.colorScheme.secondary)
+                }
                 steps.forEach { step ->
                     when (step) {
                         is MetroRouteStep.Ride -> {
@@ -818,7 +834,9 @@ private fun MetroRouteCard(
                         }
                     }
                 }
-                journey.egressRoute?.let { WalkingLegChip(it, MaterialTheme.colorScheme.primary) }
+                journey.egressRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let {
+                    WalkingLegChip(it, MaterialTheme.colorScheme.primary)
+                }
             }
 
             steps.filterIsInstance<MetroRouteStep.Ride>().forEach { ride ->
