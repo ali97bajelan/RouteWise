@@ -38,4 +38,22 @@
     <string name="ranking_weighted_metrics">Balanced comparison weighs: %1$s.</string>
     <string name="ranking_first">The first sample scores best in this comparison.</string>
     <string name="ranking_tied">The first sample shares its comparison score with another; ties are ordered consistently.</string>
+    <string name="directory_title">Tehran and Karaj metro stations</string>
+    <string name="directory_description">Explore mapped station candidates and entrance coordinates.</string>
+    <string name="directory_uncertainty">Map data is incomplete. Stations may be planned or closed, and entrance access may have changed. Journey planning is not yet available.</string>
+    <string name="open_demo">Open fictional route demo</string>
+    <string name="back_to_directory">Back to stations</string>
+    <string name="directory_search">Search stations</string>
+    <string name="directory_error">Could not load station data.</string>
+    <string name="directory_loading">Loading stations…</string>
+    <string name="directory_count">Stations shown: %1$d</string>
+    <string name="directory_source_date">Map snapshot: %1$s</string>
+    <string name="directory_empty">No matching stations.</string>
+    <string name="directory_aliases">Also known as: %1$s</string>
+    <string name="directory_show_entrances">Show entrances (%1$d)</string>
+    <string name="directory_hide_entrances">Hide entrances (%1$d)</string>
+    <string name="directory_no_entrance">No mapped entrance in this snapshot.</string>
+    <string name="directory_unnamed_entrance">Unnamed entrance</string>
+    <string name="directory_coordinates">Latitude, longitude: %1$s</string>
+    <string name="directory_view_osm">View station on OpenStreetMap</string>
 </resources>

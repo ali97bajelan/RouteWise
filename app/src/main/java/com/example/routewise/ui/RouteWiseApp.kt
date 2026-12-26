@@ -1,5 +1,6 @@
 package com.example.routewise.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -32,6 +33,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -106,13 +108,17 @@ fun RouteWiseApp() {
     val direction = if (locale.language == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors, typography = AppTypography) {
-            FixtureScreen()
+            var showDemo by rememberSaveable { mutableStateOf(false) }
+            if (showDemo) {
+                BackHandler { showDemo = false }
+                FixtureScreen(onBack = { showDemo = false })
+            } else StationDirectoryScreen(onShowDemo = { showDemo = true })
         }
     }
 }
 
 @Composable
-private fun FixtureScreen() {
+private fun FixtureScreen(onBack: () -> Unit) {
     val session = remember { FixtureNetwork.createSession() }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -123,7 +129,7 @@ private fun FixtureScreen() {
     val results = (ranking.result as? RankingResult.Available)?.candidates.orEmpty()
     val explanation = remember(ranking) { explainRanking(ranking.result) }
     LaunchedEffect(showResults) {
-        if (showResults) listState.scrollToItem(4)
+        if (showResults) listState.scrollToItem(5)
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -134,6 +140,7 @@ private fun FixtureScreen() {
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                item { TextButton(onClick = onBack) { Text(stringResource(R.string.back_to_directory)) } }
                 item {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("ROUTEWISE", fontFamily = Space, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 1.sp)
@@ -159,7 +166,7 @@ private fun FixtureScreen() {
                             Endpoint(label = stringResource(R.string.origin_label), value = stringResource(R.string.origin_name), color = MaterialTheme.colorScheme.secondary)
                             Endpoint(label = stringResource(R.string.destination_label), value = stringResource(R.string.destination_name), color = MaterialTheme.colorScheme.primary)
                             Button(onClick = {
-                                if (showResults) scope.launch { listState.scrollToItem(4) } else showResults = true
+                                if (showResults) scope.launch { listState.scrollToItem(5) } else showResults = true
                             }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                                 Text(stringResource(R.string.show_samples), style = MaterialTheme.typography.labelLarge)
                             }

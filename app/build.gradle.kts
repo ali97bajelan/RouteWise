@@ -28,6 +28,7 @@ android {
         }
     }
     sourceSets.getByName("test").resources.srcDir("../tools/fixtures")
+    sourceSets.getByName("test").resources.srcDir("src/main/assets")
     buildFeatures {
         compose = true
     }

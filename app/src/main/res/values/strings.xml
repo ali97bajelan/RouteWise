@@ -38,4 +38,22 @@
     <string name="ranking_weighted_metrics">مقایسهٔ متعادل به این معیارها وزن می‌دهد: %1$s.</string>
     <string name="ranking_first">مسیر نمونهٔ اول بهترین امتیاز را در این مقایسه دارد.</string>
     <string name="ranking_tied">امتیاز مسیر نمونهٔ اول با مسیر دیگری برابر است؛ ترتیب موارد برابر ثابت است.</string>
+    <string name="directory_title">ایستگاه‌های متروی تهران و کرج</string>
+    <string name="directory_description">ایستگاه‌های ثبت‌شده و مختصات ورودی‌های احتمالی را ببینید.</string>
+    <string name="directory_uncertainty">دادهٔ نقشه کامل نیست. بعضی ایستگاه‌ها ممکن است در حال ساخت یا بسته باشند و دسترسی ورودی‌ها تغییر کرده باشد. برنامه‌ریزی سفر هنوز در دسترس نیست.</string>
+    <string name="open_demo">نمایش مسیرهای نمونهٔ خیالی</string>
+    <string name="back_to_directory">بازگشت به ایستگاه‌ها</string>
+    <string name="directory_search">جست‌وجوی ایستگاه</string>
+    <string name="directory_error">دادهٔ ایستگاه‌ها بارگذاری نشد.</string>
+    <string name="directory_loading">در حال بارگذاری ایستگاه‌ها…</string>
+    <string name="directory_count">ایستگاه‌های نمایش‌داده‌شده: %1$d</string>
+    <string name="directory_source_date">تاریخ نسخهٔ نقشه: %1$s</string>
+    <string name="directory_empty">ایستگاهی پیدا نشد.</string>
+    <string name="directory_aliases">نام‌های دیگر: %1$s</string>
+    <string name="directory_show_entrances">نمایش ورودی‌ها (%1$d)</string>
+    <string name="directory_hide_entrances">پنهان‌کردن ورودی‌ها (%1$d)</string>
+    <string name="directory_no_entrance">در این نسخه ورودی ثبت نشده است.</string>
+    <string name="directory_unnamed_entrance">ورودی بدون نام</string>
+    <string name="directory_coordinates">عرض، طول جغرافیایی: %1$s</string>
+    <string name="directory_view_osm">نمایش ایستگاه در OpenStreetMap</string>
 </resources>

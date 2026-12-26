@@ -13,7 +13,7 @@ fun searchStations(stations: List<DatasetStation>, query: String): List<DatasetS
     }
 }
 
-private fun normalizeStationSearch(value: String): String = value
+internal fun normalizeStationSearch(value: String): String = value
     .lowercase(Locale.ROOT)
     .replace('ي', 'ی')
     .replace('ى', 'ی')

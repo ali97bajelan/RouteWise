@@ -1,0 +1,3046 @@
+{
+  "snapshot": "2026-12-23T21:21:27Z",
+  "attribution": "© OpenStreetMap contributors",
+  "licenseUrl": "https://www.openstreetmap.org/copyright",
+  "stations": [
+    {
+      "id": "node/10701601167",
+      "nameFa": "۴۵ متری گلشهر",
+      "nameEn": "Chehel-o-panj Metri Golshahr Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "14114242261",
+          "nameFa": "۴۵ متری گلشهر",
+          "nameEn": "Chehel-o-panj Metri Golshahr",
+          "latitude": 35.8372831,
+          "longitude": 50.9423348
+        }
+      ]
+    },
+    {
+      "id": "node/10701601168",
+      "nameFa": "چهارراه طالقانی",
+      "nameEn": "Ayatollah Taleghani Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "14114428289",
+          "nameFa": "هلال احمر",
+          "nameEn": "Helal Ahmar",
+          "latitude": 35.8225098,
+          "longitude": 50.9879793
+        }
+      ]
+    },
+    {
+      "id": "node/10746895093",
+      "nameFa": "کارگر",
+      "nameEn": "Karegar",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13229413414",
+          "nameFa": "کارگر",
+          "nameEn": "Kargar",
+          "latitude": 35.7149027,
+          "longitude": 51.3895369
+        }
+      ]
+    },
+    {
+      "id": "node/10760685493",
+      "nameFa": "میدان حضرت ولی عصر(عج)",
+      "nameEn": "Meydan-e Hazrat-e Vali-e Asr",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4174121393",
+          "nameFa": "شاهد",
+          "nameEn": "Shahed",
+          "latitude": 35.7122136,
+          "longitude": 51.4080607
+        },
+        {
+          "id": "4780665323",
+          "nameFa": "شهدای سازش",
+          "nameEn": "Shohada-ye Sazesh",
+          "latitude": 35.7112114,
+          "longitude": 51.407454
+        },
+        {
+          "id": "5078343294",
+          "nameFa": "کشاورز",
+          "nameEn": "Keshavarz",
+          "latitude": 35.7122344,
+          "longitude": 51.4068506
+        },
+        {
+          "id": "5108879548",
+          "nameFa": "ولیعصر جنوب",
+          "nameEn": "South Valiasr",
+          "latitude": 35.7111946,
+          "longitude": 51.4066757
+        }
+      ]
+    },
+    {
+      "id": "node/10861347776",
+      "nameFa": "علامه جعفری",
+      "nameEn": "Allameh Ja'fari",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "10969076750",
+          "nameFa": "علامه جعفری",
+          "nameEn": "Allameh Ja'fari",
+          "latitude": 35.7310792,
+          "longitude": 51.3072069
+        }
+      ]
+    },
+    {
+      "id": "node/11281445852",
+      "nameFa": "پالایشگاه",
+      "nameEn": "Palayeshgah",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13203121253",
+          "nameFa": "شرقی",
+          "nameEn": "East",
+          "latitude": 35.5596314,
+          "longitude": 51.3995348
+        },
+        {
+          "id": "5234402518",
+          "nameFa": "غربی",
+          "nameEn": "West",
+          "latitude": 35.559754,
+          "longitude": 51.3990953
+        }
+      ]
+    },
+    {
+      "id": "node/11417020371",
+      "nameFa": "مهدیه",
+      "nameEn": "Mahdiyeh Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11397331446",
+          "nameFa": "مولوی جنوب غربی",
+          "nameEn": "South West Molavi",
+          "latitude": 35.6670853,
+          "longitude": 51.3991727
+        },
+        {
+          "id": "11397336552",
+          "nameFa": "مولوی شمالی",
+          "nameEn": "North Molavi",
+          "latitude": 35.6672912,
+          "longitude": 51.3989528
+        },
+        {
+          "id": "13197446158",
+          "nameFa": "مولوی جنوب شرقی",
+          "nameEn": "South East Molavi",
+          "latitude": 35.6670635,
+          "longitude": 51.3995844
+        }
+      ]
+    },
+    {
+      "id": "node/11417054143",
+      "nameFa": "فرودگاه مهرآباد ترمینال‌های ۴ و ۶",
+      "nameEn": "Mehrabad Airport Terminals 4 & 6 Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11417054142",
+          "nameFa": "فرودگاه مهرآباد ترمینال‌های ۴ و ۶",
+          "nameEn": "Mehrabad Airport Terminals 4 & 6",
+          "latitude": 35.6885293,
+          "longitude": 51.3312333
+        }
+      ]
+    },
+    {
+      "id": "node/11417054161",
+      "nameFa": "فرودگاه مهرآباد ترمینال‌های ۱ و ۲",
+      "nameEn": "Mehrabad Airport Terminals 1 & 2 Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4558200196",
+          "nameFa": "فرودگاه مهرآباد ترمینال‌های ۱ و ۲",
+          "nameEn": "Mehrabad Airport Terminals 1 & 2",
+          "latitude": 35.692142,
+          "longitude": 51.3225685
+        }
+      ]
+    },
+    {
+      "id": "node/11528229167",
+      "nameFa": "رجایی‌شهر",
+      "nameEn": "Rajaei Shahr Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "14114542447",
+          "nameFa": "رجایی‌شهر",
+          "nameEn": "Rajaei Shahr",
+          "latitude": 35.8299115,
+          "longitude": 50.9656888
+        }
+      ]
+    },
+    {
+      "id": "node/11737927451",
+      "nameFa": "شهید فخری زاده",
+      "nameEn": "Shahid Fakhrizadeh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13275380467",
+          "nameFa": "شهید فخری زاده",
+          "nameEn": "Shahid Fakhrizadeh",
+          "latitude": 35.917937,
+          "longitude": 50.7912004
+        }
+      ]
+    },
+    {
+      "id": "node/11750922029",
+      "nameFa": "بسیج",
+      "nameEn": "Basij",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "5183499958",
+          "nameFa": "بسیج",
+          "nameEn": "Basij",
+          "latitude": 35.6665645,
+          "longitude": 51.4899239
+        },
+        {
+          "id": "8479037611",
+          "nameFa": "پارک بسیج",
+          "nameEn": "Basij park",
+          "latitude": 35.6674121,
+          "longitude": 51.4895605
+        }
+      ]
+    },
+    {
+      "id": "node/12157511978",
+      "nameFa": "برج میلاد تهران",
+      "nameEn": "Borj-e Milad-e Tehran",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11491058642",
+          "nameFa": "جنوب شرقی",
+          "nameEn": "southeast",
+          "latitude": 35.7468094,
+          "longitude": 51.3788599
+        },
+        {
+          "id": "4532784208",
+          "nameFa": "شمال غربی",
+          "nameEn": "northwest",
+          "latitude": 35.7477395,
+          "longitude": 51.3782405
+        }
+      ]
+    },
+    {
+      "id": "node/12659430599",
+      "nameFa": "میدان خراسان",
+      "nameEn": "Meydan-e Khorasan",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13229706156",
+          "nameFa": "میدان خراسان",
+          "nameEn": "Meydan-e Khorasan",
+          "latitude": 35.6640672,
+          "longitude": 51.4452946
+        }
+      ]
+    },
+    {
+      "id": "node/13202066659",
+      "nameFa": "فردوسی",
+      "nameEn": "Ferdowsi",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "2203911488",
+          "nameFa": "جنوب غربی",
+          "nameEn": "southwest",
+          "latitude": 35.7011482,
+          "longitude": 51.4185869
+        },
+        {
+          "id": "2203911616",
+          "nameFa": "شمال غربی",
+          "nameEn": "northwest",
+          "latitude": 35.70177,
+          "longitude": 51.4185722
+        },
+        {
+          "id": "2203911624",
+          "nameFa": "شمال شرقی",
+          "nameEn": "Northeast",
+          "latitude": 35.7017714,
+          "longitude": 51.4196483
+        }
+      ]
+    },
+    {
+      "id": "node/13230283736",
+      "nameFa": "شهید آرمان علی وردی",
+      "nameEn": "Shahid Arman Aliverdi",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11263536546",
+          "nameFa": "آرمان علی وردی",
+          "nameEn": "Arman Aliverdi",
+          "latitude": 35.7707049,
+          "longitude": 51.2791997
+        }
+      ]
+    },
+    {
+      "id": "node/13230313218",
+      "nameFa": "شهرک اکباتان",
+      "nameEn": "Sharak-e Ekbatan Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "14050905114",
+          "nameFa": "مگامال",
+          "nameEn": "Megamall",
+          "latitude": 35.7052234,
+          "longitude": 51.3081358
+        },
+        {
+          "id": "3010835326",
+          "nameFa": "شهید صارمی",
+          "nameEn": "Martyr Saremi",
+          "latitude": 35.7055197,
+          "longitude": 51.307469
+        }
+      ]
+    },
+    {
+      "id": "node/13279314257",
+      "nameFa": "مریم مقدس(س)",
+      "nameEn": "Maryam-e Moghaddas",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "9746864722",
+          "nameFa": "مریم مقدس",
+          "nameEn": "Maryam-e Moghaddas",
+          "latitude": 35.7154098,
+          "longitude": 51.4147057
+        }
+      ]
+    },
+    {
+      "id": "node/13284688255",
+      "nameFa": "شهدای هفده شهریور",
+      "nameEn": "Shohada-ye Hefdah-e Shahrivar",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13207638758",
+          "nameFa": "شمال غربی",
+          "nameEn": "northwest",
+          "latitude": 35.6685845,
+          "longitude": 51.4456098
+        }
+      ]
+    },
+    {
+      "id": "node/13380418873",
+      "nameFa": "جوانمرد قصاب",
+      "nameEn": "Javanmard-e Ghassab",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4493689476",
+          "nameFa": "جوانمرد قصاب",
+          "nameEn": "Javanmard-e Ghasab",
+          "latitude": 35.6100909,
+          "longitude": 51.4198689
+        }
+      ]
+    },
+    {
+      "id": "node/13380425728",
+      "nameFa": "شهید بخارایی",
+      "nameEn": "Shahid Bokharaei",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4566502125",
+          "nameFa": "شهید بخارایی",
+          "nameEn": "Shahid Bokharaei",
+          "latitude": 35.6405888,
+          "longitude": 51.4151488
+        }
+      ]
+    },
+    {
+      "id": "node/13380425818",
+      "nameFa": "پایانه جنوب",
+      "nameEn": "Payaneh Jonoub",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3689254136",
+          "nameFa": "عباسی",
+          "nameEn": "Abbasi",
+          "latitude": 35.6505655,
+          "longitude": 51.4167668
+        },
+        {
+          "id": "6463545147",
+          "nameFa": "پایانه مسافربری جنوب",
+          "nameEn": "South Passenger Terminal",
+          "latitude": 35.6499456,
+          "longitude": 51.4177665
+        }
+      ]
+    },
+    {
+      "id": "node/13380425834",
+      "nameFa": "شوش",
+      "nameEn": "Shoush",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202948539",
+          "nameFa": "بوستان مادر",
+          "nameEn": "Madar park",
+          "latitude": 35.6568015,
+          "longitude": 51.4143795
+        },
+        {
+          "id": "2317957220",
+          "nameFa": "خیام",
+          "nameEn": "Khayyam",
+          "latitude": 35.6575546,
+          "longitude": 51.4142185
+        }
+      ]
+    },
+    {
+      "id": "node/13380785610",
+      "nameFa": "سعدی",
+      "nameEn": "Sa'di",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202656116",
+          "nameFa": "غربی",
+          "nameEn": "Western",
+          "latitude": 35.6934074,
+          "longitude": 51.4243224
+        },
+        {
+          "id": "13202656117",
+          "nameFa": "شرقی",
+          "nameEn": "Eastern",
+          "latitude": 35.6933453,
+          "longitude": 51.4246939
+        }
+      ]
+    },
+    {
+      "id": "node/13380785625",
+      "nameFa": "آیت‌الله طالقانی",
+      "nameEn": "Ayatollah Taleghani",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202387905",
+          "nameFa": "طالقانی",
+          "nameEn": "Taleqani",
+          "latitude": 35.7071462,
+          "longitude": 51.4254141
+        }
+      ]
+    },
+    {
+      "id": "node/13381123725",
+      "nameFa": "شهید مفتح",
+      "nameEn": "Shahid Mofatteh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "2316962838",
+          "nameFa": "شمال شرقی",
+          "nameEn": "Northeast",
+          "latitude": 35.7244396,
+          "longitude": 51.4279448
+        },
+        {
+          "id": "4388771061",
+          "nameFa": "جنوب غربی",
+          "nameEn": "Southwest",
+          "latitude": 35.7239513,
+          "longitude": 51.4276538
+        },
+        {
+          "id": "660624152",
+          "nameFa": "شمال غربی",
+          "nameEn": "Northwest",
+          "latitude": 35.7243948,
+          "longitude": 51.4275989
+        }
+      ]
+    },
+    {
+      "id": "node/13381123730",
+      "nameFa": "مصلی امام خمینی(ره)",
+      "nameEn": "Mosalla-ye Emam Khomeini metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3212178801",
+          "nameFa": "جنوب شرقی",
+          "nameEn": "Southeast",
+          "latitude": 35.7401043,
+          "longitude": 51.4271977
+        },
+        {
+          "id": "3212178802",
+          "nameFa": "شمالی",
+          "nameEn": "Northern",
+          "latitude": 35.740678,
+          "longitude": 51.4271534
+        },
+        {
+          "id": "4467024499",
+          "nameFa": "جنوب غربی",
+          "nameEn": "Southwest",
+          "latitude": 35.7400704,
+          "longitude": 51.4263662
+        }
+      ]
+    },
+    {
+      "id": "node/13381123745",
+      "nameFa": "شهید حقانی",
+      "nameEn": "Shahid Haghani",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202440568",
+          "nameFa": "جنوب غربی",
+          "nameEn": "Southwest",
+          "latitude": 35.7561554,
+          "longitude": 51.4259666
+        },
+        {
+          "id": "13202440569",
+          "nameFa": "شمال شرقی",
+          "nameEn": "Northeast",
+          "latitude": 35.7565972,
+          "longitude": 51.426149
+        }
+      ]
+    },
+    {
+      "id": "node/13381123758",
+      "nameFa": "میرداماد",
+      "nameEn": "Mirdamad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "7061650894",
+          "nameFa": "شمالی",
+          "nameEn": "Northern",
+          "latitude": 35.7600722,
+          "longitude": 51.4337264
+        },
+        {
+          "id": "7061650895",
+          "nameFa": "جنوبی",
+          "nameEn": "Southern",
+          "latitude": 35.7596456,
+          "longitude": 51.4337264
+        },
+        {
+          "id": "7061650896",
+          "nameFa": "جنوب شرقی",
+          "nameEn": "Southeast",
+          "latitude": 35.7594192,
+          "longitude": 51.4345311
+        }
+      ]
+    },
+    {
+      "id": "node/13381123759",
+      "nameFa": "دکتر شریعتی",
+      "nameEn": "Doctor Shari'ati",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4174126193",
+          "nameFa": "شریعتی",
+          "nameEn": "Shariati",
+          "latitude": 35.762671,
+          "longitude": 51.4442459
+        }
+      ]
+    },
+    {
+      "id": "node/13381123770",
+      "nameFa": "شهید صدر",
+      "nameEn": "Shahid Sadr",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202603251",
+          "nameFa": "شمالی",
+          "nameEn": "Northern",
+          "latitude": 35.7855063,
+          "longitude": 51.4358103
+        },
+        {
+          "id": "6468332409",
+          "nameFa": "جنوبی",
+          "nameEn": "Southern",
+          "latitude": 35.7851958,
+          "longitude": 51.435849
+        }
+      ]
+    },
+    {
+      "id": "node/13381264373",
+      "nameFa": "قیطریه",
+      "nameEn": "Gheytariyeh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13198401486",
+          "nameFa": "جنوب شرقی",
+          "nameEn": "Southeast",
+          "latitude": 35.7923817,
+          "longitude": 51.4353141
+        },
+        {
+          "id": "5207068055",
+          "nameFa": "شمال شرقی",
+          "nameEn": "Northeast",
+          "latitude": 35.7933092,
+          "longitude": 51.435019
+        }
+      ]
+    },
+    {
+      "id": "node/13381264374",
+      "nameFa": "تجریش",
+      "nameEn": "Tajrish",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3784895492",
+          "nameFa": "میدان قدس",
+          "nameEn": "Qods Square",
+          "latitude": 35.8047644,
+          "longitude": 51.4333952
+        },
+        {
+          "id": "6468302494",
+          "nameFa": "شهرداری",
+          "nameEn": "ُShahrdari",
+          "latitude": 35.8042784,
+          "longitude": 51.4343069
+        }
+      ]
+    },
+    {
+      "id": "node/13426743990",
+      "nameFa": "امام حسین(ع)",
+      "nameEn": "Emam Hossein",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13426456063",
+          "nameFa": "ورودی ایستگاه متروی امام حسین",
+          "nameEn": "Emam Hossein Metro Station Entrance",
+          "latitude": 35.7024541,
+          "longitude": 51.4454905
+        },
+        {
+          "id": "13426501908",
+          "nameFa": "ورودی ایستگاه متروی امام حسین",
+          "nameEn": "Emam Hossein Metro Station Entrance",
+          "latitude": 35.7025305,
+          "longitude": 51.4453338
+        },
+        {
+          "id": "6818484835",
+          "nameFa": "ورودی ایستگاه مترو امام حسین",
+          "nameEn": "Emam Hossein Metro Station Entrance",
+          "latitude": 35.7021584,
+          "longitude": 51.445869
+        }
+      ]
+    },
+    {
+      "id": "node/13817588094",
+      "nameFa": "ورزشگاه تختی",
+      "nameEn": "Varzeshgah-e Takhti",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13817588095",
+          "nameFa": "ایستگاه مترو ورزشگاه تختی",
+          "nameEn": "Varzeshgah-e Takhti metro station",
+          "latitude": 35.6664427,
+          "longitude": 51.5079978
+        }
+      ]
+    },
+    {
+      "id": "node/14058145512",
+      "nameFa": "دانشگاه شریف",
+      "nameEn": "Daneshgah-e Sharif",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "2281972809",
+          "nameFa": "جنوبی",
+          "nameEn": "south",
+          "latitude": 35.7057657,
+          "longitude": 51.3537312
+        },
+        {
+          "id": "4560007208",
+          "nameFa": "شمالی",
+          "nameEn": "north",
+          "latitude": 35.7058975,
+          "longitude": 51.354272
+        }
+      ]
+    },
+    {
+      "id": "node/14058145513",
+      "nameFa": "طرشت",
+      "nameEn": "Tarasht",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3086587328",
+          "nameFa": "شرقی",
+          "nameEn": "east",
+          "latitude": 35.7161944,
+          "longitude": 51.343666
+        },
+        {
+          "id": "3086587329",
+          "nameFa": "اسانسور به سمت صادقیه",
+          "nameEn": "",
+          "latitude": 35.7163468,
+          "longitude": 51.3435748
+        },
+        {
+          "id": "3086587330",
+          "nameFa": "آسانسور به سمت امام خمینی",
+          "nameEn": "",
+          "latitude": 35.7154635,
+          "longitude": 51.3441425
+        },
+        {
+          "id": "4445587131",
+          "nameFa": "غربی",
+          "nameEn": "west",
+          "latitude": 35.7159593,
+          "longitude": 51.3434501
+        }
+      ]
+    },
+    {
+      "id": "node/14058145514",
+      "nameFa": "دانشگاه امام علی(ع)",
+      "nameEn": "Daneshgah-e Emam Ali",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4174121494",
+          "nameFa": "دانشگاه افسری امام علی",
+          "nameEn": "Imam Ali Officers University",
+          "latitude": 35.6872,
+          "longitude": 51.3991445
+        }
+      ]
+    },
+    {
+      "id": "node/14058145515",
+      "nameFa": "حسن‌آباد",
+      "nameEn": "Hassan Abad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "2317957459",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.6859034,
+          "longitude": 51.41002
+        },
+        {
+          "id": "2317957463",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.6863318,
+          "longitude": 51.4100896
+        }
+      ]
+    },
+    {
+      "id": "node/14058146709",
+      "nameFa": "میدان حر",
+      "nameEn": "Meydan-e Horr",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4853415469",
+          "nameFa": "دانشگاه جنگ جنوبی",
+          "nameEn": "south University of War",
+          "latitude": 35.6906199,
+          "longitude": 51.3886267
+        },
+        {
+          "id": "4853415470",
+          "nameFa": "دانشگاه جنگ شمالی",
+          "nameEn": "north University of War",
+          "latitude": 35.690977,
+          "longitude": 51.3885577
+        }
+      ]
+    },
+    {
+      "id": "node/14058409025",
+      "nameFa": "ملت",
+      "nameEn": "Mellat",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13198098119",
+          "nameFa": "جنوبی",
+          "nameEn": "south",
+          "latitude": 35.6882707,
+          "longitude": 51.4267874
+        },
+        {
+          "id": "13198098120",
+          "nameFa": "شمالی",
+          "nameEn": "north",
+          "latitude": 35.688543,
+          "longitude": 51.4268115
+        }
+      ]
+    },
+    {
+      "id": "node/14058409026",
+      "nameFa": "بهارستان",
+      "nameEn": "Baharestan",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3856733614",
+          "nameFa": "دانشسرا",
+          "nameEn": "Daneshsara",
+          "latitude": 35.6925228,
+          "longitude": 51.4330632
+        },
+        {
+          "id": "4732328685",
+          "nameFa": "کمال الملک",
+          "nameEn": "Kamal-ol Molk",
+          "latitude": 35.6919442,
+          "longitude": 51.4328396
+        }
+      ]
+    },
+    {
+      "id": "node/14058409027",
+      "nameFa": "شهید مدنی",
+      "nameEn": "Shahid Madani",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13196130134",
+          "nameFa": "کسروی",
+          "nameEn": "Kasravi",
+          "latitude": 35.7093068,
+          "longitude": 51.4534378
+        },
+        {
+          "id": "4200367229",
+          "nameFa": "لسانی بحری",
+          "nameEn": "lesani bahri",
+          "latitude": 35.7092476,
+          "longitude": 51.4527339
+        }
+      ]
+    },
+    {
+      "id": "node/14058409028",
+      "nameFa": "سبلان",
+      "nameEn": "Sabalan",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "2299605800",
+          "nameFa": "سبلان جنوبی",
+          "nameEn": "south sabalan",
+          "latitude": 35.7181762,
+          "longitude": 51.4646061
+        },
+        {
+          "id": "2299605804",
+          "nameFa": "سبلان شمالی",
+          "nameEn": "north sabalan",
+          "latitude": 35.7188082,
+          "longitude": 51.4642413
+        },
+        {
+          "id": "5669676071",
+          "nameFa": "شهید مدنی شمالی",
+          "nameEn": "north shahid madani",
+          "latitude": 35.718787,
+          "longitude": 51.46444
+        }
+      ]
+    },
+    {
+      "id": "node/14058409029",
+      "nameFa": "فدک",
+      "nameEn": "Fadak",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3080821097",
+          "nameFa": "",
+          "nameEn": "",
+          "latitude": 35.7264841,
+          "longitude": 51.4759199
+        },
+        {
+          "id": "3080821098",
+          "nameFa": "",
+          "nameEn": "",
+          "latitude": 35.7269366,
+          "longitude": 51.4758012
+        }
+      ]
+    },
+    {
+      "id": "node/14058409030",
+      "nameFa": "جانبازان",
+      "nameEn": "Janbazan",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4217383911",
+          "nameFa": "مهرانپور",
+          "nameEn": "mehranpour",
+          "latitude": 35.7330572,
+          "longitude": 51.4836567
+        },
+        {
+          "id": "4217385028",
+          "nameFa": "شهید مدنی جنوبی به شمالی",
+          "nameEn": "shahid madani south to north",
+          "latitude": 35.7333289,
+          "longitude": 51.4845324
+        }
+      ]
+    },
+    {
+      "id": "node/14058409031",
+      "nameFa": "سرسبز",
+      "nameEn": "Sarsabz",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4165484096",
+          "nameFa": "غرب به شرق",
+          "nameEn": "west to east",
+          "latitude": 35.7353574,
+          "longitude": 51.4949607
+        },
+        {
+          "id": "4176980394",
+          "nameFa": "شرق به غرب",
+          "nameEn": "east to west",
+          "latitude": 35.7363948,
+          "longitude": 51.4947765
+        }
+      ]
+    },
+    {
+      "id": "node/14058409032",
+      "nameFa": "دانشگاه علم و صنعت",
+      "nameEn": "Daneshgah-e Elm-o San'at",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3834418220",
+          "nameFa": "شرق به غرب",
+          "nameEn": "east to west",
+          "latitude": 35.7346147,
+          "longitude": 51.5050434
+        },
+        {
+          "id": "4307342671",
+          "nameFa": "غرب به شرق",
+          "nameEn": "west to east",
+          "latitude": 35.7340344,
+          "longitude": 51.5050174
+        }
+      ]
+    },
+    {
+      "id": "node/14059828792",
+      "nameFa": "چهل تن دولاب",
+      "nameEn": "Chehel Tan-e Doulab",
+      "aliases": [
+        "میدان شهید محلاتی"
+      ],
+      "entrances": [
+        {
+          "id": "13207646161",
+          "nameFa": "آل آقا",
+          "nameEn": "Al Agha",
+          "latitude": 35.6678686,
+          "longitude": 51.462454
+        }
+      ]
+    },
+    {
+      "id": "node/14059862414",
+      "nameFa": "میدان قیام",
+      "nameEn": "Meydan-e Ghiyam metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "9025939363",
+          "nameFa": "شمال شرقی",
+          "nameEn": "northeast",
+          "latitude": 35.669997,
+          "longitude": 51.4373543
+        }
+      ]
+    },
+    {
+      "id": "node/14060804178",
+      "nameFa": "میدان جهاد",
+      "nameEn": "Meydan-e Jahad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11644943830",
+          "nameFa": "فاطمی",
+          "nameEn": "Fatemi",
+          "latitude": 35.7205797,
+          "longitude": 51.4083087
+        },
+        {
+          "id": "4443949609",
+          "nameFa": "شهید صدر",
+          "nameEn": "Shahid Sadr",
+          "latitude": 35.7200719,
+          "longitude": 51.4088358
+        }
+      ]
+    },
+    {
+      "id": "node/14060820580",
+      "nameFa": "سرباز وطن",
+      "nameEn": "Sarbaz-e Vatan",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13474982012",
+          "nameFa": "ورودی ایستگاه متروی سرباز وطن",
+          "nameEn": "Sarbaz-e Vatan Metro Station Entrance",
+          "latitude": 35.7090054,
+          "longitude": 51.4431244
+        }
+      ]
+    },
+    {
+      "id": "node/14061094940",
+      "nameFa": "نوبنیاد",
+      "nameEn": "Nobonyad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4380416542",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.7907119,
+          "longitude": 51.478666
+        },
+        {
+          "id": "5758507227",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.7902291,
+          "longitude": 51.478894
+        }
+      ]
+    },
+    {
+      "id": "node/14064336782",
+      "nameFa": "آیت الله کاشانی",
+      "nameEn": "Ayatollah Kashani",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11737168945",
+          "nameFa": "شمالی",
+          "nameEn": "Northern",
+          "latitude": 35.7410456,
+          "longitude": 51.3023598
+        },
+        {
+          "id": "12401824830",
+          "nameFa": "جنوبی",
+          "nameEn": "Southern",
+          "latitude": 35.7402674,
+          "longitude": 51.3017745
+        }
+      ]
+    },
+    {
+      "id": "node/14064708967",
+      "nameFa": "شهدای کن",
+      "nameEn": "Shohada-ye Kan",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11468172630",
+          "nameFa": "غربی",
+          "nameEn": "Western",
+          "latitude": 35.7633075,
+          "longitude": 51.2838086
+        },
+        {
+          "id": "11932470420",
+          "nameFa": "شرقی",
+          "nameEn": "Eastern",
+          "latitude": 35.7634208,
+          "longitude": 51.2842503
+        }
+      ]
+    },
+    {
+      "id": "node/14064708968",
+      "nameFa": "شهران",
+      "nameEn": "Shahran",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11263536544",
+          "nameFa": "همت غرب",
+          "nameEn": "Hemmat West",
+          "latitude": 35.7539289,
+          "longitude": 51.2882073
+        },
+        {
+          "id": "11342897748",
+          "nameFa": "همت شرق",
+          "nameEn": "Hemmat East",
+          "latitude": 35.7531559,
+          "longitude": 51.2876773
+        }
+      ]
+    },
+    {
+      "id": "node/14065945232",
+      "nameFa": "شهید ستاری",
+      "nameEn": "Shahid Sattari",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "12167854848",
+          "nameFa": "حکیم شرق",
+          "nameEn": "Hakim East",
+          "latitude": 35.7367364,
+          "longitude": 51.3199844
+        },
+        {
+          "id": "13208293349",
+          "nameFa": "حکیم غرب",
+          "nameEn": "Hakim West",
+          "latitude": 35.7375777,
+          "longitude": 51.3199027
+        }
+      ]
+    },
+    {
+      "id": "node/14065977511",
+      "nameFa": "دکتر حبیب اله",
+      "nameEn": "Doctor Habib-o-llah",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4553591969",
+          "nameFa": "دکتر حبیب اله",
+          "nameEn": "Doctor Habib-o-llah",
+          "latitude": 35.7004955,
+          "longitude": 51.3560129
+        }
+      ]
+    },
+    {
+      "id": "node/14071125007",
+      "nameFa": "مولوی",
+      "nameEn": "Mowlavi metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "9025939364",
+          "nameFa": "آتش نشانی",
+          "nameEn": "Atash neshani",
+          "latitude": 35.6681189,
+          "longitude": 51.4271771
+        },
+        {
+          "id": "9921520766",
+          "nameFa": "حضرتی",
+          "nameEn": "Hazrati",
+          "latitude": 35.6693381,
+          "longitude": 51.4276163
+        }
+      ]
+    },
+    {
+      "id": "node/14071125009",
+      "nameFa": "بهار شیراز",
+      "nameEn": "Bahar Shiraz",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13426509302",
+          "nameFa": "ورودی ایستگاه متروی بهار شیراز",
+          "nameEn": "Bahar Shiraz Metro Station Entrance",
+          "latitude": 35.7164092,
+          "longitude": 51.4396
+        }
+      ]
+    },
+    {
+      "id": "node/14072135584",
+      "nameFa": "شهرک آزمایش",
+      "nameEn": "Shahrak-e Azmayesh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13229504955",
+          "nameFa": "شهرک آزمایش",
+          "nameEn": "Shahrak Azmayesh",
+          "latitude": 35.7316404,
+          "longitude": 51.3715661
+        }
+      ]
+    },
+    {
+      "id": "node/14072135585",
+      "nameFa": "یادگار امام(ره)",
+      "nameEn": "Yadegar-e Emam",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13229154715",
+          "nameFa": "یادگار امام",
+          "nameEn": "Yadegar-e Emam",
+          "latitude": 35.73446,
+          "longitude": 51.3469541
+        },
+        {
+          "id": "8479037451",
+          "nameFa": "مرزداران",
+          "nameEn": "Marzdaran",
+          "latitude": 35.7350043,
+          "longitude": 51.3461306
+        }
+      ]
+    },
+    {
+      "id": "node/14072135586",
+      "nameFa": "شهید اشرفی اصفهانی",
+      "nameEn": "Shahid Ashrafi Esfahani",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13228373011",
+          "nameFa": "شمالی",
+          "nameEn": "Northern",
+          "latitude": 35.7363912,
+          "longitude": 51.3302265
+        },
+        {
+          "id": "6694194498",
+          "nameFa": "جنوبی",
+          "nameEn": "Southern",
+          "latitude": 35.7359473,
+          "longitude": 51.3317671
+        }
+      ]
+    },
+    {
+      "id": "node/14072135587",
+      "nameFa": "شهر زیبا",
+      "nameEn": "Shahr-e Ziba",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11263536541",
+          "nameFa": "شهر زیبا",
+          "nameEn": "Shahr-e Ziba",
+          "latitude": 35.7459092,
+          "longitude": 51.2942485
+        }
+      ]
+    },
+    {
+      "id": "node/14072135588",
+      "nameFa": "شهید صیاد شیرازی",
+      "nameEn": "Shahid Sayyad-e Shirazi",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13190291818",
+          "nameFa": "شهید صیاد شیرازی",
+          "nameEn": "Shahid Sayyad-e Shirazi",
+          "latitude": 35.7347905,
+          "longitude": 51.4592344
+        }
+      ]
+    },
+    {
+      "id": "node/14072135590",
+      "nameFa": "شهید زین الدین",
+      "nameEn": "Shahid Zeyn-e-ddin",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4038852944",
+          "nameFa": "شهید زین الدین",
+          "nameEn": "Shahid Zeyn-e-ddin",
+          "latitude": 35.760614,
+          "longitude": 51.4654734
+        }
+      ]
+    },
+    {
+      "id": "node/14072135591",
+      "nameFa": "حسین آباد",
+      "nameEn": "Hossein Abad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "6636898112",
+          "nameFa": "حسین آباد",
+          "nameEn": "Hossein Abad",
+          "latitude": 35.7788769,
+          "longitude": 51.4786726
+        }
+      ]
+    },
+    {
+      "id": "node/14075053790",
+      "nameFa": "مدافعان سلامت",
+      "nameEn": "Modafean-e Salamat metro station",
+      "aliases": [
+        "باقرخان"
+      ],
+      "entrances": [
+        {
+          "id": "9025939362",
+          "nameFa": "دانشکده پرستاری و مامایی",
+          "nameEn": "Faculty of Nursing and Midwifery",
+          "latitude": 35.7063508,
+          "longitude": 51.3778845
+        },
+        {
+          "id": "9366193868",
+          "nameFa": "ستارخان",
+          "nameEn": "Sattarkhan",
+          "latitude": 35.706461,
+          "longitude": 51.3773313
+        }
+      ]
+    },
+    {
+      "id": "node/14075125225",
+      "nameFa": "آهنگ",
+      "nameEn": "Ahang metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "9266851430",
+          "nameFa": "آهنگ",
+          "nameEn": "Ahang",
+          "latitude": 35.6693123,
+          "longitude": 51.4737026
+        }
+      ]
+    },
+    {
+      "id": "node/14075125227",
+      "nameFa": "پیروزی",
+      "nameEn": "Pirouzi metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4447043734",
+          "nameFa": "پیروزی",
+          "nameEn": "Piroozi",
+          "latitude": 35.6908955,
+          "longitude": 51.4679657
+        }
+      ]
+    },
+    {
+      "id": "node/14075284474",
+      "nameFa": "بوستان گفتگو",
+      "nameEn": "Boostan-e Goftegou",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "9025939361",
+          "nameFa": "نمایشگاه شهرداری تهران",
+          "nameEn": "Tehran Municipality Exhibition",
+          "latitude": 35.7326789,
+          "longitude": 51.3827152
+        }
+      ]
+    },
+    {
+      "id": "node/14075284475",
+      "nameFa": "میدان صنعت",
+      "nameEn": "Meydan-e San'at",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "7232916108",
+          "nameFa": "شمال غربی",
+          "nameEn": "northwest",
+          "latitude": 35.7545403,
+          "longitude": 51.3674006
+        }
+      ]
+    },
+    {
+      "id": "node/14075284476",
+      "nameFa": "شهید دادمان",
+      "nameEn": "Shahid Dadman",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "10842009881",
+          "nameFa": "شمال غربی",
+          "nameEn": "northwest",
+          "latitude": 35.7671317,
+          "longitude": 51.3661501
+        },
+        {
+          "id": "11655780757",
+          "nameFa": "جنوب شرقی",
+          "nameEn": "southeast",
+          "latitude": 35.766442,
+          "longitude": 51.3674306
+        }
+      ]
+    },
+    {
+      "id": "node/14075284477",
+      "nameFa": "میدان کتاب",
+      "nameEn": "Meydan-e Ketab",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11263799078",
+          "nameFa": "میدان کتاب",
+          "nameEn": "",
+          "latitude": 35.7771212,
+          "longitude": 51.3563604
+        }
+      ]
+    },
+    {
+      "id": "node/14084275563",
+      "nameFa": "منیریه",
+      "nameEn": "Moniriyeh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "12995663159",
+          "nameFa": "شرقی",
+          "nameEn": "East",
+          "latitude": 35.6811847,
+          "longitude": 51.4019595
+        },
+        {
+          "id": "5892238817",
+          "nameFa": "غربی",
+          "nameEn": "West",
+          "latitude": 35.6809481,
+          "longitude": 51.4012566
+        }
+      ]
+    },
+    {
+      "id": "node/14084275564",
+      "nameFa": "زمزم",
+      "nameEn": "Zamzam",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13197291142",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.6519283,
+          "longitude": 51.3742536
+        },
+        {
+          "id": "4174121392",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.6526956,
+          "longitude": 51.3733745
+        }
+      ]
+    },
+    {
+      "id": "node/14084275565",
+      "nameFa": "شهرک شریعتی",
+      "nameEn": "Shahrak-e Shariati",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4225663390",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.6443656,
+          "longitude": 51.3692905
+        },
+        {
+          "id": "5097223596",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.6442717,
+          "longitude": 51.3684454
+        }
+      ]
+    },
+    {
+      "id": "node/14089610125",
+      "nameFa": "عبدل آباد",
+      "nameEn": "Abdol Abad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4174126196",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.6380667,
+          "longitude": 51.3601366
+        },
+        {
+          "id": "4939470509",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.6384457,
+          "longitude": 51.3592902
+        }
+      ]
+    },
+    {
+      "id": "node/2169380700",
+      "nameFa": "قلهک",
+      "nameEn": "Gholhak",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13198453622",
+          "nameFa": "شمال غربی",
+          "nameEn": "Northwest",
+          "latitude": 35.7727527,
+          "longitude": 51.4379548
+        },
+        {
+          "id": "13198453623",
+          "nameFa": "شمال شرقی",
+          "nameEn": "Northeast",
+          "latitude": 35.7728311,
+          "longitude": 51.43851
+        }
+      ]
+    },
+    {
+      "id": "node/2169732971",
+      "nameFa": "ابن سینا",
+      "nameEn": "Ebn-e Sina metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "2316962439",
+          "nameFa": "شمال شرقی",
+          "nameEn": "northeast",
+          "latitude": 35.6905879,
+          "longitude": 51.4566203
+        },
+        {
+          "id": "9166566159",
+          "nameFa": "جنوب شرقی",
+          "nameEn": "southeast",
+          "latitude": 35.6898012,
+          "longitude": 51.4566397
+        }
+      ]
+    },
+    {
+      "id": "node/3635251445",
+      "nameFa": "راه آهن",
+      "nameEn": "Rahahan",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13192458338",
+          "nameFa": "شوش شرقی",
+          "nameEn": "Shoosh East",
+          "latitude": 35.6586523,
+          "longitude": 51.3983662
+        },
+        {
+          "id": "5128085899",
+          "nameFa": "کارگر جنوبی",
+          "nameEn": "Karegar South",
+          "latitude": 35.6597462,
+          "longitude": 51.3974844
+        }
+      ]
+    },
+    {
+      "id": "node/3778821747",
+      "nameFa": "شهید قدوسی",
+      "nameEn": "Shahid Ghodousi",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "5538633456",
+          "nameFa": "شهید قدوسی",
+          "nameEn": "Shahid Ghoddoosi",
+          "latitude": 35.7316091,
+          "longitude": 51.4444404
+        }
+      ]
+    },
+    {
+      "id": "node/3778822187",
+      "nameFa": "میدان هروی",
+      "nameEn": "Meydan-e Heravi",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "5068589664",
+          "nameFa": "میدان هروی",
+          "nameEn": "Heravi Square",
+          "latitude": 35.7719451,
+          "longitude": 51.4735475
+        }
+      ]
+    },
+    {
+      "id": "node/3778861785",
+      "nameFa": "سهروردی",
+      "nameEn": "Sohrevardi",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "14071134417",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.7312596,
+          "longitude": 51.4367732
+        },
+        {
+          "id": "4473002178",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.7309791,
+          "longitude": 51.4368491
+        }
+      ]
+    },
+    {
+      "id": "node/3778861787",
+      "nameFa": "خواجه عبدالله انصاری",
+      "nameEn": "Khajeh Abdollah-e Ansari",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4234109918",
+          "nameFa": "خواجه عبدالله انصاری",
+          "nameEn": "Khajeh Abdollah-e Ansari",
+          "latitude": 35.7433492,
+          "longitude": 51.4633861
+        }
+      ]
+    },
+    {
+      "id": "node/3784645954",
+      "nameFa": "هلال احمر",
+      "nameEn": "Helal Ahmar metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13423300360",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.6678232,
+          "longitude": 51.3867689
+        },
+        {
+          "id": "6326965069",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.6679998,
+          "longitude": 51.3875746
+        }
+      ]
+    },
+    {
+      "id": "node/4396461099",
+      "nameFa": "پانزده خرداد",
+      "nameEn": "Panzdah-e Khordad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202803745",
+          "nameFa": "۱۵ خرداد شمالی",
+          "nameEn": "15 Khordad Northern",
+          "latitude": 35.6781956,
+          "longitude": 51.4175592
+        },
+        {
+          "id": "8507749864",
+          "nameFa": "حسینیه کربلایی‌ها",
+          "nameEn": "Hoseinieh Karbalaeiha",
+          "latitude": 35.6783006,
+          "longitude": 51.4160729
+        },
+        {
+          "id": "8614032470",
+          "nameFa": "۱۵ خرداد جنوبی",
+          "nameEn": "15 Khordad Southern",
+          "latitude": 35.6780139,
+          "longitude": 51.4174884
+        },
+        {
+          "id": "9105930293",
+          "nameFa": "پاساژ دلگشا",
+          "nameEn": "Delgosha Mall",
+          "latitude": 35.6779303,
+          "longitude": 51.4184896
+        }
+      ]
+    },
+    {
+      "id": "node/5162855447",
+      "nameFa": "خیام",
+      "nameEn": "Khayyam",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3417716479",
+          "nameFa": "خیام",
+          "nameEn": "Khayyam",
+          "latitude": 35.6731535,
+          "longitude": 51.4167573
+        }
+      ]
+    },
+    {
+      "id": "node/5162855457",
+      "nameFa": "کهریزک",
+      "nameEn": "Kahrizak",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "5162855458",
+          "nameFa": "کهریزک",
+          "nameEn": "Kahrizak",
+          "latitude": 35.5217003,
+          "longitude": 51.369085
+        }
+      ]
+    },
+    {
+      "id": "node/5162855462",
+      "nameFa": "شاهد - باقرشهر",
+      "nameEn": "Shahed - Bagher Shahr",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4560783437",
+          "nameFa": "شاهد - باقرشهر",
+          "nameEn": "Shahed- Bagher Shahr",
+          "latitude": 35.5470471,
+          "longitude": 51.3825252
+        }
+      ]
+    },
+    {
+      "id": "node/5162855464",
+      "nameFa": "فرودگاه امام خمینی(ره)",
+      "nameEn": "Imam Khomeini Airport",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13203385610",
+          "nameFa": "شمالی",
+          "nameEn": "Northern",
+          "latitude": 35.4085517,
+          "longitude": 51.1547094
+        },
+        {
+          "id": "7747402610",
+          "nameFa": "جنوبی",
+          "nameEn": "Southern",
+          "latitude": 35.4069602,
+          "longitude": 51.154393
+        }
+      ]
+    },
+    {
+      "id": "node/5162910430",
+      "nameFa": "نبرد",
+      "nameEn": "Nabard metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13227820945",
+          "nameFa": "نبرد",
+          "nameEn": "Nabard",
+          "latitude": 35.6916288,
+          "longitude": 51.4776501
+        }
+      ]
+    },
+    {
+      "id": "node/5162910431",
+      "nameFa": "میدان انقلاب اسلامی",
+      "nameEn": "Meydan-e Enghelab-e Eslami",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3075362396",
+          "nameFa": "شمال غربی",
+          "nameEn": "North West",
+          "latitude": 35.701233,
+          "longitude": 51.3898414
+        },
+        {
+          "id": "3075362397",
+          "nameFa": "شمال شرقی",
+          "nameEn": "North East",
+          "latitude": 35.7011532,
+          "longitude": 51.3924621
+        }
+      ]
+    },
+    {
+      "id": "node/5162910432",
+      "nameFa": "تئاتر شهر",
+      "nameEn": "Teatr-e Shahr",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "2192231217",
+          "nameFa": "پارک دانشجو",
+          "nameEn": "Daneshjoo Park",
+          "latitude": 35.7010475,
+          "longitude": 51.4054667
+        },
+        {
+          "id": "4443793545",
+          "nameFa": "شرقی",
+          "nameEn": "East",
+          "latitude": 35.7012407,
+          "longitude": 51.4055785
+        },
+        {
+          "id": "4443793547",
+          "nameFa": "شمال شرقی",
+          "nameEn": "North East",
+          "latitude": 35.7013783,
+          "longitude": 51.4054561
+        },
+        {
+          "id": "4443793548",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.7016214,
+          "longitude": 51.4051176
+        },
+        {
+          "id": "4443793550",
+          "nameFa": "شمال غربی",
+          "nameEn": "North West",
+          "latitude": 35.7013578,
+          "longitude": 51.4047494
+        },
+        {
+          "id": "4443793556",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.7008486,
+          "longitude": 51.4051143
+        },
+        {
+          "id": "4443841290",
+          "nameFa": "غربی",
+          "nameEn": "West",
+          "latitude": 35.7012267,
+          "longitude": 51.404763
+        },
+        {
+          "id": "9033082250",
+          "nameFa": "جنوب غربی",
+          "nameEn": "South West",
+          "latitude": 35.7009894,
+          "longitude": 51.4048155
+        }
+      ]
+    },
+    {
+      "id": "node/5162910441",
+      "nameFa": "نیرو هوایی",
+      "nameEn": "Nirou Havayi metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4499931427",
+          "nameFa": "نیروی هوایی",
+          "nameEn": "Niru-ye-Hayavi",
+          "latitude": 35.692793,
+          "longitude": 51.4879672
+        }
+      ]
+    },
+    {
+      "id": "node/5162910442",
+      "nameFa": "شهید کلاهدوز",
+      "nameEn": "Shahid Kolahdouz metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4447077847",
+          "nameFa": "غربی",
+          "nameEn": "west",
+          "latitude": 35.6989555,
+          "longitude": 51.4985317
+        },
+        {
+          "id": "4553519986",
+          "nameFa": "شرقی",
+          "nameEn": "east",
+          "latitude": 35.698958,
+          "longitude": 51.500053
+        }
+      ]
+    },
+    {
+      "id": "node/5163103597",
+      "nameFa": "شهید محلاتی",
+      "nameEn": "Shahid Mahallati",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "5358224529",
+          "nameFa": "شهید محلاتی",
+          "nameEn": "Shahid Mahallati",
+          "latitude": 35.7977912,
+          "longitude": 51.5082156
+        }
+      ]
+    },
+    {
+      "id": "node/5163103598",
+      "nameFa": "قائم",
+      "nameEn": "Ghaem",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3972700019",
+          "nameFa": "شرقی",
+          "nameEn": "East",
+          "latitude": 35.7986543,
+          "longitude": 51.5207032
+        },
+        {
+          "id": "7061611731",
+          "nameFa": "غربی",
+          "nameEn": "West",
+          "latitude": 35.7994362,
+          "longitude": 51.5205534
+        }
+      ]
+    },
+    {
+      "id": "node/5163103599",
+      "nameFa": "شهیدان باقری",
+      "nameEn": "Shahidan-e Bagheri",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3834386745",
+          "nameFa": "غرب به شرق",
+          "nameEn": "West to East",
+          "latitude": 35.7326583,
+          "longitude": 51.5164999
+        },
+        {
+          "id": "4672357739",
+          "nameFa": "شرق به غرب",
+          "nameEn": "East to West",
+          "latitude": 35.7331887,
+          "longitude": 51.516777
+        }
+      ]
+    },
+    {
+      "id": "node/5163103600",
+      "nameFa": "فرهنگسرا",
+      "nameEn": "Farhangsara",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "2299606138",
+          "nameFa": "فرهنگسرا",
+          "nameEn": "farhangsara",
+          "latitude": 35.729654,
+          "longitude": 51.5469473
+        }
+      ]
+    },
+    {
+      "id": "node/5163103601",
+      "nameFa": "تهرانپارس",
+      "nameEn": "Tehranpars",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "2299606179",
+          "nameFa": "شهید سلیمانی شرق",
+          "nameEn": "East Shahid Soleimani",
+          "latitude": 35.7307124,
+          "longitude": 51.5319806
+        },
+        {
+          "id": "2299606195",
+          "nameFa": "شهید سلیمانی غرب",
+          "nameEn": "West Shahid Soleimani",
+          "latitude": 35.7310099,
+          "longitude": 51.5320426
+        }
+      ]
+    },
+    {
+      "id": "node/5165422503",
+      "nameFa": "شهید نواب صفوی",
+      "nameEn": "Shahid Navvab-e Safavi metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13200364129",
+          "nameFa": "دامپزشکی",
+          "nameEn": "Veterinary",
+          "latitude": 35.6940904,
+          "longitude": 51.3803262
+        },
+        {
+          "id": "13200364130",
+          "nameFa": "شمال شرقی",
+          "nameEn": "northeast",
+          "latitude": 35.6949486,
+          "longitude": 51.3790803
+        },
+        {
+          "id": "4293293322",
+          "nameFa": "جنوب شرقی",
+          "nameEn": "southeast",
+          "latitude": 35.6946832,
+          "longitude": 51.3791914
+        },
+        {
+          "id": "654080987",
+          "nameFa": "جنوب غربی",
+          "nameEn": "southwest",
+          "latitude": 35.6949443,
+          "longitude": 51.3784013
+        }
+      ]
+    },
+    {
+      "id": "node/5165422504",
+      "nameFa": "رودکی",
+      "nameEn": "Roudaki metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13207435369",
+          "nameFa": "رودکي",
+          "nameEn": "east",
+          "latitude": 35.6876324,
+          "longitude": 51.3799439
+        },
+        {
+          "id": "4781215605",
+          "nameFa": "رودکي",
+          "nameEn": "west",
+          "latitude": 35.6876359,
+          "longitude": 51.3790994
+        }
+      ]
+    },
+    {
+      "id": "node/5165462147",
+      "nameFa": "نعمت آباد",
+      "nameEn": "Ne'mat Abad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4174126195",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.6335041,
+          "longitude": 51.3475774
+        },
+        {
+          "id": "4421782060",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.6339578,
+          "longitude": 51.3467007
+        }
+      ]
+    },
+    {
+      "id": "node/5165462148",
+      "nameFa": "آزادگان",
+      "nameEn": "Azadegan",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4699612455",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.6273012,
+          "longitude": 51.335548
+        },
+        {
+          "id": "4699612457",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.6279983,
+          "longitude": 51.3354072
+        }
+      ]
+    },
+    {
+      "id": "node/5183508081",
+      "nameFa": "شهدای هفتم تیر",
+      "nameEn": "Shohada-ye Haftom-e Tir",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4245940673",
+          "nameFa": "شرقی",
+          "nameEn": "Eastern",
+          "latitude": 35.715661,
+          "longitude": 51.4264321
+        },
+        {
+          "id": "4245940674",
+          "nameFa": "غربی",
+          "nameEn": "Western",
+          "latitude": 35.7152254,
+          "longitude": 51.4254718
+        },
+        {
+          "id": "8979941574",
+          "nameFa": "شمالی",
+          "nameEn": "Northern",
+          "latitude": 35.7160051,
+          "longitude": 51.4260961
+        }
+      ]
+    },
+    {
+      "id": "node/5183513583",
+      "nameFa": "علی آباد",
+      "nameEn": "Ali Abad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3689254138",
+          "nameFa": "دستواره",
+          "nameEn": "Dastvareh",
+          "latitude": 35.629643,
+          "longitude": 51.4182677
+        },
+        {
+          "id": "4431077574",
+          "nameFa": "علی آباد",
+          "nameEn": "Shahid Dastvareh",
+          "latitude": 35.6296993,
+          "longitude": 51.4162155
+        }
+      ]
+    },
+    {
+      "id": "node/5183520307",
+      "nameFa": "بیمه",
+      "nameEn": "Bimeh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4155885934",
+          "nameFa": "شمالی",
+          "nameEn": "North",
+          "latitude": 35.6997318,
+          "longitude": 51.3201514
+        },
+        {
+          "id": "5211274170",
+          "nameFa": "جنوبی",
+          "nameEn": "South",
+          "latitude": 35.6990443,
+          "longitude": 51.320181
+        }
+      ]
+    },
+    {
+      "id": "node/5183625750",
+      "nameFa": "شادمان",
+      "nameEn": "Shademan",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "10982033228",
+          "nameFa": "آزادی",
+          "nameEn": "Azadi",
+          "latitude": 35.7000653,
+          "longitude": 51.363958
+        },
+        {
+          "id": "4174120891",
+          "nameFa": "تیموری",
+          "nameEn": "Teymouri",
+          "latitude": 35.7005871,
+          "longitude": 51.3638469
+        },
+        {
+          "id": "4460126783",
+          "nameFa": "حسامی",
+          "nameEn": "Hesami",
+          "latitude": 35.7006234,
+          "longitude": 51.3645589
+        }
+      ]
+    },
+    {
+      "id": "node/5186234550",
+      "nameFa": "میدان آزادی",
+      "nameEn": "Meydan-e Azadi",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3870176576",
+          "nameFa": "شمال غربی",
+          "nameEn": "North West",
+          "latitude": 35.7011852,
+          "longitude": 51.333455
+        },
+        {
+          "id": "5211274175",
+          "nameFa": "لشگری جنوب",
+          "nameEn": "Lashgari South",
+          "latitude": 35.6993314,
+          "longitude": 51.3338788
+        },
+        {
+          "id": "6090395289",
+          "nameFa": "لشگری شمال",
+          "nameEn": "Lashgari North",
+          "latitude": 35.7002353,
+          "longitude": 51.3326191
+        }
+      ]
+    },
+    {
+      "id": "node/5186262276",
+      "nameFa": "امام خمینی(ره)",
+      "nameEn": "Emam Khomeini",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3428577592",
+          "nameFa": "باب همایون",
+          "nameEn": "Bab Homayun",
+          "latitude": 35.6854361,
+          "longitude": 51.4204189
+        },
+        {
+          "id": "3428644793",
+          "nameFa": "سپه",
+          "nameEn": "Sepah",
+          "latitude": 35.6861201,
+          "longitude": 51.4202901
+        },
+        {
+          "id": "4167271189",
+          "nameFa": "خیام",
+          "nameEn": "Khayyam",
+          "latitude": 35.6847788,
+          "longitude": 51.4184668
+        }
+      ]
+    },
+    {
+      "id": "node/5188247275",
+      "nameFa": "دروازه دولت",
+      "nameEn": "Darvazeh Dowlat",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202636300",
+          "nameFa": "شمال شرقی",
+          "nameEn": "Northeast",
+          "latitude": 35.7018677,
+          "longitude": 51.4264467
+        },
+        {
+          "id": "4219248422",
+          "nameFa": "جنوبی",
+          "nameEn": "Southern",
+          "latitude": 35.7014676,
+          "longitude": 51.4257538
+        },
+        {
+          "id": "4219248423",
+          "nameFa": "شمال غربی",
+          "nameEn": "Northwest",
+          "latitude": 35.7017707,
+          "longitude": 51.4256948
+        }
+      ]
+    },
+    {
+      "id": "node/5188341403",
+      "nameFa": "دروازه شمیران",
+      "nameEn": "Darvazeh Shemiran",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13197843326",
+          "nameFa": "جنوب ابن سینا",
+          "nameEn": "south Ebn-e Sina",
+          "latitude": 35.6988366,
+          "longitude": 51.4372903
+        },
+        {
+          "id": "4174127589",
+          "nameFa": "شمال شرق ابن سینا",
+          "nameEn": "northeast Ebn-e Sina",
+          "latitude": 35.6991151,
+          "longitude": 51.4380832
+        },
+        {
+          "id": "5508708607",
+          "nameFa": "شمال غرب ابن سینا",
+          "nameEn": "northwest Ebn-e Sina",
+          "latitude": 35.6993503,
+          "longitude": 51.4375057
+        }
+      ]
+    },
+    {
+      "id": "node/5190423568",
+      "nameFa": "دانشگاه تربیت مدرس",
+      "nameEn": "Daneshgah-e Tarbiat Modarres",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "6417374273",
+          "nameFa": "جنوب شرقی",
+          "nameEn": "southeast",
+          "latitude": 35.724243,
+          "longitude": 51.3813451
+        }
+      ]
+    },
+    {
+      "id": "node/5190423570",
+      "nameFa": "کمیل",
+      "nameEn": "Komeyl metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "8979969908",
+          "nameFa": "غربی",
+          "nameEn": "west",
+          "latitude": 35.6804783,
+          "longitude": 51.3799236
+        },
+        {
+          "id": "8979969909",
+          "nameFa": "شرقی",
+          "nameEn": "east",
+          "latitude": 35.6807286,
+          "longitude": 51.3804208
+        }
+      ]
+    },
+    {
+      "id": "node/5194776019",
+      "nameFa": "حرم مطهر امام خمینی(ره)",
+      "nameEn": "Haram-e Motahar-e Imam Khomeini",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4607557528",
+          "nameFa": "غربی",
+          "nameEn": "West",
+          "latitude": 35.5451978,
+          "longitude": 51.3728184
+        },
+        {
+          "id": "5194776018",
+          "nameFa": "شرقی",
+          "nameEn": "East",
+          "latitude": 35.5449278,
+          "longitude": 51.3732205
+        }
+      ]
+    },
+    {
+      "id": "node/5212515304",
+      "nameFa": "شهر آفتاب",
+      "nameEn": "Shahr-e Aftab metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4129914399",
+          "nameFa": "شهر آفتاب",
+          "nameEn": "Shahre Aftab",
+          "latitude": 35.540087,
+          "longitude": 51.3489354
+        }
+      ]
+    },
+    {
+      "id": "node/5230301190",
+      "nameFa": "شهید قاسم سلیمانی",
+      "nameEn": "Shahid Qasem Soleimani",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13275458667",
+          "nameFa": "شهید قاسم سلیمانی",
+          "nameEn": "Shahid Qasem Soleimani",
+          "latitude": 35.9593719,
+          "longitude": 50.7198791
+        }
+      ]
+    },
+    {
+      "id": "node/5540220849",
+      "nameFa": "شهید بهشتی",
+      "nameEn": "Shahid Beheshti",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13200383917",
+          "nameFa": "مفتح غرب",
+          "nameEn": "Mosalla West",
+          "latitude": 35.7300325,
+          "longitude": 51.4268048
+        },
+        {
+          "id": "4508494541",
+          "nameFa": "مفتح شرق",
+          "nameEn": "Mofatteh East",
+          "latitude": 35.7299321,
+          "longitude": 51.4274366
+        },
+        {
+          "id": "4508500046",
+          "nameFa": "مصلی",
+          "nameEn": "Mosalla",
+          "latitude": 35.7310237,
+          "longitude": 51.4270131
+        }
+      ]
+    },
+    {
+      "id": "node/5602562105",
+      "nameFa": "گلشهر",
+      "nameEn": "ٖGolshahr metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "5136453189",
+          "nameFa": "اختر غربی",
+          "nameEn": "west akhtar",
+          "latitude": 35.8240219,
+          "longitude": 50.933023
+        },
+        {
+          "id": "5136453191",
+          "nameFa": "پونه غربی",
+          "nameEn": "west pouneh",
+          "latitude": 35.8252556,
+          "longitude": 50.9331926
+        },
+        {
+          "id": "6935149702",
+          "nameFa": "شقایق شرقی",
+          "nameEn": "east shaghayegh",
+          "latitude": 35.8247469,
+          "longitude": 50.9327338
+        }
+      ]
+    },
+    {
+      "id": "node/5602579936",
+      "nameFa": "ارم سبز",
+      "nameEn": "Eram-e Sabz",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "12330887623",
+          "nameFa": "شقایق جنوبی",
+          "nameEn": "South Shaqayeq",
+          "latitude": 35.7184975,
+          "longitude": 51.3019367
+        }
+      ]
+    },
+    {
+      "id": "node/5602602180",
+      "nameFa": "اتمسفر",
+      "nameEn": "Atmosfer",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4841608963",
+          "nameFa": "اتمسفر",
+          "nameEn": "Atmosfer",
+          "latitude": 35.7671019,
+          "longitude": 51.0456393
+        }
+      ]
+    },
+    {
+      "id": "node/5604713689",
+      "nameFa": "وردآورد",
+      "nameEn": "Vardavard metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13115977856",
+          "nameFa": "دانش سوم",
+          "nameEn": "Third danesh",
+          "latitude": 35.7443092,
+          "longitude": 51.1508001
+        }
+      ]
+    },
+    {
+      "id": "node/5604726880",
+      "nameFa": "ورزشگاه آزادی",
+      "nameEn": "Varzeshgah-e Azadi",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13115909964",
+          "nameFa": "ورزشگاه آزادی",
+          "nameEn": "Varzeshgah-e Azadi",
+          "latitude": 35.717075,
+          "longitude": 51.2837224
+        }
+      ]
+    },
+    {
+      "id": "node/5604726917",
+      "nameFa": "چیتگر",
+      "nameEn": "Chitgar",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4947573243",
+          "nameFa": "چیتگر",
+          "nameEn": "chitgar",
+          "latitude": 35.7174195,
+          "longitude": 51.2439467
+        }
+      ]
+    },
+    {
+      "id": "node/5604727187",
+      "nameFa": "ایران خودرو",
+      "nameEn": "Iran Khodro metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13115981916",
+          "nameFa": "ایران خودرو",
+          "nameEn": "Iran Khodro",
+          "latitude": 35.7262623,
+          "longitude": 51.196045
+        }
+      ]
+    },
+    {
+      "id": "node/5604727197",
+      "nameFa": "صادقیه",
+      "nameEn": "Sadeghiyeh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "14040974369",
+          "nameFa": "",
+          "nameEn": "",
+          "latitude": 35.7172367,
+          "longitude": 51.3312928
+        },
+        {
+          "id": "14040974370",
+          "nameFa": "",
+          "nameEn": "",
+          "latitude": 35.7172449,
+          "longitude": 51.3313667
+        },
+        {
+          "id": "4583016720",
+          "nameFa": "",
+          "nameEn": "",
+          "latitude": 35.7172669,
+          "longitude": 51.3313192
+        },
+        {
+          "id": "6581263862",
+          "nameFa": "ولیعصر",
+          "nameEn": "Valiasr",
+          "latitude": 35.7181154,
+          "longitude": 51.3311153
+        },
+        {
+          "id": "6746468335",
+          "nameFa": "پایانه تاکسی",
+          "nameEn": "taxi station",
+          "latitude": 35.7179571,
+          "longitude": 51.3301786
+        },
+        {
+          "id": "6814313950",
+          "nameFa": "پایانه اتوبوس رانی",
+          "nameEn": "bus station",
+          "latitude": 35.7172002,
+          "longitude": 51.3302817
+        }
+      ]
+    },
+    {
+      "id": "node/5606659846",
+      "nameFa": "گرمدره",
+      "nameEn": "Garmdarreh metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202666006",
+          "nameFa": "گرم دره",
+          "nameEn": "Garmdarreh",
+          "latitude": 35.7513797,
+          "longitude": 51.0815527
+        }
+      ]
+    },
+    {
+      "id": "node/5607262986",
+      "nameFa": "محمد شهر",
+      "nameEn": "Mohammad Shahr Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202700750",
+          "nameFa": "محمدشهر",
+          "nameEn": "Mohammad Shahr",
+          "latitude": 35.8018561,
+          "longitude": 50.964565
+        }
+      ]
+    },
+    {
+      "id": "node/5607263132",
+      "nameFa": "کرج",
+      "nameEn": "Karaj metro station",
+      "aliases": [
+        "Shahid Soltani Metro Station",
+        "شهید سلطانی"
+      ],
+      "entrances": [
+        {
+          "id": "13202649561",
+          "nameFa": "کرج",
+          "nameEn": "karaj",
+          "latitude": 35.7872709,
+          "longitude": 51.0028414
+        },
+        {
+          "id": "14118531905",
+          "nameFa": "شهید سلطانی",
+          "nameEn": "Shahid Soltani",
+          "latitude": 35.787222,
+          "longitude": 51.0035026
+        }
+      ]
+    },
+    {
+      "id": "node/6390530105",
+      "nameFa": "شهدای دولت آباد",
+      "nameEn": "Shohada-ye Dowlat Abad",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13229844901",
+          "nameFa": "شهدای دولت آباد",
+          "nameEn": "Shohadaye Dowlat Abad",
+          "latitude": 35.6186035,
+          "longitude": 51.4640768
+        }
+      ]
+    },
+    {
+      "id": "node/6390530109",
+      "nameFa": "میدان شهدا",
+      "nameEn": "Meydan-e Shohada metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13227857771",
+          "nameFa": "غربی",
+          "nameEn": "west",
+          "latitude": 35.6902934,
+          "longitude": 51.4470541
+        },
+        {
+          "id": "4499905470",
+          "nameFa": "شرقی",
+          "nameEn": "east",
+          "latitude": 35.6902721,
+          "longitude": 51.4474716
+        }
+      ]
+    },
+    {
+      "id": "node/6444462277",
+      "nameFa": "بعثت",
+      "nameEn": "Be'sat metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13229714562",
+          "nameFa": "بعثت غرب",
+          "nameEn": "Be'sat West",
+          "latitude": 35.6454376,
+          "longitude": 51.4453375
+        },
+        {
+          "id": "6388937499",
+          "nameFa": "بعثت شرق",
+          "nameEn": "Be'sat East",
+          "latitude": 35.644751,
+          "longitude": 51.4441738
+        }
+      ]
+    },
+    {
+      "id": "node/660658572",
+      "nameFa": "شهید همت",
+      "nameEn": "Shahid Hemmat",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "12037680563",
+          "nameFa": "همت غرب",
+          "nameEn": "Hemmat West",
+          "latitude": 35.7495816,
+          "longitude": 51.425923
+        },
+        {
+          "id": "4483402991",
+          "nameFa": "همت شرق",
+          "nameEn": "Hemmat East",
+          "latitude": 35.7480921,
+          "longitude": 51.4259949
+        }
+      ]
+    },
+    {
+      "id": "node/6737096941",
+      "nameFa": "میدان محمدیه",
+      "nameEn": "Meydan-e Mohammadiyeh metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13202918233",
+          "nameFa": "پورالله وردی",
+          "nameEn": "Pourallah Verdi",
+          "latitude": 35.6675298,
+          "longitude": 51.417338
+        },
+        {
+          "id": "2317957425",
+          "nameFa": "میدان محمدیه جنوب غربی",
+          "nameEn": "Mohammadieh Square Southwest",
+          "latitude": 35.6671869,
+          "longitude": 51.4152159
+        },
+        {
+          "id": "2317957434",
+          "nameFa": "میدان محمدیه شمال شرقی",
+          "nameEn": "Mohammadieh Square Northeast",
+          "latitude": 35.668182,
+          "longitude": 51.416374
+        }
+      ]
+    },
+    {
+      "id": "node/7934844452",
+      "nameFa": "شهر پرند",
+      "nameEn": "Shahr-e Parand",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "11271512136",
+          "nameFa": "شهر پرند",
+          "nameEn": "Shahr-e Parand",
+          "latitude": 35.4643498,
+          "longitude": 50.9767961
+        }
+      ]
+    },
+    {
+      "id": "node/8243426038",
+      "nameFa": "امیرکبیر",
+      "nameEn": "Amir Kabir Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13229680791",
+          "nameFa": "امیر کبیر",
+          "nameEn": "Amir Kabir",
+          "latitude": 35.6823678,
+          "longitude": 51.4469697
+        }
+      ]
+    },
+    {
+      "id": "node/8273593826",
+      "nameFa": "کیان‌شهر",
+      "nameEn": "Kiyan Shahr",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "8273593825",
+          "nameFa": "کیان شهر",
+          "nameEn": "Kiyan Shahr",
+          "latitude": 35.6326811,
+          "longitude": 51.4483483
+        }
+      ]
+    },
+    {
+      "id": "node/8730248893",
+      "nameFa": "میرزای شیرازی",
+      "nameEn": "Mirza-ye Shirazi",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4293301924",
+          "nameFa": "میرزای شیرازی",
+          "nameEn": "Mirza-ye Shirazi",
+          "latitude": 35.7279974,
+          "longitude": 51.4175407
+        }
+      ]
+    },
+    {
+      "id": "node/8738914819",
+      "nameFa": "اقدسیه",
+      "nameEn": "Aghdasiyeh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "9971428686",
+          "nameFa": "اقدسیه",
+          "nameEn": "Aghdasiyeh",
+          "latitude": 35.8004747,
+          "longitude": 51.4839492
+        }
+      ]
+    },
+    {
+      "id": "node/8890549263",
+      "nameFa": "مرزداران",
+      "nameEn": "Marzdaran",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13229146928",
+          "nameFa": "تات",
+          "nameEn": "Tat",
+          "latitude": 35.7341389,
+          "longitude": 51.3597724
+        },
+        {
+          "id": "8906980008",
+          "nameFa": "سرسبز شمالی",
+          "nameEn": "North Sarsabz",
+          "latitude": 35.7345863,
+          "longitude": 51.3593647
+        }
+      ]
+    },
+    {
+      "id": "node/8907277818",
+      "nameFa": "شهرری",
+      "nameEn": "Shahr-e Rey",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "4361122323",
+          "nameFa": "شهرری",
+          "nameEn": "Shahr-e Rey",
+          "latitude": 35.5944204,
+          "longitude": 51.4228198
+        }
+      ]
+    },
+    {
+      "id": "node/9149513248",
+      "nameFa": "شهید رضایی",
+      "nameEn": "Shahid Rezaei Metro Station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13229722069",
+          "nameFa": "شهید رضایی",
+          "nameEn": "Shahid Rezaei",
+          "latitude": 35.6523991,
+          "longitude": 51.4447957
+        }
+      ]
+    },
+    {
+      "id": "way/1041344025",
+      "nameFa": "جوادیه",
+      "nameEn": "Javadiyeh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "13197369444",
+          "nameFa": "جوادیه",
+          "nameEn": "Javadiyeh",
+          "latitude": 35.659365,
+          "longitude": 51.3878062
+        }
+      ]
+    },
+    {
+      "id": "way/1169531671",
+      "nameFa": "بوستان لاله",
+      "nameEn": "Boostan-e Laleh",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "10746895092",
+          "nameFa": "بوستان لاله",
+          "nameEn": "Laleh Park",
+          "latitude": 35.7085883,
+          "longitude": 51.3950759
+        }
+      ]
+    },
+    {
+      "id": "way/1314615868",
+      "nameFa": "استاد معین",
+      "nameEn": "Ostad Moein",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "12167907213",
+          "nameFa": "استاد معین",
+          "nameEn": "Ostad Moein",
+          "latitude": 35.700169,
+          "longitude": 51.3446707
+        }
+      ]
+    },
+    {
+      "id": "way/671794339",
+      "nameFa": "توحید",
+      "nameEn": "Towhid metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "3439539465",
+          "nameFa": "توحید",
+          "nameEn": "Tohid",
+          "latitude": 35.7010749,
+          "longitude": 51.3782116
+        },
+        {
+          "id": "4219260482",
+          "nameFa": "آزادی",
+          "nameEn": "Azadi",
+          "latitude": 35.7008798,
+          "longitude": 51.378711
+        }
+      ]
+    },
+    {
+      "id": "way/678594658",
+      "nameFa": "بریانک",
+      "nameEn": "Beryanak metro station",
+      "aliases": [],
+      "entrances": [
+        {
+          "id": "5156504221",
+          "nameFa": "",
+          "nameEn": "",
+          "latitude": 35.6732062,
+          "longitude": 51.3808062
+        }
+      ]
+    }
+  ]
+}

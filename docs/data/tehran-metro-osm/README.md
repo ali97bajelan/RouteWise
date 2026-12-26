@@ -1,6 +1,6 @@
 # Tehran metro coordinates: OSM research extract
 
-**This is not a complete or verified list of operational stations or entrances. Do not bundle it in the app or use it to provide real directions.** Coordinates and labels are mapped observations, not proof of current service, accessible entry, or a walkable connection.
+**This is not a complete or verified list of operational stations or entrances.** At the user’s request, a reviewed snapshot is bundled as a searchable station directory; it must not be used to provide real directions. Coordinates and labels are mapped observations, not proof of current service, accessible entry, or a walkable connection.
 
 The source is © OpenStreetMap contributors, distributed under the [Open Database License](https://www.openstreetmap.org/copyright); the raw Iran extract is supplied by [Geofabrik](https://download.geofabrik.de/asia/iran/). The OSM replication timestamp is **2026-12-23 21:21:27 UTC**. [metadata.json](metadata.json) records the source URL, SHA-256, generation time, and extraction bounds. Review ODbL attribution and share-alike obligations before distributing a derived database.
 

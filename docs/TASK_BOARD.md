@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-25. The project specification is the source of truth; [FEASIBILITY.md](FEASIBILITY.md) records research evidence and unresolved release gates. Check a box only when the entire item is complete and verified.
 
-**Current status:** a launchable, clearly labeled fixture-only route comparison and synthetic routing tests exist. The project has no verified metro dataset or integrated pedestrian provider and is not a usable or production-ready journey planner. Continue independent development with fictional fixtures while the external gates are open; never present fixtures as real Tehran directions.
+**Current status:** the app includes a searchable directory based on the reviewed 2026-12-23 OSM station and entrance snapshot and a separate, clearly labeled fictional route comparison. The directory does not establish current service or access. The project has no complete verified service graph or integrated pedestrian provider and is not a usable or production-ready journey planner; never present fixtures as real Tehran directions.
 
 ## Next priorities
 
