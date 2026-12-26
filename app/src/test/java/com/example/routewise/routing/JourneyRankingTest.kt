@@ -49,6 +49,19 @@ class JourneyRankingTest {
         assertEquals("fast", onlyTime.rank(complete, RankingPreset.BALANCED).available().candidates.first().candidate.id)
     }
 
+    @Test fun explanationsUseOnlyComparedMetricsAndDiscloseScoreTies() {
+        val ranker = JourneyRanker()
+        val incomplete = listOf(candidate("a", null, 10.0, 2), candidate("b", 100.0, 20.0, 0))
+        val explanation = explainRanking(ranker.rank(incomplete, RankingPreset.BALANCED))!!
+        assertEquals(setOf(RankingMetric.WALKING_DURATION, RankingMetric.TRANSFERS), explanation.comparedMetrics)
+        assertFalse(explanation.firstScoreTied)
+        val tied = listOf(candidate("z", 100.0, 20.0, 1), candidate("a", 100.0, 20.0, 1))
+        assertTrue(explainRanking(ranker.rank(tied, RankingPreset.FEWEST_TRANSFERS))!!.firstScoreTied)
+        assertEquals(setOf(RankingMetric.TRANSFERS), explainRanking(ranker.rank(tied, RankingPreset.FEWEST_TRANSFERS))!!.comparedMetrics)
+        assertNull(explainRanking(ranker.rank(incomplete, RankingPreset.FASTEST)))
+        assertNull(explainRanking(ranker.rank(emptyList(), RankingPreset.BALANCED)))
+    }
+
     @Test fun rejectsInvalidValuesAndDuplicateIds() {
         assertThrows(IllegalArgumentException::class.java) { RankingWeights(0.0, 0.0, 0.0) }
         assertThrows(IllegalArgumentException::class.java) { candidate("x", 5.0, 10.0, 0) }

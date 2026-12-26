@@ -30,4 +30,12 @@
     <string name="line_badge">Sample line %1$s</string>
     <string name="partial_coverage">Some sample walking routes are unavailable.</string>
     <string name="truncated_search">Some sample metro searches are incomplete.</string>
+    <string name="ranking_metric_total">total time</string>
+    <string name="ranking_metric_walking">walking time</string>
+    <string name="ranking_metric_transfers">transfers</string>
+    <string name="ranking_separator">,\u0020</string>
+    <string name="ranking_metrics">Comparison uses: %1$s.</string>
+    <string name="ranking_weighted_metrics">Balanced comparison weighs: %1$s.</string>
+    <string name="ranking_first">The first sample scores best in this comparison.</string>
+    <string name="ranking_tied">The first sample shares its comparison score with another; ties are ordered consistently.</string>
 </resources>

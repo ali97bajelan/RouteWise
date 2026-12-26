@@ -30,4 +30,12 @@
     <string name="line_badge">خط نمونهٔ %1$s</string>
     <string name="partial_coverage">بخشی از مسیرهای پیاده‌روی نمونه در دسترس نیست.</string>
     <string name="truncated_search">بررسی برخی از مسیرهای نمونه کامل نشده است.</string>
+    <string name="ranking_metric_total">زمان کل</string>
+    <string name="ranking_metric_walking">زمان پیاده‌روی</string>
+    <string name="ranking_metric_transfers">تعداد تعویض</string>
+    <string name="ranking_separator">،\u0020</string>
+    <string name="ranking_metrics">معیارهای مقایسه: %1$s.</string>
+    <string name="ranking_weighted_metrics">مقایسهٔ متعادل به این معیارها وزن می‌دهد: %1$s.</string>
+    <string name="ranking_first">مسیر نمونهٔ اول بهترین امتیاز را در این مقایسه دارد.</string>
+    <string name="ranking_tied">امتیاز مسیر نمونهٔ اول با مسیر دیگری برابر است؛ ترتیب موارد برابر ثابت است.</string>
 </resources>

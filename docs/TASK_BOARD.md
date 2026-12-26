@@ -42,7 +42,7 @@ Last reviewed: 2026-12-25. The project specification is the source of truth; [FE
 - [x] Compose synthetic access walk, initial wait, ride, transfer walk and waits, and egress walk; retain missing components and require provenance for supplied waits.
 - [ ] Add provenance for walking, ride, and transfer values; implement sourced schedules or defensible estimates, timing confidence, and verified service windows in Asia/Tehran. A standalone staging-window assessment handles Tehran time and unknown bounds; verified service evidence and planner integration remain.
 - [x] Connect supplied walking outcomes and planner output to itinerary deduplication and cached reranking; expose incomplete walking coverage and truncated metro searches to callers.
-- [ ] Add recommendation explanations and connect preferences and disclosures to the UI. Complete totals depend on available timing data.
+- [ ] Add recommendation explanations and connect preferences and disclosures to the UI. The fixture screen explains compared metrics and leading-score ties; production results and complete totals depend on verified timing and provider data.
 
 ## Android experience
 

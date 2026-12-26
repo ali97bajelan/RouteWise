@@ -8,7 +8,7 @@ Provide each observation as `latitude, longitude`; add the observation date, sou
 
 ## Map follow-up cases
 
-Unchecked cases remain pending; a candidate coordinate is an OSM reference to compare with an independent observation. If a case has no identified candidate, the nearest station in the CSV is not an accepted match. For station-area ways, the position below is an associated mapped stop, not an area centroid or entrance. Duplicate airport points are retained to preserve their individual identities.
+On 2026-12-26 the user accepted all mapped entrance coordinates, including those in the linked entrance candidate files. This is user acceptance, not an independent survey; observation dates, accuracy, and current accessibility remain unknown unless separately recorded. Unchecked cases remain pending for station identity, service, access, and other unresolved details. Station candidate coordinates remain OSM references. If a case has no identified candidate, the nearest station in the CSV is not an accepted match. For station-area ways, the position below is an associated mapped stop, not an area centroid or entrance. Duplicate airport points are retained to preserve their individual identities.
 
 ### 1. خط 1 — ایستگاه مترو واوان
 
@@ -79,14 +79,16 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 ### 10. خط 6 — ایستگاه مترو حضرت عبدالعظیم
 
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
-- Issue: line 6 southern extension station project reported; nearest Shohada-ye Dowlat Abad stop is a different station; exact map identity and current service unconfirmed.
+- Status: developing, as reported by the user (2026-12-26); exclude from operational routes until opening is confirmed.
+- Issue: line 6 southern extension station project; nearest Shohada-ye Dowlat Abad stop is a different station; exact map identity and entrance coordinates remain unconfirmed.
 - OSM reference: no matching station candidate established; do not use the nearest unrelated stop.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 11. خط 6 — ایستگاه مترو ابن بابویه
 
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
-- Issue: southern extension project station; nearest selected Dowlat Abad stop is a different station; map identity and current service unconfirmed.
+- Status: developing, as reported by the user (2026-12-26); exclude from operational routes until opening is confirmed.
+- Issue: southern extension project station; nearest selected Dowlat Abad stop is a different station; map identity and entrance coordinates remain unconfirmed.
 - OSM reference: no matching station candidate established; do not use the nearest unrelated stop.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
@@ -95,21 +97,22 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: name corresponds to Shohada-ye Dowlat Abad candidate; map point is 1573 m from its selected stop; retain location discrepancy.
 - Candidate: [OSM node 6390530105](https://www.openstreetmap.org/node/6390530105) شهدای دولت آباد: `35.6188159, 51.4641433`.
-- Mapped entrance candidates: [13229844901](https://www.openstreetmap.org/node/13229844901) شهدای دولت آباد `35.6186035, 51.4640768`.
-- Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
+- Entrance accepted by the user (2026-12-26), coordinate from [OSM node 13229844901](https://www.openstreetmap.org/node/13229844901): شهدای دولت آباد `35.6186035, 51.4640768`. Observation date, accuracy, and current accessibility: unknown.
+- Station reference: `____, ____`; observed on ____; source/accuracy: ____. Map-point location remains unresolved.
 
 ### 13. خط 6 — ایستگاه مترو شهدای هفده شهریور
 
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
-- Issue: nearest line 6 stop is Meydan-e Khorasan; named line 7 candidate node/13284688255 is 22 m from map point and its line 7 stop is 47 m away; line 6 stop and transfer unconfirmed.
+- Transfer between lines 6 and 7 confirmed by the user (2026-12-26). The nearest selected line 6 stop is Meydan-e Khorasan; the exact line 6 stop position remains unresolved.
 - Candidate: [OSM node 13284688255](https://www.openstreetmap.org/node/13284688255) شهدای هفده شهریور: `35.6684763, 51.44578`.
-- Mapped entrance candidates: [13207638758](https://www.openstreetmap.org/node/13207638758) شمال غربی `35.6685845, 51.4456098`.
-- Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
+- Entrance accepted by the user (2026-12-26), coordinate from [OSM node 13207638758](https://www.openstreetmap.org/node/13207638758): شمال غربی `35.6685845, 51.4456098`. Observation date, accuracy, and current accessibility: unknown.
+- Station reference: `____, ____`; observed on ____; source/accuracy: ____.
 
 ### 14. خط 6 — ایستگاه مترو چشمه علی
 
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
-- Issue: southern extension project station; nearest selected Dowlat Abad stop is a different station; map identity and current service unconfirmed.
+- Status: developing, as reported by the user (2026-12-26); exclude from operational routes until opening is confirmed.
+- Issue: southern extension project station; nearest selected Dowlat Abad stop is a different station; map identity and entrance coordinates remain unconfirmed.
 - OSM reference: no matching station candidate established; do not use the nearest unrelated stop.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
@@ -118,23 +121,23 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: Sarbaz is shortened name of Sarbaz-e Vatan line 6 station; 300 m to its selected stop exceeds matching threshold; retain location discrepancy.
 - Candidate: [OSM node 14060820580](https://www.openstreetmap.org/node/14060820580) سرباز وطن: `35.7090614, 51.4429982`.
-- Mapped entrance candidates: [13474982012](https://www.openstreetmap.org/node/13474982012) ورودی ایستگاه متروی سرباز وطن `35.7090054, 51.4431244`.
-- Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
+- Entrance accepted by the user (2026-12-26), coordinate from [OSM node 13474982012](https://www.openstreetmap.org/node/13474982012): ورودی ایستگاه متروی سرباز وطن `35.7090054, 51.4431244`. Observation date, accuracy, and current accessibility: unknown.
+- Station reference: `____, ____`; observed on ____; source/accuracy: ____. Map-point location remains unresolved.
 
 ### 16. خط 6 — ایستگاه مترو بوستان لاله‎
 
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: line 6 name supported; map point 363 m from mapped entrance node/10746895092; station way is an area; retain location discrepancy.
 - Candidate: [OSM way 1169531671](https://www.openstreetmap.org/way/1169531671) بوستان لاله; associated stop 3853324397: `35.708284, 51.3952006`.
-- Mapped entrance candidates: [10746895092](https://www.openstreetmap.org/node/10746895092) بوستان لاله `35.7085883, 51.3950759`.
-- Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
+- Entrance accepted by the user (2026-12-26), coordinate from [OSM node 10746895092](https://www.openstreetmap.org/node/10746895092): بوستان لاله `35.7085883, 51.3950759`. Observation date, accuracy, and current accessibility: unknown.
+- Station reference: `____, ____`; observed on ____; source/accuracy: ____. Map-point location remains unresolved.
 
 ### 17. خط 6 — ایستگاه مترو شهرک آزمایش
 
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: line 6 name supported; map point 400 m from mapped entrance node/13229504955; retain location discrepancy.
 - Candidate: [OSM node 14072135584](https://www.openstreetmap.org/node/14072135584) شهرک آزمایش: `35.731696, 51.3705445`.
-- Mapped entrance candidates: [13229504955](https://www.openstreetmap.org/node/13229504955) شهرک آزمایش `35.7316404, 51.3715661`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [13229504955](https://www.openstreetmap.org/node/13229504955) شهرک آزمایش `35.7316404, 51.3715661`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 18. خط 6 — ایستگاه مترو مرزداران
@@ -142,7 +145,7 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: line 6 name supported; nearest of two mapped entrance candidates node/13229146928 is 206 m from map point; retain location discrepancy.
 - Candidate: [OSM node 8890549263](https://www.openstreetmap.org/node/8890549263) مرزداران: `35.7344246, 51.3594728`.
-- Mapped entrance candidates: [8906980008](https://www.openstreetmap.org/node/8906980008) سرسبز شمالی `35.7345863, 51.3593647`; [13229146928](https://www.openstreetmap.org/node/13229146928) تات `35.7341389, 51.3597724`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [8906980008](https://www.openstreetmap.org/node/8906980008) سرسبز شمالی `35.7345863, 51.3593647`; [13229146928](https://www.openstreetmap.org/node/13229146928) تات `35.7341389, 51.3597724`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 19. خط 6 — ایستگاه مترو اشرفی اصفهانی
@@ -150,7 +153,7 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: line 6 name supported; nearest of two mapped entrance candidates node/6694194498 is 214 m from map point; retain location discrepancy.
 - Candidate: [OSM node 14072135586](https://www.openstreetmap.org/node/14072135586) شهید اشرفی اصفهانی: `35.7362612, 51.3310699`.
-- Mapped entrance candidates: [6694194498](https://www.openstreetmap.org/node/6694194498) جنوبی `35.7359473, 51.3317671`; [13228373011](https://www.openstreetmap.org/node/13228373011) شمالی `35.7363912, 51.3302265`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [6694194498](https://www.openstreetmap.org/node/6694194498) جنوبی `35.7359473, 51.3317671`; [13228373011](https://www.openstreetmap.org/node/13228373011) شمالی `35.7363912, 51.3302265`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 20. خط 6 — ایستگاه مترو شهید ستاری
@@ -158,7 +161,7 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: line 6 name supported; nearest of two mapped entrance candidates node/13208293349 is 591 m from map point; retain location discrepancy.
 - Candidate: [OSM node 14065945232](https://www.openstreetmap.org/node/14065945232) شهید ستاری: `35.7369035, 51.3199597`.
-- Mapped entrance candidates: [12167854848](https://www.openstreetmap.org/node/12167854848) حکیم شرق `35.7367364, 51.3199844`; [13208293349](https://www.openstreetmap.org/node/13208293349) حکیم غرب `35.7375777, 51.3199027`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [12167854848](https://www.openstreetmap.org/node/12167854848) حکیم شرق `35.7367364, 51.3199844`; [13208293349](https://www.openstreetmap.org/node/13208293349) حکیم غرب `35.7375777, 51.3199027`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 21. خط 6 — ایستگاه مترو شهرزیبا
@@ -166,17 +169,18 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: nearest stop is different station Shahran; named candidate node/14072135587 stop 744 m and mapped entrance node/11263536541 693 m from map point; retain discrepancy.
 - Candidate: [OSM node 14072135587](https://www.openstreetmap.org/node/14072135587) شهر زیبا: `35.7457, 51.2947953`.
-- Mapped entrance candidates: [11263536541](https://www.openstreetmap.org/node/11263536541) شهر زیبا `35.7459092, 51.2942485`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [11263536541](https://www.openstreetmap.org/node/11263536541) شهر زیبا `35.7459092, 51.2942485`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 22. خط 6 — پایانه مترو شهدای کن (سولقان)‎
 
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
-- Issue: label names Shohada-ye Kan and Solqan but nearest stop is Kohsar; named Shohada-ye Kan stop 1333 m away; identity and location unresolved.
+- The user confirmed on 2026-12-26 that Shohada-ye Kan and Shahid Arman Alivardi are two separate stations; do not merge them.
+- Issue: label names Shohada-ye Kan and Solqan but nearest stop is Kohsar; named Shohada-ye Kan stop is 1333 m away. The original map point's identity remains unresolved.
 - Candidate: [OSM node 14064708967](https://www.openstreetmap.org/node/14064708967) شهدای کن: `35.7632069, 51.2839263`.
-- Mapped entrance candidates: [11468172630](https://www.openstreetmap.org/node/11468172630) غربی `35.7633075, 51.2838086`; [11932470420](https://www.openstreetmap.org/node/11932470420) شرقی `35.7634208, 51.2842503`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [11468172630](https://www.openstreetmap.org/node/11468172630) غربی `35.7633075, 51.2838086`; [11932470420](https://www.openstreetmap.org/node/11932470420) شرقی `35.7634208, 51.2842503`.
 - Candidate: [OSM node 13230283736](https://www.openstreetmap.org/node/13230283736) شهید آرمان علی وردی: `35.7705521, 51.2790018`.
-- Mapped entrance candidates: [11263536546](https://www.openstreetmap.org/node/11263536546) آرمان علی وردی `35.7707049, 51.2791997`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [11263536546](https://www.openstreetmap.org/node/11263536546) آرمان علی وردی `35.7707049, 51.2791997`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 23. خط 7 — پایانه مترو ورزشگاه تختی‎
@@ -184,7 +188,7 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: name corresponds to line 7 station; map point 98 m from mapped entrance node/13817588095 but 389 m from selected stop; retain for entrance and location review.
 - Candidate: [OSM node 13817588094](https://www.openstreetmap.org/node/13817588094) ورزشگاه تختی: `35.6645811, 51.5106479`.
-- Mapped entrance candidates: [13817588095](https://www.openstreetmap.org/node/13817588095) ایستگاه مترو ورزشگاه تختی `35.6664427, 51.5079978`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [13817588095](https://www.openstreetmap.org/node/13817588095) ایستگاه مترو ورزشگاه تختی `35.6664427, 51.5079978`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 24. خط 7 — ایستگاه مترو بسیج
@@ -192,7 +196,7 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: line 7 name supported; closest mapped entrance node/5183499958 is 236 m from map point; retain discrepancy.
 - Candidate: [OSM node 11750922029](https://www.openstreetmap.org/node/11750922029) بسیج: `35.6665024, 51.4900285`.
-- Mapped entrance candidates: [5183499958](https://www.openstreetmap.org/node/5183499958) بسیج `35.6665645, 51.4899239`; [8479037611](https://www.openstreetmap.org/node/8479037611) پارک بسیج `35.6674121, 51.4895605`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [5183499958](https://www.openstreetmap.org/node/5183499958) بسیج `35.6665645, 51.4899239`; [8479037611](https://www.openstreetmap.org/node/8479037611) پارک بسیج `35.6674121, 51.4895605`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 25. خط 7 — ایستگاه مترو میدان شهید محلاتی‎
@@ -200,37 +204,33 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: Dolab / Meydan Shahid Mahallati name clue; candidate Chehel Tan Doulab; mapped entrance node/13207646161 347 m from map point; retain identity and location discrepancy.
 - Candidate: [OSM node 14059828792](https://www.openstreetmap.org/node/14059828792) چهل تن دولاب: `35.6680357, 51.4624707`.
-- Mapped entrance candidates: [13207646161](https://www.openstreetmap.org/node/13207646161) آل آقا `35.6678686, 51.462454`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [13207646161](https://www.openstreetmap.org/node/13207646161) آل آقا `35.6678686, 51.462454`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 26. خط 7 — ایستگاه مترو مخبر
 
-- [ ] Identify the actual feature and verify its public entrance coordinates and access.
-- Issue: name also appears as BRT line 2 stop; nearest metro stop is Shohada-ye Hefdah-e Shahrivar; no metro identity established.
-- OSM reference: no matching station candidate established; do not use the nearest unrelated stop.
-- Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
+- [x] Exclude this metro station candidate; the user reports there is no station with this name (2026-12-26).
+- Context: the name also appears as a BRT line 2 stop. The nearest metro stop, Shohada-ye Hefdah-e Shahrivar, is a different station and must not be substituted.
 
 ### 27. خط 7 — ایستگاه مترو آهنگ
 
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: line 7 name supported; map point 575 m from mapped entrance node/9266851430; retain location discrepancy.
 - Candidate: [OSM node 14075125225](https://www.openstreetmap.org/node/14075125225) آهنگ: `35.6692338, 51.47217`.
-- Mapped entrance candidates: [9266851430](https://www.openstreetmap.org/node/9266851430) آهنگ `35.6693123, 51.4737026`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [9266851430](https://www.openstreetmap.org/node/9266851430) آهنگ `35.6693123, 51.4737026`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 28. خط 7 — ایستگاه مترو وحدت اسلامی
 
-- [ ] Identify the actual feature and verify its public entrance coordinates and access.
-- Issue: name also appears as BRT line 2 stop; nearest metro stop is Mahdiyeh; no metro identity established.
-- OSM reference: no matching station candidate established; do not use the nearest unrelated stop.
-- Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
+- [x] Exclude this metro station candidate; the user reports there is no metro station with this name (2026-12-26).
+- Context: the name also appears as a BRT line 2 stop. The nearest metro stop, Mahdiyeh, is a different station and must not be substituted.
 
 ### 29. خط 7 — ایستگاه مترو هلال احمر
 
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: nearest stop is different station Beryanak; named candidate node/3784645954 stop 552 m and closest mapped entrance node/13423300360 528 m from map point; retain discrepancy.
 - Candidate: [OSM node 3784645954](https://www.openstreetmap.org/node/3784645954) هلال احمر: `35.6677664, 51.3871142`.
-- Mapped entrance candidates: [6326965069](https://www.openstreetmap.org/node/6326965069) شمالی `35.6679998, 51.3875746`; [13423300360](https://www.openstreetmap.org/node/13423300360) جنوبی `35.6678232, 51.3867689`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [6326965069](https://www.openstreetmap.org/node/6326965069) شمالی `35.6679998, 51.3875746`; [13423300360](https://www.openstreetmap.org/node/13423300360) جنوبی `35.6678232, 51.3867689`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 30. خط 7 — ایستگاه مترو بریانک
@@ -238,7 +238,7 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: line 7 name supported; map point 442 m from mapped entrance node/5156504221; station way is an area; retain location discrepancy.
 - Candidate: [OSM way 678594658](https://www.openstreetmap.org/way/678594658) بریانک; associated stop 4981028494: `35.673067, 51.3808527`.
-- Mapped entrance candidates: [5156504221](https://www.openstreetmap.org/node/5156504221) unnamed `35.6732062, 51.3808062`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [5156504221](https://www.openstreetmap.org/node/5156504221) unnamed `35.6732062, 51.3808062`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 31. خط 7 — ایستگاه مترو باقرخان
@@ -246,7 +246,7 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: Baqerkhan is former name of Modafean-e Salamat; retain searchable alias; nearest mapped entrance node/9366193868 is 388 m from map point; location unresolved.
 - Candidate: [OSM node 14075053790](https://www.openstreetmap.org/node/14075053790) مدافعان سلامت: `35.7061376, 51.3776661`.
-- Mapped entrance candidates: [9025939362](https://www.openstreetmap.org/node/9025939362) دانشکده پرستاری و مامایی `35.7063508, 51.3778845`; [9366193868](https://www.openstreetmap.org/node/9366193868) ستارخان `35.706461, 51.3773313`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [9025939362](https://www.openstreetmap.org/node/9025939362) دانشکده پرستاری و مامایی `35.7063508, 51.3778845`; [9366193868](https://www.openstreetmap.org/node/9366193868) ستارخان `35.706461, 51.3773313`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ### 32. خط 7 — ایستگاه مترو بوستان گفتگو
@@ -254,20 +254,20 @@ Unchecked cases remain pending; a candidate coordinate is an OSM reference to co
 - [ ] Identify the actual feature and verify its public entrance coordinates and access.
 - Issue: line 7 name supported; map point 314 m from mapped entrance node/9025939361; retain location discrepancy.
 - Candidate: [OSM node 14075284474](https://www.openstreetmap.org/node/14075284474) بوستان گفتگو: `35.7319611, 51.383031`.
-- Mapped entrance candidates: [9025939361](https://www.openstreetmap.org/node/9025939361) نمایشگاه شهرداری تهران `35.7326789, 51.3827152`.
+- Mapped entrances accepted by the user (2026-12-26; OSM coordinates): [9025939361](https://www.openstreetmap.org/node/9025939361) نمایشگاه شهرداری تهران `35.7326789, 51.3827152`.
 - Verified observation: station `____, ____`; entrance(s) `____, ____`; observed on ____; source/accuracy/access: ____.
 
 ## Separately deferred station objects
 
-These five candidates are separate from the 32 map entries above. Four have Karaj line 2 context and require a product-scope decision; Chahardangeh is an extension project. Verify present status and coordinates before including any in an operational network. A way is an area; use its linked OSM view as a reference rather than treating a boundary vertex as a station coordinate.
+These five candidates are separate from the 32 map entries above. The user confirmed on 2026-12-26 that Karaj's metro network is in scope, including the four Karaj line 2 candidates below. Their individual service status and entrance details remain unresolved; inclusion in scope does not establish that they are operational. Chahardangeh is a separate extension project. Verify present status and entrances before including any in an operational network. A way is an area; use its linked OSM view as a reference rather than treating a boundary vertex as a station coordinate.
 
-- [ ] رجایی‌شهر — [OSM node 11528229167](https://www.openstreetmap.org/node/11528229167) — OSM station node `35.828859, 50.9685367`; verify station and entrance coordinates, service, and network scope. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
-- [ ] شهید سلطانی — [OSM node 13127975089](https://www.openstreetmap.org/node/13127975089) — OSM station node `35.7858826, 51.0059834`; verify station and entrance coordinates, service, and network scope. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
-- [ ] چهارراه طالقانی — [OSM node 10701601168](https://www.openstreetmap.org/node/10701601168) — OSM station node `35.8221608, 50.9883267`; verify station and entrance coordinates, service, and network scope. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
-- [ ] ۴۵ متری گلشهر — [OSM node 10701601167](https://www.openstreetmap.org/node/10701601167) — OSM station node `35.8367939, 50.9429933`; verify station and entrance coordinates, service, and network scope. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
-- [ ] ایستگاه مترو چهاردانگه — [OSM way 1574727404](https://www.openstreetmap.org/way/1574727404) — no representative point in the extract; verify station and entrance coordinates, service, and network scope. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
+- [ ] رجایی‌شهر — [OSM node 11528229167](https://www.openstreetmap.org/node/11528229167) — OSM station node `35.828859, 50.9685367`; verify entrance details and service. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
+- [ ] شهید سلطانی — [OSM node 13127975089](https://www.openstreetmap.org/node/13127975089) — OSM station node `35.7858826, 51.0059834`; verify entrance details and service. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
+- [ ] چهارراه طالقانی — [OSM node 10701601168](https://www.openstreetmap.org/node/10701601168) — OSM station node `35.8221608, 50.9883267`; verify entrance details and service. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
+- [ ] ۴۵ متری گلشهر — [OSM node 10701601167](https://www.openstreetmap.org/node/10701601167) — OSM station node `35.8367939, 50.9429933`; verify entrance details and service. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
+- [ ] ایستگاه مترو چهاردانگه — [OSM way 1574727404](https://www.openstreetmap.org/way/1574727404) — developing, as reported by the user (2026-12-26); exclude from operational routes until opening is confirmed. No representative point in the extract; entrance details and network scope remain unresolved. Observation: `____, ____`; entrance `____, ____`; source/date/accuracy: ____.
 
 ## Other station and entrance coordinates
 
-The checklist above covers the deferred map points and five unmatched candidates, not all 150 candidate station objects. The remaining mapped station and entrance coordinates also lack independent verification. Use [station identity review](station-identity-review.csv), [station entrance candidates](station-entrance-review.csv), [additional line 5 entrance candidates](additional-station-entrance-review.csv), and [station-area entrance candidates](station-way-entrance-candidates.csv) to record the same observations for every remaining in-scope station. Do not mark the dataset ready for directions solely because names or coordinates match.
+The checklist above covers the deferred map points and five unmatched candidates, not all 150 candidate station objects. The remaining mapped station and entrance coordinates also lack independent verification; the user has accepted the mapped entrance coordinates as recorded above. Use [station identity review](station-identity-review.csv), [station entrance candidates](station-entrance-review.csv), [additional line 5 entrance candidates](additional-station-entrance-review.csv), and [station-area entrance candidates](station-way-entrance-candidates.csv) to record the same observations for every remaining in-scope station. Do not mark the dataset ready for directions solely because names or coordinates match.
 

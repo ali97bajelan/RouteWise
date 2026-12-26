@@ -39,6 +39,16 @@ sealed interface RankingResult {
     data object NoWeightedComparableMetrics : RankingResult
 }
 
+/** Describes the actual comparison, including score ties before deterministic tie-breaking. */
+data class RankingExplanation(val comparedMetrics: Set<RankingMetric>, val firstScoreTied: Boolean)
+
+fun explainRanking(result: RankingResult): RankingExplanation? {
+    val available = result as? RankingResult.Available ?: return null
+    val first = available.candidates.firstOrNull() ?: return null
+    return RankingExplanation(available.comparedMetrics,
+        available.candidates.drop(1).any { it.score == first.score })
+}
+
 /** Pure reranking over a deduplicated candidate set; no network requests or known-time substitution. */
 class JourneyRanker(private val weights: RankingWeights = RankingWeights()) {
     fun rank(candidates: List<RankingCandidate>, preset: RankingPreset): RankingResult {

@@ -62,6 +62,8 @@ import androidx.compose.ui.unit.sp
 import com.example.routewise.R
 import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.PlannedMetroJourney
+import com.example.routewise.routing.RankingMetric
+import com.example.routewise.routing.explainRanking
 import com.example.routewise.routing.RankingPreset
 import com.example.routewise.routing.RankingResult
 import kotlin.math.roundToInt
@@ -119,6 +121,7 @@ private fun FixtureScreen() {
     val preset = RankingPreset.valueOf(presetName)
     val ranking = remember(session, preset) { session.rerank(preset) }
     val results = (ranking.result as? RankingResult.Available)?.candidates.orEmpty()
+    val explanation = remember(ranking) { explainRanking(ranking.result) }
     LaunchedEffect(showResults) {
         if (showResults) listState.scrollToItem(4)
     }
@@ -176,6 +179,24 @@ private fun FixtureScreen() {
                             PresetChip(R.string.least_walk, RankingPreset.LEAST_WALKING, preset) { presetName = it.name }
                             PresetChip(R.string.fewest_transfers, RankingPreset.FEWEST_TRANSFERS, preset) { presetName = it.name }
                             FilterChip(selected = false, onClick = {}, enabled = false, label = { Text(stringResource(R.string.fastest)) })
+                        }
+                    }
+                    explanation?.let { details ->
+                        item {
+                            val metricNames = RankingMetric.entries.filter { it in details.comparedMetrics }.map { metric ->
+                                when (metric) {
+                                    RankingMetric.TOTAL_DURATION -> stringResource(R.string.ranking_metric_total)
+                                    RankingMetric.WALKING_DURATION -> stringResource(R.string.ranking_metric_walking)
+                                    RankingMetric.TRANSFERS -> stringResource(R.string.ranking_metric_transfers)
+                                }
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(stringResource(if (preset == RankingPreset.BALANCED) R.string.ranking_weighted_metrics else R.string.ranking_metrics,
+                                    metricNames.joinToString(stringResource(R.string.ranking_separator))),
+                                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(if (details.firstScoreTied) R.string.ranking_tied else R.string.ranking_first),
+                                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                     item { Text(stringResource(R.string.fastest_unavailable), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
