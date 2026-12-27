@@ -13,6 +13,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -88,3 +90,7 @@ internal fun RouteWisePrimaryButton(
         content = content,
     )
 }
+
+// Choose the higher-contrast foreground for opaque route colors.
+internal fun routeWiseOnAccent(accent: Color): Color =
+    if (accent.luminance() > 0.179f) Color.Black else Color.White

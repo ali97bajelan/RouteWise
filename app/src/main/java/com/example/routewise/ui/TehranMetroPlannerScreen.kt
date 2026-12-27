@@ -994,7 +994,7 @@ private fun JourneyTimelineItem(badge: String, accent: Color, connected: Boolean
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.width(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(32.dp).background(accent, CircleShape), contentAlignment = Alignment.Center) {
-                Text(badge, style = MaterialTheme.typography.labelSmall, color = colors.surface)
+                Text(badge, style = MaterialTheme.typography.labelSmall, color = routeWiseOnAccent(accent))
             }
             if (connected) Box(Modifier.padding(top = 4.dp).width(3.dp).height(48.dp).background(accent))
         }
@@ -1078,8 +1078,9 @@ private fun SuggestedRouteCard(
                         if (index > 0) Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "←" else "→", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         val line = snapshot.lines.getValue(ride.pattern.lineId)
                         val terminus = ride.pattern.stationIds.lastOrNull()?.let { snapshot.stations[it] }?.let { stationName(it, english) }
-                        Surface(shape = CircleShape, color = metroLineColor(line)) {
-                            Text(listOfNotNull(line.code, terminus).joinToString(" "), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFF111827), style = MaterialTheme.typography.labelSmall)
+                        val lineColor = metroLineColor(line)
+                        Surface(shape = CircleShape, color = lineColor) {
+                            Text(listOfNotNull(line.code, terminus).joinToString(" "), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = routeWiseOnAccent(lineColor), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     journey.egressRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { CompactWalkingChip(it) }
