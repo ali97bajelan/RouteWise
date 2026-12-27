@@ -64,15 +64,20 @@ internal fun MetroTimetable.findTrip(path: MetroPath, readyAt: LocalDateTime, ho
     }
     return schedules.asSequence().filter { it.dayType == dayType && rides.first().from.patternId.startsWith(it.routeId + ":active-") }.flatMap { schedule ->
         val start = schedule.stations.indexOf(stations.first())
-        if (start < 0 || schedule.stations.drop(start).take(stations.size) != stations) emptySequence()
-        else schedule.trips.asSequence().mapNotNull { trip ->
-            val end = start + stations.lastIndex
-            if (trip.size != schedule.stations.size || trip[start] !in 0 until 86400 || trip[end] !in 0 until 172800) null
-            else {
-                val midnight = readyAt.toLocalDate().atStartOfDay()
-                val board = midnight.plusSeconds(trip[start].toLong())
-                val alight = midnight.plusSeconds(trip[end].toLong())
-                if (board < readyAt || alight < board) null else ScheduledTrip(board, alight)
+        val end = schedule.stations.indexOf(stations.last())
+        if (start < 0 || end < start) emptySequence()
+        else {
+            val scheduledStops = schedule.stations.subList(start, end + 1)
+            val scheduledStopSet = scheduledStops.toHashSet()
+            if (stations.filter { it in scheduledStopSet } != scheduledStops) emptySequence()
+            else schedule.trips.asSequence().mapNotNull { trip ->
+                if (trip.size != schedule.stations.size || trip[start] !in 0 until 86400 || trip[end] !in 0 until 172800) null
+                else {
+                    val midnight = readyAt.toLocalDate().atStartOfDay()
+                    val board = midnight.plusSeconds(trip[start].toLong())
+                    val alight = midnight.plusSeconds(trip[end].toLong())
+                    if (board < readyAt || alight < board) null else ScheduledTrip(board, alight)
+                }
             }
         }
     }.minByOrNull { it.boardAt }
