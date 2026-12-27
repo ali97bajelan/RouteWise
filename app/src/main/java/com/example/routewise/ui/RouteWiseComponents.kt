@@ -115,3 +115,18 @@ internal fun RouteWiseSearchField(
         keyboardOptions = keyboardOptions,
     )
 }
+
+@Composable
+internal fun RouteWiseMapOverlay(
+    modifier: Modifier = Modifier,
+    bordered: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+        border = if (bordered) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+        content = content,
+    )
+}

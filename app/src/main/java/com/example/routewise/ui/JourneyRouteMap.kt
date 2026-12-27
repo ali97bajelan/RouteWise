@@ -1,6 +1,5 @@
 package com.example.routewise.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -203,11 +201,8 @@ internal fun JourneyRouteMap(
             if (metroStations.isNotEmpty()) MapLegend(stringResource(R.string.map_metro_schematic), Color(metroColor))
         }
 
-        Surface(
+        RouteWiseMapOverlay(
             modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(8.dp),
-            shape = MaterialTheme.shapes.extraSmall,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Text(
                 stringResource(R.string.map_route_attribution),
@@ -264,11 +259,7 @@ internal fun JourneyRouteMap(
 
 @Composable
 private fun MapLegend(label: String, color: Color) {
-    Surface(
-        shape = MaterialTheme.shapes.extraSmall,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    RouteWiseMapOverlay {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),

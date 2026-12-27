@@ -124,11 +124,8 @@ internal fun MapPointPickerDialog(
                         modifier = Modifier.align(Alignment.Center),
                         description = stringResource(R.string.map_picker_pin_description),
                     )
-                    Surface(
+                    RouteWiseMapOverlay(
                         modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
                         Text(
                             stringResource(R.string.map_picker_attribution),
@@ -137,10 +134,9 @@ internal fun MapPointPickerDialog(
                         )
                     }
                     if (!mapLoaded && !mapFailed) {
-                        Surface(
+                        RouteWiseMapOverlay(
                             modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
-                            shape = MaterialTheme.shapes.extraSmall,
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                            bordered = false,
                         ) {
                             Text(
                                 stringResource(R.string.map_picker_loading),
