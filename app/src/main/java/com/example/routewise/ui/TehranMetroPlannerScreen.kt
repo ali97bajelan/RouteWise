@@ -9,28 +9,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,64 +39,45 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.routewise.R
+import com.example.routewise.data.MetroTimetable
 import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.TehranMetroSnapshotReader
 import com.example.routewise.data.TehranMetroStation
-import com.example.routewise.data.MetroTimetable
-import com.example.routewise.data.findTrip
-import com.example.routewise.data.findFirstTrip
+import com.example.routewise.data.matchedDirectoryStations
 import com.example.routewise.data.readMetroTimetable
 import com.example.routewise.data.readStationDirectory
 import com.example.routewise.data.routingStations
-import com.example.routewise.data.matchedDirectoryStations
+import com.example.routewise.routing.CachedWalkingProvider
 import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LOCATION_ROUTE_LIMIT
-import com.example.routewise.routing.LocationJourney
+import com.example.routewise.routing.LocationJourneyOrder
 import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.LocationJourneyPlanner
-import com.example.routewise.routing.LocationJourneyOrder
 import com.example.routewise.routing.LocationOrderExplanation
-import com.example.routewise.routing.balancedLocationScores
-import com.example.routewise.routing.explainLocationOrder
-import com.example.routewise.routing.orderLocationJourneys
 import com.example.routewise.routing.MINUTES_PER_METRO_STOP
 import com.example.routewise.routing.MINUTES_PER_METRO_TRANSFER
 import com.example.routewise.routing.MetroPath
-import com.example.routewise.routing.MetroRouter
 import com.example.routewise.routing.MetroRouteStep
-import com.example.routewise.routing.buildRouteSteps
-import com.example.routewise.routing.CachedWalkingProvider
+import com.example.routewise.routing.MetroRouter
 import com.example.routewise.routing.OsrmWalkingProvider
-import com.example.routewise.routing.WalkingError
-import com.example.routewise.routing.WalkingAvailability
-import com.example.routewise.routing.walkingAvailability
-import com.example.routewise.routing.WalkingRoute
-import com.example.routewise.routing.WalkingRouteResult
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.example.routewise.routing.balancedLocationScores
+import com.example.routewise.routing.buildRouteSteps
+import com.example.routewise.routing.explainLocationOrder
+import com.example.routewise.routing.orderLocationJourneys
 import java.io.IOException
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlin.math.ceil
-import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private enum class MapPickTarget { ORIGIN, DESTINATION }
 
@@ -759,426 +734,6 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
 }
 
 @Composable
-private fun RouteResultsScreen(
-    journeys: List<LocationJourney>, selected: LocationJourney?, updating: Boolean, page: String,
-    snapshot: TehranMetroSnapshot, english: Boolean, order: LocationJourneyOrder,
-    onOrder: (LocationJourneyOrder) -> Unit, onSelect: (LocationJourney) -> Unit, onPage: (String) -> Unit,
-    origin: Coordinate?, destination: Coordinate?, stations: List<TehranMetroStation>,
-    timetable: MetroTimetable?, travelTime: LocalDateTime, holiday: Boolean,
-    onSave: () -> Unit, saving: Boolean, saveMessage: Int?, plan: LocationJourneyPlan,
-) {
-    if (page != "compare" && selected != null) {
-        JourneyDetailsScreen(selected, page, snapshot, english, onPage, origin, destination, stations, onSave, saving, saveMessage, updating)
-        return
-    }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-        contentPadding = PaddingValues(RouteWiseSpacing.lg), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
-    ) {
-        item {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RouteWiseTextButton(onClick = { onPage(if (page == "compare") "edit" else "compare") }) {
-                    Text(stringResource(R.string.results_back))
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(if (page == "compare") R.string.results_compare else R.string.results_journey), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.results_options, journeys.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (page == "compare") RouteWiseTextButton(onClick = { onPage("edit") }) { Text(stringResource(R.string.results_edit)) }
-            }
-        }
-        if (page == "compare") {
-            item {
-                RouteWiseWarningNotice(stringResource(R.string.results_notice))
-            }
-            if (updating) item { RouteSearchProgress() }
-            else {
-                if (plan.hasTruncatedMetroSearch) item {
-                    RouteWiseWarningNotice(stringResource(R.string.metro_search_incomplete))
-                }
-                if (plan.hasReducedShortlist) item {
-                    RouteWiseWarningNotice(stringResource(R.string.metro_shortlist_reduced))
-                }
-                if (plan.hasUnconnectedCandidates) item {
-                    RouteWiseWarningNotice(stringResource(R.string.metro_candidates_unconnected, plan.connectedOrigins, plan.originCandidates,
-                        plan.connectedDestinations, plan.destinationCandidates))
-                }
-                walkingAvailability(journeys).forEach { reason ->
-                    item {
-                        val message = when (reason) {
-                            WalkingAvailability.MISSING_ENTRANCE -> R.string.compare_walking_missing_entrance
-                            WalkingAvailability.NO_ROUTE -> R.string.compare_walking_no_route
-                            WalkingAvailability.TEMPORARILY_UNAVAILABLE -> R.string.compare_walking_unavailable
-                            WalkingAvailability.OTHER_FAILURE -> R.string.compare_walking_other_failure
-                        }
-                        RouteWiseWarningNotice(stringResource(message))
-                    }
-                }
-            }
-            item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
-                    LocationJourneyOrder.entries.forEach { value ->
-                        RouteWiseFilterChip(selected = order == value, onClick = { onOrder(value) }, label = {
-                            Text(stringResource(when (value) {
-                                LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_sort_estimated
-                                LocationJourneyOrder.LEAST_WALKING -> R.string.metro_sort_walking
-                                LocationJourneyOrder.FEWEST_TRANSFERS -> R.string.metro_sort_transfers
-                                LocationJourneyOrder.BALANCED -> R.string.metro_sort_balanced
-                            }))
-                        })
-                    }
-                }
-                Text(stringResource(R.string.metro_sort_scope), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
-            itemsIndexed(journeys) { index, journey ->
-                val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
-                if (index == 0 && journeys.size > 1) {
-                    Text(stringResource(R.string.metro_top_choice), Modifier.padding(bottom = RouteWiseSpacing.xs),
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                }
-                SuggestedRouteCard(journey, steps, snapshot, english, timetable, travelTime, holiday) { onSelect(journey) }
-            }
-        } else if (selected != null) {
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
-                    RouteWiseFilterChip(selected = page == "steps", onClick = { onPage("steps") }, label = { Text(stringResource(R.string.results_steps)) })
-                    RouteWiseFilterChip(selected = page == "map", onClick = { onPage("map") }, label = { Text(stringResource(R.string.results_map)) })
-                }
-            }
-            if (page == "map") item {
-                JourneyRouteMap(origin, destination, stations, selected.accessRoute, selected.egressRoute, Modifier.fillMaxWidth().height(420.dp))
-            }
-            item {
-                MetroRouteCard(index = journeys.indexOf(selected) + 1, journey = selected, showBalancedScore = false, balancedScore = null,
-                    snapshot = snapshot, english = english, timetable = timetable, travelTime = travelTime, holiday = holiday,
-                    selected = false, onSelect = null)
-            }
-            item {
-                Column {
-                    Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    RouteWiseTextButton(onClick = onSave, enabled = !saving && saveMessage != R.string.saved_metro_saved) { Text(stringResource(R.string.saved_metro_save)) }
-                    saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RouteSearchProgress(modifier: Modifier = Modifier) {
-    RouteWiseProgress(stringResource(R.string.metro_refining), modifier)
-}
-
-@Composable
-private fun JourneyDetailsScreen(
-    journey: LocationJourney, page: String, snapshot: TehranMetroSnapshot, english: Boolean,
-    onPage: (String) -> Unit, origin: Coordinate?, destination: Coordinate?, stations: List<TehranMetroStation>,
-    onSave: () -> Unit, saving: Boolean, saveMessage: Int?, updating: Boolean,
-) {
-    val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
-    val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().safeDrawingPadding().background(colors.surface)) {
-        Row(Modifier.fillMaxWidth().background(colors.surfaceContainerLow).padding(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.md), verticalAlignment = Alignment.CenterVertically) {
-            val backLabel = stringResource(R.string.results_back)
-            RouteWiseTextButton(onClick = { onPage("compare") }, modifier = Modifier.size(48.dp).semantics { contentDescription = backLabel }, contentPadding = PaddingValues(0.dp)) {
-                Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "→" else "←", style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
-            }
-            Column(Modifier.weight(1f).padding(start = RouteWiseSpacing.sm)) {
-                Text(stringResource(R.string.results_journey), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-            }
-            Row(Modifier.background(colors.surfaceContainer, CircleShape).padding(3.dp).selectableGroup()) {
-                listOf("steps" to R.string.results_steps, "map" to R.string.results_map).forEach { (key, label) ->
-                    Surface(
-                        modifier = Modifier.selectable(selected = page == key, role = Role.Tab, onClick = { onPage(key) }),
-                        shape = CircleShape,
-                        color = if (page == key) colors.primary else Color.Transparent,
-                    ) {
-                        Box(Modifier.heightIn(min = RouteWiseMinimumTouchTarget).widthIn(min = RouteWiseMinimumTouchTarget).padding(horizontal = RouteWiseSpacing.md), contentAlignment = Alignment.Center) {
-                            Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = if (page == key) colors.onPrimary else colors.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-        }
-        if (updating) RouteSearchProgress(Modifier.padding(horizontal = RouteWiseSpacing.lg))
-        Row(Modifier.fillMaxWidth().padding(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
-            val walk = journey.walkingMeters
-            val seconds = journey.walkingSeconds
-            Text(if (walk != null && seconds != null) stringResource(R.string.results_total_walk, walkingDistanceLabel(walk), ceil(seconds / 60.0).toInt()) else stringResource(R.string.metro_walking_unknown), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
-        }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = RouteWiseSpacing.lg, end = RouteWiseSpacing.lg, top = RouteWiseSpacing.sm, bottom = RouteWiseSpacing.xl), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.lg)) {
-            if (page == "map") item {
-                JourneyRouteMap(origin, destination, stations, journey.accessRoute, journey.egressRoute, Modifier.fillMaxWidth().height(420.dp))
-            }
-            if (page == "steps") {
-                if ((!updating || journey.access != null) && journey.access.shouldDisplayWalkingLeg()) item {
-                    JourneyTimelineItem("🚶", colors.onSurfaceVariant, true) {
-                        WalkingLegSummary(stringResource(R.string.walking_access_title, stationName(snapshot.stations.getValue(journey.pair.originId), english)), journey.access)
-                    }
-                }
-                itemsIndexed(steps) { _, step ->
-                    when (step) {
-                        is MetroRouteStep.Ride -> {
-                            val line = snapshot.lines.getValue(step.pattern.lineId)
-                            JourneyTimelineItem(line.code, metroLineColor(line), true, lineBadge = true) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.detail_ride_toward, line.code, stationName(snapshot.stations.getValue(step.stationIds.last()), english)), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                                    Text(stringResource(R.string.detail_stops, step.stationIds.size - 1), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                                }
-                                RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
-                                Text(step.stationIds.joinToString(" · ") { stationName(snapshot.stations.getValue(it), english) }, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                            }
-                        }
-                        is MetroRouteStep.Transfer -> JourneyTimelineItem("⇄", colors.primary, true, true) {
-                            Text(stringResource(R.string.results_transfer_at, stationName(snapshot.stations.getValue(step.fromStationId), english)), style = MaterialTheme.typography.titleSmall)
-                            Text(if (step.fromStationId == step.toStationId) stringResource(R.string.metro_transfer_step, stationName(snapshot.stations.getValue(step.fromStationId), english), snapshot.lines.getValue(step.fromLineId).code, snapshot.lines.getValue(step.toLineId).code) else stringResource(R.string.metro_transfer_between_stations, snapshot.lines.getValue(step.fromLineId).code, stationName(snapshot.stations.getValue(step.fromStationId), english), snapshot.lines.getValue(step.toLineId).code, stationName(snapshot.stations.getValue(step.toStationId), english)), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                        }
-                    }
-                }
-                if ((!updating || journey.egress != null) && journey.egress.shouldDisplayWalkingLeg()) item {
-                    JourneyTimelineItem("⌖", colors.primary, false) {
-                        WalkingLegSummary(stringResource(R.string.walking_egress_title, stationName(snapshot.stations.getValue(journey.pair.destinationId), english)), journey.egress)
-                    }
-                }
-            }
-            item {
-                Column {
-                    Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                    val waitingForLeg = updating && (journey.access == null || journey.egress == null)
-                    RouteWiseTextButton(
-                        onClick = onSave,
-                        enabled = !waitingForLeg && !saving && saveMessage != R.string.saved_metro_saved,
-                    ) { Text(stringResource(R.string.saved_metro_save)) }
-                    saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun JourneyTimelineItem(badge: String, accent: Color, connected: Boolean, transfer: Boolean = false, lineBadge: Boolean = false, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md)) {
-        Column(Modifier.width(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(32.dp).background(accent, CircleShape), contentAlignment = Alignment.Center) {
-                Text(badge, style = if (lineBadge) RouteWiseMonoSmall else MaterialTheme.typography.labelSmall, color = routeWiseOnAccent(accent))
-            }
-            if (connected) Box(Modifier.padding(top = RouteWiseSpacing.xs).width(3.dp).height(48.dp).background(accent))
-        }
-        Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.medium, color = if (transfer) colors.surfaceContainer else colors.surfaceContainerLow, border = BorderStroke(1.dp, if (transfer) colors.primary else colors.outlineVariant)) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
-        }
-    }
-}
-
-@Composable
-private fun SuggestedRouteCard(
-    journey: LocationJourney,
-    steps: List<MetroRouteStep>,
-    snapshot: TehranMetroSnapshot,
-    english: Boolean,
-    timetable: MetroTimetable?,
-    travelTime: LocalDateTime,
-    holiday: Boolean,
-    onClick: () -> Unit,
-) {
-    val rides = steps.filterIsInstance<MetroRouteStep.Ride>()
-    val transfers = steps.filterIsInstance<MetroRouteStep.Transfer>()
-    val readyAt = journey.accessRoute?.leg?.durationSeconds?.let { travelTime.plusSeconds(ceil(it).toLong()) }
-    val scheduled = readyAt?.takeIf { it.toLocalDate() == travelTime.toLocalDate() }
-        ?.let { timetable?.findTrip(journey.metro, it, holiday) }
-    val firstTrip = readyAt?.takeIf { journey.metro.transfers > 0 && it.toLocalDate() == travelTime.toLocalDate() }
-        ?.let { timetable?.findFirstTrip(journey.metro, it, holiday) }
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary)) {
-            Column(
-                Modifier.padding(start = 3.dp).weight(1f).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(RouteWiseSpacing.lg),
-                verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm),
-            ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    if (scheduled == null) {
-                        RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
-                    }
-                }
-                RouteTimetableSummary(scheduled, firstTrip)
-                val distance = journey.walkingMeters?.let { walkingDistanceLabel(it) }
-                val minutes = journey.walkingSeconds?.let { ceil(it / 60.0).toInt() }
-                Text(
-                    if (distance != null && minutes != null) stringResource(R.string.results_total_walk, distance, minutes)
-                    else if (distance != null) stringResource(R.string.route_total_walking, distance)
-                    else stringResource(R.string.metro_walking_unknown),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(.3f).height(5.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape))
-                    rides.forEachIndexed { index, ride ->
-                        if (index > 0) Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.onSurface, CircleShape).padding(2.dp).background(MaterialTheme.colorScheme.surface, CircleShape))
-                        Box(Modifier.weight(1f).height(5.dp).background(metroLineColor(snapshot.lines.getValue(ride.pattern.lineId)), CircleShape))
-                    }
-                    Box(Modifier.weight(.3f).height(5.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape))
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    journey.accessRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { CompactWalkingChip(it) }
-                    rides.forEachIndexed { index, ride ->
-                        if (index > 0) Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "←" else "→", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        val line = snapshot.lines.getValue(ride.pattern.lineId)
-                        val terminus = ride.pattern.stationIds.lastOrNull()?.let { snapshot.stations[it] }?.let { stationName(it, english) }
-                        val lineColor = metroLineColor(line)
-                        Surface(shape = CircleShape, color = lineColor) {
-                            Text(listOfNotNull(line.code, terminus).joinToString(" "), Modifier.padding(horizontal = RouteWiseSpacing.sm, vertical = RouteWiseSpacing.xs), color = routeWiseOnAccent(lineColor), style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                    journey.egressRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { CompactWalkingChip(it) }
-                }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        transfers.map { stringResource(R.string.results_transfer_at, stationName(snapshot.stations.getValue(it.fromStationId), english)) }.joinToString(" · "),
-                        Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(stringResource(R.string.results_view_steps), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CompactWalkingChip(route: WalkingRoute) {
-    val distance = walkingDistanceLabel(route.leg.distanceMeters)
-    val minutes = ceil(route.leg.durationSeconds / 60.0).toInt()
-    val description = stringResource(R.string.results_walk_leg, distance, minutes)
-    Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-        Row(
-            Modifier.clearAndSetSemantics { contentDescription = description }.padding(horizontal = RouteWiseSpacing.sm, vertical = RouteWiseSpacing.xs),
-            horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(painterResource(R.drawable.ic_route_walk), contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(distance, style = MaterialTheme.typography.labelSmall)
-            Icon(painterResource(R.drawable.ic_route_clock), contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(stringResource(R.string.results_walk_minutes, minutes), style = MaterialTheme.typography.labelSmall)
-        }
-    }
-}
-
-@Composable
-private fun WalkingRoutesSummary(
-    access: WalkingRouteResult?,
-    egress: WalkingRouteResult?,
-    originStationName: String,
-    destinationStationName: String,
-) {
-    val uriHandler = LocalUriHandler.current
-    val showAccess = access.shouldDisplayWalkingLeg()
-    val showEgress = egress.shouldDisplayWalkingLeg()
-    if (!showAccess && !showEgress) return
-    RouteWiseCard {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(RouteWiseSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
-        ) {
-            Text(stringResource(R.string.walking_routes_title), style = MaterialTheme.typography.titleMedium)
-            if (showAccess) {
-                WalkingLegSummary(
-                    label = stringResource(R.string.walking_access_title, originStationName),
-                    result = access,
-                )
-            }
-            if (showEgress) {
-                WalkingLegSummary(
-                    label = stringResource(R.string.walking_egress_title, destinationStationName),
-                    result = egress,
-                )
-            }
-            Text(
-                stringResource(R.string.walking_snap_and_access_caveat),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                stringResource(R.string.walking_attribution),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RouteWiseTextButton(
-                    onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") },
-                    contentPadding = PaddingValues(horizontal = RouteWiseSpacing.sm),
-                ) {
-                    Text(stringResource(R.string.walking_openstreetmap))
-                }
-                RouteWiseTextButton(
-                    onClick = { uriHandler.openUri("https://www.openstreetmap.org/edit") },
-                    contentPadding = PaddingValues(horizontal = RouteWiseSpacing.sm),
-                ) {
-                    Text(stringResource(R.string.walking_fix_map))
-                }
-            }
-        }
-    }
-}
-
-private fun WalkingRouteResult?.shouldDisplayWalkingLeg(): Boolean =
-    this !is WalkingRouteResult.Success || route.hasVisibleWalkingDistance()
-
-private fun WalkingRoute.hasVisibleWalkingDistance(): Boolean = leg.distanceMeters.roundToInt() > 0
-
-@Composable
-private fun WalkingLegSummary(label: String, result: WalkingRouteResult?) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-        when (result) {
-            null -> Text(
-                stringResource(R.string.walking_no_mapped_entrance),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            is WalkingRouteResult.Success -> Text(
-                stringResource(
-                    R.string.walking_route_measure,
-                    ceil(result.route.leg.durationSeconds / 60.0).toInt(),
-                    result.route.leg.distanceMeters.roundToInt(),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            WalkingRouteResult.NoRoute -> RouteWiseErrorText(stringResource(R.string.walking_no_route))
-            is WalkingRouteResult.Failure -> RouteWiseErrorText(stringResource(walkingErrorMessage(result.error)))
-        }
-    }
-}
-
-private fun walkingErrorMessage(error: WalkingError): Int = when (error) {
-    WalkingError.RateLimited -> R.string.walking_rate_limited
-    WalkingError.SnapLimitExceeded -> R.string.walking_snap_too_far
-    WalkingError.SnapEvidenceMissing,
-    WalkingError.SnapValidationLimitExceeded -> R.string.walking_snap_unverified
-    WalkingError.Unavailable,
-    WalkingError.NetworkFailure,
-    WalkingError.TimedOut,
-    WalkingError.Unauthorized,
-    WalkingError.Unsupported -> R.string.walking_service_unavailable
-    WalkingError.InvalidRequest,
-    WalkingError.InvalidResponse,
-    WalkingError.ResponseTooLarge,
-    WalkingError.FallbackLimitExceeded -> R.string.walking_invalid_response
-}
-
-@Composable
 private fun MapPointSummary(point: String?, selectedStationName: String?, endpointLabel: String) {
     if (point == null) return
     val stationName = selectedStationName
@@ -1200,178 +755,6 @@ private fun MapPointSummary(point: String?, selectedStationName: String?, endpoi
     )
 }
 
-@Composable
-private fun MetroRouteCard(
-    index: Int,
-    journey: LocationJourney,
-    showBalancedScore: Boolean,
-    balancedScore: Double?,
-    snapshot: TehranMetroSnapshot,
-    english: Boolean,
-    timetable: MetroTimetable?,
-    travelTime: LocalDateTime,
-    holiday: Boolean,
-    selected: Boolean,
-    onSelect: (() -> Unit)?,
-) {
-    val path = journey.metro
-    val steps = remember(path, snapshot) { buildRouteSteps(path, snapshot.graph) }
-    val from = stationName(snapshot.stations.getValue(journey.pair.originId), english)
-    val to = stationName(snapshot.stations.getValue(journey.pair.destinationId), english)
-
-    Surface(
-        modifier = Modifier.fillMaxWidth().then(
-            if (onSelect != null) Modifier.selectable(selected = selected, onClick = onSelect, role = Role.RadioButton) else Modifier,
-        ),
-        shape = MaterialTheme.shapes.medium,
-        color = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(RouteWiseSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
-                Text(stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.route_stations, from, to), style = MaterialTheme.typography.bodyMedium)
-                val accessSeconds = journey.accessRoute?.leg?.durationSeconds
-                val egressSeconds = journey.egressRoute?.leg?.durationSeconds
-                val readyAt = accessSeconds?.let { travelTime.plusSeconds(ceil(it).toLong()) }
-                val scheduled = if (readyAt != null && readyAt.toLocalDate() == travelTime.toLocalDate()) {
-                    timetable?.findTrip(path, readyAt, holiday)
-                } else null
-                val firstTrip = if (scheduled == null) {
-                    readyAt?.takeIf { path.transfers > 0 && it.toLocalDate() == travelTime.toLocalDate() }
-                        ?.let { timetable?.findFirstTrip(path, it, holiday) }
-                } else null
-                RouteTimetableSummary(scheduled, firstTrip)
-                if (scheduled != null) {
-                    if (egressSeconds != null) {
-                        val arrival = scheduled.alightAt.plusSeconds(ceil(egressSeconds).toLong()).let {
-                            if (it.second == 0 && it.nano == 0) it else it.plusMinutes(1).withSecond(0).withNano(0)
-                        }
-                        Text(stringResource(R.string.timetable_arrival, arrival.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))), style = MaterialTheme.typography.titleMedium)
-                    } else RouteWiseWarningBadge(stringResource(R.string.timetable_walking_unknown))
-                }
-                Text(
-                    stringResource(R.string.metro_route_counts, journey.metroStops, path.transfers),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    journey.walkingSeconds?.let { seconds ->
-                        stringResource(R.string.metro_walking_time, ceil(seconds / 60.0).toInt())
-                    } ?: stringResource(R.string.metro_walking_time_unknown),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    journey.rankingSeconds?.let { seconds ->
-                        stringResource(R.string.metro_effort_score, ceil(seconds / 60.0).toInt())
-                    } ?: stringResource(R.string.metro_effort_score_unknown),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (showBalancedScore) {
-                    Text(
-                        balancedScore?.let { score ->
-                            stringResource(R.string.metro_balanced_score, (score * 100).roundToInt())
-                        } ?: stringResource(R.string.metro_balanced_score_unknown),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                val walking = journey.walkingMeters
-                if (walking == null || walking.roundToInt() > 0) {
-                    Text(
-                        if (walking == null) stringResource(R.string.metro_walking_unknown)
-                        else stringResource(R.string.route_total_walking, walkingDistanceLabel(walking)),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                journey.accessRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let {
-                    WalkingLegChip(it, MaterialTheme.colorScheme.secondary)
-                }
-                steps.forEach { step ->
-                    when (step) {
-                        is MetroRouteStep.Ride -> {
-                            RouteLineChip(snapshot.lines.getValue(step.pattern.lineId))
-                        }
-                        is MetroRouteStep.Transfer -> {
-                            TransferLegChip(stationName(snapshot.stations.getValue(step.fromStationId), english))
-                        }
-                    }
-                }
-                journey.egressRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let {
-                    WalkingLegChip(it, MaterialTheme.colorScheme.primary)
-                }
-            }
-
-            if (journey.access.shouldDisplayWalkingLeg()) {
-                WalkingLegSummary(
-                    label = stringResource(R.string.walking_access_title, from),
-                    result = journey.access,
-                )
-            }
-            steps.forEach { step ->
-                when (step) {
-                    is MetroRouteStep.Ride -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
-                            Text(
-                                stringResource(R.string.metro_ride_step, snapshot.lines.getValue(step.pattern.lineId).code),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            Text(
-                                step.stationIds.joinToString("  →  ") {
-                                    stationName(snapshot.stations.getValue(it), english)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    is MetroRouteStep.Transfer -> Text(
-                        if (step.fromStationId == step.toStationId) {
-                            stringResource(
-                                R.string.metro_transfer_step,
-                                stationName(snapshot.stations.getValue(step.fromStationId), english),
-                                snapshot.lines.getValue(step.fromLineId).code,
-                                snapshot.lines.getValue(step.toLineId).code,
-                            )
-                        } else {
-                            stringResource(
-                                R.string.metro_transfer_between_stations,
-                                snapshot.lines.getValue(step.fromLineId).code,
-                                stationName(snapshot.stations.getValue(step.fromStationId), english),
-                                snapshot.lines.getValue(step.toLineId).code,
-                                stationName(snapshot.stations.getValue(step.toStationId), english),
-                            )
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            if (journey.egress.shouldDisplayWalkingLeg()) {
-                WalkingLegSummary(
-                    label = stringResource(R.string.walking_egress_title, to),
-                    result = journey.egress,
-                )
-            }
-        }
-    }
-}
-
 private fun MapCoordinate.encodeMapCoordinate(): String = "$latitude,$longitude"
 
 private fun decodeMapCoordinate(value: String): MapCoordinate? {
@@ -1382,6 +765,6 @@ private fun decodeMapCoordinate(value: String): MapCoordinate? {
     return MapCoordinate(latitude, longitude)
 }
 
-private fun stationName(station: TehranMetroStation, english: Boolean): String =
+internal fun stationName(station: TehranMetroStation, english: Boolean): String =
     if (english && !station.nameEn.isNullOrBlank()) station.nameEn else station.nameFa
 
