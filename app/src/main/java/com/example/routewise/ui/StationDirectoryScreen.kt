@@ -70,10 +70,13 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
     RouteWiseListScreen {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.directory_title), style = MaterialTheme.typography.headlineMedium)
-                Text(stringResource(R.string.directory_description), style = MaterialTheme.typography.bodyLarge)
+                RouteWiseListHeader(
+                    title = stringResource(R.string.directory_title),
+                    description = stringResource(R.string.directory_description),
+                    backLabel = stringResource(R.string.back_to_planner),
+                    onBack = onBack,
+                )
                 RouteWiseWarningNotice(stringResource(R.string.directory_uncertainty))
-                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.back_to_planner)) }
             }
         }
         item {

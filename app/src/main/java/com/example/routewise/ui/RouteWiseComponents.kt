@@ -3,6 +3,7 @@ package com.example.routewise.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -150,6 +152,22 @@ internal fun RouteWiseListScreen(content: LazyListScope.() -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 content = content,
             )
+        }
+    }
+}
+
+@Composable
+internal fun RouteWiseListHeader(
+    title: String,
+    description: String,
+    backLabel: String,
+    onBack: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium)
+        Text(description, style = MaterialTheme.typography.bodyMedium)
+        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+            Text(backLabel)
         }
     }
 }

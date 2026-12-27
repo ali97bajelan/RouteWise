@@ -49,11 +49,12 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
     RouteWiseListScreen {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.saved_metro_title), style = MaterialTheme.typography.headlineMedium)
-                Text(stringResource(R.string.saved_metro_description), style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
-                    Text(stringResource(R.string.back_to_planner))
-                }
+                RouteWiseListHeader(
+                    title = stringResource(R.string.saved_metro_title),
+                    description = stringResource(R.string.saved_metro_description),
+                    backLabel = stringResource(R.string.back_to_planner),
+                    onBack = onBack,
+                )
                 if (failed) Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
             }
         }
