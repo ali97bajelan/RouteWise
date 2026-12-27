@@ -55,7 +55,7 @@ internal fun StationPickerDialog(
                 .map { (stationId, _) -> stationId }
                 .distinct()
                 .mapNotNull(snapshot.stations::get)
-                .sortedBy { displayStationName(it, english) }
+                .sortedBy { stationName(it, english) }
                 .toList()
         } else {
             snapshot.searchStations(query)
@@ -123,7 +123,7 @@ internal fun StationPickerDialog(
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
                                     Text(
-                                        displayStationName(station, english),
+                                        stationName(station, english),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
@@ -144,6 +144,3 @@ internal fun StationPickerDialog(
         }
     }
 }
-
-private fun displayStationName(station: TehranMetroStation, english: Boolean): String =
-    if (english && !station.nameEn.isNullOrBlank()) station.nameEn else station.nameFa
