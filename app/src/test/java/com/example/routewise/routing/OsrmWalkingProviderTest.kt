@@ -30,6 +30,26 @@ class OsrmWalkingProviderTest {
         }
     }
 
+    @Test fun cachedReverseLegUsesItsOwnGeometry() = runBlocking {
+        val calls = mutableListOf<Pair<Coordinate, Coordinate>>()
+        val delegate = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
+                calls += source to target
+                return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(10.0, 20.0), listOf(source, target)))
+            }
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val provider = CachedWalkingProvider(delegate, FakeClock())
+        val forward = provider.route(source, target) as WalkingRouteResult.Success
+        val reverse = provider.route(target, source) as WalkingRouteResult.Success
+        assertEquals(listOf(source, target), forward.route.geometry)
+        assertEquals(listOf(target, source), reverse.route.geometry)
+        assertEquals(forward, provider.route(source, target))
+        assertEquals(reverse, provider.route(target, source))
+        assertEquals(listOf(source to target, target to source), calls)
+    }
+
     @Test fun cachesOnlySuccessfulExactDirectionalLegsForFifteenMinutes() = runBlocking {
         val clock = FakeClock()
         var status = 503

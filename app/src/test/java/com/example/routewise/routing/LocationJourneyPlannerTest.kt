@@ -13,6 +13,42 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocationJourneyPlannerTest {
+    @Test fun publishesBeforeDelayedFailureAndKeepsMissingEntranceUnknown() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.2)
+        val from = station("from", origin.copy(longitude = 51.001))
+        val to = CandidateStation("to", destination.copy(longitude = 51.199))
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var calls = 0
+        val provider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
+                calls++
+                started.complete(Unit)
+                release.await()
+                return WalkingRouteResult.Failure(WalkingError.TimedOut)
+            }
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(provider) { start, end, _ ->
+            MetroRouter.Result(if (start == "from" && end == "to") listOf(path(start, end, 1)) else emptyList(), false)
+        }
+        val updates = mutableListOf<LocationJourneyPlan>()
+        val search = async { planner.plan(origin, destination, listOf(from, to)) { updates += it } }
+        withTimeout(5_000) { started.await() }
+        assertEquals(1, updates.size)
+        assertTrue(updates.single().updating)
+        assertNull(updates.single().journeys.single().access)
+        release.complete(Unit)
+        val result = withTimeout(5_000) { search.await() }
+        assertEquals(WalkingRouteResult.Failure(WalkingError.TimedOut), result.journeys.single().access)
+        assertNull(result.journeys.single().egress)
+        assertTrue(result.hasIncompleteWalking)
+        assertTrue(!result.updating)
+        assertEquals(1, calls)
+    }
+
     @Test fun evaluatesNineNearestStationPairsAndSharesDirectionalWalkingLegs() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = Coordinate(35.0, 51.2)
@@ -371,6 +407,62 @@ class LocationJourneyPlannerTest {
 
         assertTrue(search.isCancelled)
         assertEquals(1, calls)
+    }
+
+    @Test fun cancelledSearchCannotPublishOverItsReplacement() = runBlocking {
+        val aOrigin = Coordinate(35.0, 51.0)
+        val aDestination = Coordinate(35.0, 51.2)
+        val bOrigin = Coordinate(36.0, 51.0)
+        val bDestination = Coordinate(36.0, 51.2)
+        val aStarted = CompletableDeferred<Unit>()
+        val releaseA = CompletableDeferred<Unit>()
+        val requests = mutableListOf<Pair<Coordinate, Coordinate>>()
+        val provider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
+                requests += source to target
+                if (source == aOrigin) {
+                    aStarted.complete(Unit)
+                    withContext(NonCancellable) { releaseA.await() }
+                }
+                return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(60.0, 100.0), listOf(source, target)))
+            }
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(provider) { from, to, _ ->
+            val paths = if ((from == "aFrom" && to == "aTo") || (from == "bFrom" && to == "bTo")) {
+                listOf(path(from, to, 1))
+            } else emptyList()
+            MetroRouter.Result(paths, truncated = false)
+        }
+        var displayed: LocationJourneyPlan? = null
+        val a = async {
+            displayed = planner.plan(aOrigin, aDestination, listOf(
+                station("aFrom", aOrigin.copy(longitude = 51.001)),
+                station("aTo", aDestination.copy(longitude = 51.199)),
+            )) { displayed = it }
+        }
+        withTimeout(5_000) { aStarted.await() }
+        assertEquals(StationPair("aFrom", "aTo"), displayed!!.journeys.single().pair)
+        a.cancel()
+        val b = async {
+            displayed = planner.plan(bOrigin, bDestination, listOf(
+                station("bFrom", bOrigin.copy(longitude = 51.001)),
+                station("bTo", bDestination.copy(longitude = 51.199)),
+            )) { displayed = it }
+        }
+        withTimeout(5_000) { b.await() }
+        val replacement = displayed!!
+        assertEquals(StationPair("bFrom", "bTo"), replacement.journeys.single().pair)
+        assertTrue(!replacement.updating)
+        val count = requests.size
+        LocationJourneyOrder.entries.forEach { orderLocationJourneys(replacement.journeys, it) }
+        assertEquals(count, requests.size)
+        releaseA.complete(Unit)
+        withTimeout(5_000) { a.join() }
+        assertTrue(a.isCancelled)
+        assertSame(replacement, displayed)
+        assertEquals(count, requests.size)
     }
 
     private fun station(id: String, coordinate: Coordinate, vararg entrances: Coordinate): CandidateStation {
