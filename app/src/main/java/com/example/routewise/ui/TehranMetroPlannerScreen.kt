@@ -486,7 +486,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             if (result.hasTruncatedMetroSearch) {
-                                Text(stringResource(R.string.metro_search_incomplete), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                                RouteWiseWarningNotice(stringResource(R.string.metro_search_incomplete))
                             }
                             if (result.hasReducedShortlist) {
                                 Text(stringResource(R.string.metro_shortlist_reduced), style = MaterialTheme.typography.bodyMedium,
@@ -817,7 +817,7 @@ private fun RouteResultsScreen(
             if (updating) item { RouteSearchProgress() }
             else {
                 if (plan.hasTruncatedMetroSearch) item {
-                    Text(stringResource(R.string.metro_search_incomplete), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    RouteWiseWarningNotice(stringResource(R.string.metro_search_incomplete))
                 }
                 if (plan.hasReducedShortlist) item {
                     Text(stringResource(R.string.metro_shortlist_reduced), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -956,7 +956,7 @@ private fun JourneyDetailsScreen(
                                     Text(stringResource(R.string.detail_ride_toward, line.code, stationName(snapshot.stations.getValue(step.stationIds.last()), english)), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                                     Text(stringResource(R.string.detail_stops, step.stationIds.size - 1), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                                 }
-                                Text(stringResource(R.string.results_wait_unknown), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                                RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
                                 Text(step.stationIds.joinToString(" · ") { stationName(snapshot.stations.getValue(it), english) }, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                             }
                         }
