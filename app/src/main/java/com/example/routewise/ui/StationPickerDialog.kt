@@ -74,8 +74,8 @@ internal fun StationPickerDialog(
                 .fillMaxHeight(0.86f),
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(RouteWiseSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
             ) {
                 RouteWiseDialogHeader(title, stringResource(R.string.map_picker_cancel), onDismiss)
                 RouteWiseSearchField(
@@ -101,12 +101,12 @@ internal fun StationPickerDialog(
                         stringResource(if (favoritesOnly && favoriteState is FavoriteStationState.Loading) {
                             R.string.directory_loading
                         } else R.string.station_picker_no_results),
-                        modifier = Modifier.weight(1f).padding(top = 8.dp),
+                        modifier = Modifier.weight(1f).padding(top = RouteWiseSpacing.sm),
                     )
                 } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm),
                     ) {
                         items(stations, key = TehranMetroStation::id) { station ->
                             Surface(
@@ -119,7 +119,7 @@ internal fun StationPickerDialog(
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             ) {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = RouteWiseSpacing.md, vertical = 10.dp),
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
                                     Text(

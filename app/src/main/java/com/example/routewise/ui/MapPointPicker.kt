@@ -85,8 +85,8 @@ internal fun MapPointPickerDialog(
                 .fillMaxHeight(0.92f),
         ) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize().padding(RouteWiseSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
             ) {
                 RouteWiseDialogHeader(title, stringResource(R.string.map_picker_cancel), onDismiss)
                 Text(
@@ -115,7 +115,7 @@ internal fun MapPointPickerDialog(
                     ) {
                         Text(
                             stringResource(R.string.map_picker_attribution),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = RouteWiseSpacing.sm, vertical = RouteWiseSpacing.xs),
                             style = MaterialTheme.typography.labelSmall,
                         )
                     }
@@ -126,7 +126,7 @@ internal fun MapPointPickerDialog(
                         ) {
                             Text(
                                 stringResource(R.string.map_picker_loading),
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(horizontal = RouteWiseSpacing.md, vertical = RouteWiseSpacing.sm),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
@@ -139,7 +139,7 @@ internal fun MapPointPickerDialog(
                         ) {
                             Text(
                                 stringResource(R.string.map_picker_error),
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(horizontal = RouteWiseSpacing.md, vertical = RouteWiseSpacing.sm),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                             )
@@ -268,7 +268,7 @@ private fun CenterMapPin(modifier: Modifier = Modifier, description: String) {
 internal fun MapZoomControls(mapState: MapLibreMap?, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
     ) {
         listOf(
             Triple("+", R.string.map_zoom_in, true),

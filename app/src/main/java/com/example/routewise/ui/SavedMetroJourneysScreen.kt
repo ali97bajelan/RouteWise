@@ -46,7 +46,7 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
     var confirmClear by remember { mutableStateOf(false) }
     RouteWiseListScreen {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
                 RouteWiseListHeader(
                     title = stringResource(R.string.saved_metro_title),
                     description = stringResource(R.string.saved_metro_description),
@@ -59,7 +59,7 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
         when (val current = state) {
             SavedMetroJourneyState.Loading -> item { RouteWiseStatusText(stringResource(R.string.saved_metro_loading)) }
             SavedMetroJourneyState.Unavailable -> item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
                     RouteWiseErrorText(stringResource(R.string.saved_metro_error))
                     RouteWiseTextButton(onClick = { failed = false; reloadVersion++ }, enabled = !removing) {
                         Text(stringResource(R.string.saved_metro_retry))
@@ -124,7 +124,7 @@ private fun SavedMetroJourneyCard(journey: SavedMetroJourney, english: Boolean, 
             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
     }
     RouteWiseCard {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(RouteWiseSpacing.lg), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
             Text(stringResource(R.string.route_stations, journey.origin.display(english), journey.destination.display(english)),
                 style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.saved_metro_date, date), style = MaterialTheme.typography.bodySmall)

@@ -156,7 +156,7 @@ internal fun JourneyRouteMap(
                                 CircleLayer("metro-stations-layer", "metro-stations-source").withProperties(
                                     circleColor(metroColor.toHexColor()),
                                     circleRadius(4f),
-                                    circleStrokeColor("#0C0F14"),
+                                    circleStrokeColor(routeWiseOnAccent(Color(metroColor)).toArgb().toHexColor()),
                                     circleStrokeWidth(1.5f),
                                 ),
                             )
@@ -164,7 +164,7 @@ internal fun JourneyRouteMap(
                                 CircleLayer("origin-marker-layer", "origin-marker-source").withProperties(
                                     circleColor(accessColor.toHexColor()),
                                     circleRadius(8f),
-                                    circleStrokeColor("#F8FAFC"),
+                                    circleStrokeColor(routeWiseOnAccent(Color(accessColor)).toArgb().toHexColor()),
                                     circleStrokeWidth(3f),
                                 ),
                             )
@@ -172,7 +172,7 @@ internal fun JourneyRouteMap(
                                 CircleLayer("destination-marker-layer", "destination-marker-source").withProperties(
                                     circleColor(egressColor.toHexColor()),
                                     circleRadius(8f),
-                                    circleStrokeColor("#F8FAFC"),
+                                    circleStrokeColor(routeWiseOnAccent(Color(egressColor)).toArgb().toHexColor()),
                                     circleStrokeWidth(3f),
                                 ),
                             )
@@ -206,10 +206,29 @@ internal fun JourneyRouteMap(
         ) {
             Text(
                 stringResource(R.string.map_route_attribution),
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = RouteWiseSpacing.sm, vertical = RouteWiseSpacing.xs),
                 style = MaterialTheme.typography.labelSmall,
             )
         }
+    }
+
+    LaunchedEffect(styleState, accessColor, egressColor, metroColor) {
+        val style = styleState ?: return@LaunchedEffect
+        style.getLayer("metro-route-line")?.setProperties(lineColor(metroColor.toHexColor()))
+        style.getLayer("access-route-line")?.setProperties(lineColor(accessColor.toHexColor()))
+        style.getLayer("egress-route-line")?.setProperties(lineColor(egressColor.toHexColor()))
+        style.getLayer("metro-stations-layer")?.setProperties(
+            circleColor(metroColor.toHexColor()),
+            circleStrokeColor(routeWiseOnAccent(Color(metroColor)).toArgb().toHexColor()),
+        )
+        style.getLayer("origin-marker-layer")?.setProperties(
+            circleColor(accessColor.toHexColor()),
+            circleStrokeColor(routeWiseOnAccent(Color(accessColor)).toArgb().toHexColor()),
+        )
+        style.getLayer("destination-marker-layer")?.setProperties(
+            circleColor(egressColor.toHexColor()),
+            circleStrokeColor(routeWiseOnAccent(Color(egressColor)).toArgb().toHexColor()),
+        )
     }
 
     LaunchedEffect(styleState, mapState, origin, destination, metroStations, accessRoute, egressRoute) {
@@ -261,7 +280,7 @@ internal fun JourneyRouteMap(
 private fun MapLegend(label: String, color: Color) {
     RouteWiseMapOverlay {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = RouteWiseSpacing.sm, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {

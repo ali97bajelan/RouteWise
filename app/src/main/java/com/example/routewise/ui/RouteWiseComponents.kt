@@ -58,7 +58,7 @@ internal fun RouteWiseWarningNotice(message: String, modifier: Modifier = Modifi
     ) {
         Text(
             text = message,
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(RouteWiseSpacing.lg),
             color = RouteWiseWarningColors.onContainer,
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -70,7 +70,7 @@ internal fun RouteWiseWarningBadge(message: String, modifier: Modifier = Modifie
     Surface(modifier = modifier, shape = MaterialTheme.shapes.extraSmall, color = RouteWiseWarningColors.container) {
         Text(
             text = message,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = RouteWiseSpacing.sm, vertical = RouteWiseSpacing.xs),
             color = RouteWiseWarningColors.onContainer,
             style = MaterialTheme.typography.labelSmall,
         )
@@ -155,8 +155,8 @@ internal fun RouteWiseListScreen(content: LazyListScope.() -> Unit) {
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.xl),
+                verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.lg),
                 content = content,
             )
         }
@@ -170,7 +170,7 @@ internal fun RouteWiseListHeader(
     backLabel: String,
     onBack: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
         Text(title, style = MaterialTheme.typography.headlineMedium)
         Text(description, style = MaterialTheme.typography.bodyMedium)
         RouteWiseTextButton(onClick = onBack) {
@@ -233,7 +233,7 @@ internal fun RouteWiseDialogSurface(modifier: Modifier = Modifier, content: @Com
 internal fun RouteWiseDialogHeader(title: String, dismissLabel: String, onDismiss: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
@@ -249,7 +249,7 @@ internal fun RouteWiseProgress(
 ) {
     Row(
         modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircularProgressIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.secondary, strokeWidth = 2.dp)

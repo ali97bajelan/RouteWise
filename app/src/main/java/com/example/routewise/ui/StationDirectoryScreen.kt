@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.example.routewise.R
 import com.example.routewise.data.DirectoryStation
 import com.example.routewise.data.StationDirectory
@@ -67,7 +66,7 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
     }
     RouteWiseListScreen {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
                 RouteWiseListHeader(
                     title = stringResource(R.string.directory_title),
                     description = stringResource(R.string.directory_description),
@@ -101,7 +100,7 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
         else if (directory == null) item { RouteWiseStatusText(stringResource(R.string.directory_loading)) }
         else {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
                     Text(stringResource(R.string.directory_count, stations.size), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.directory_source_date, directory!!.snapshot), style = MaterialTheme.typography.bodyMedium)
                     RouteWiseTextButton(onClick = { uri.openUri(directory!!.licenseUrl) }) {
@@ -153,7 +152,7 @@ private fun DirectoryStationCard(
     val uri = LocalUriHandler.current
     val name = if (english && station.nameEn.isNotBlank()) station.nameEn else station.nameFa
     RouteWiseCard {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(RouteWiseSpacing.lg), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
             Text(name, style = MaterialTheme.typography.titleMedium)
             val favoriteDescription = stringResource(
                 if (favorite) R.string.directory_remove_favorite_description else R.string.directory_add_favorite_description,
@@ -173,7 +172,7 @@ private fun DirectoryStationCard(
                 station.entrances.forEach { entrance ->
                     val label = if (english && entrance.nameEn.isNotBlank()) entrance.nameEn else entrance.nameFa
                     val coordinates = String.format(Locale.US, "%.7f, %.7f", entrance.latitude, entrance.longitude)
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
                         Text(label.ifBlank { stringResource(R.string.directory_unnamed_entrance) }, style = MaterialTheme.typography.labelLarge)
                         Text(stringResource(R.string.directory_coordinates, "\u2066$coordinates\u2069"), style = MaterialTheme.typography.bodyMedium)
                     }

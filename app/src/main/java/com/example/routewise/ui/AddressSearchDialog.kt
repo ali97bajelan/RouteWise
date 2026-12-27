@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.example.routewise.R
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -55,7 +54,7 @@ internal fun AddressSearchDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
                 Text(stringResource(R.string.address_disclosure))
                 RouteWiseSearchField(
                     value = query,

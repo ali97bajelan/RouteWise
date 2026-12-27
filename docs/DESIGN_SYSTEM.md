@@ -244,8 +244,8 @@ Use the tokens and guidance above until those component references are available
 ## Android Compose implementation
 
 `app/src/main/java/com/example/routewise/ui/RouteWiseTheme.kt` defines the
-light and dark color schemes, typography, shapes, warning colors, and minimum
-touch target. Apply `RouteWiseTheme` at the app root and use its Material theme
+light and dark color schemes, typography, shapes, warning colors, spacing, and
+minimum touch target. Apply `RouteWiseTheme` at the app root and use its Material theme
 roles instead of introducing screen-specific copies of these tokens.
 
 `RouteWiseComponents.kt` provides shared cards, primary and secondary buttons,
@@ -260,3 +260,7 @@ Maintain the 48 dp minimum touch target, support both layout directions, and
 retain accessible labels and selection states when adding or changing controls.
 For line-colored badges, use `routeWiseOnAccent` with opaque colors to select
 a contrasting foreground and always include the line identifier.
+
+`RouteWiseRouteComponents.kt` contains shared route chips, line-color and distance
+formatting, and timetable summaries used by route cards. Use `RouteWiseSpacing`
+for the documented spacing scale when composing layouts.
