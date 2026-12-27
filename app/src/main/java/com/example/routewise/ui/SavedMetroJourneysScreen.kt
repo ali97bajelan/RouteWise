@@ -3,13 +3,11 @@ package com.example.routewise.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -59,22 +57,20 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
             }
         }
         when (val current = state) {
-            SavedMetroJourneyState.Loading -> item { Text(stringResource(R.string.saved_metro_loading)) }
+            SavedMetroJourneyState.Loading -> item { RouteWiseStatusText(stringResource(R.string.saved_metro_loading)) }
             SavedMetroJourneyState.Unavailable -> item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     RouteWiseErrorText(stringResource(R.string.saved_metro_error))
-                    TextButton(onClick = { failed = false; reloadVersion++ }, enabled = !removing,
-                        modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                    RouteWiseTextButton(onClick = { failed = false; reloadVersion++ }, enabled = !removing) {
                         Text(stringResource(R.string.saved_metro_retry))
                     }
-                    TextButton(onClick = { confirmClear = true }, enabled = !removing,
-                        modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                    RouteWiseTextButton(onClick = { confirmClear = true }, enabled = !removing) {
                         Text(stringResource(R.string.saved_metro_clear))
                     }
                 }
             }
             is SavedMetroJourneyState.Ready -> {
-                if (current.journeys.isEmpty()) item { Text(stringResource(R.string.saved_metro_empty)) }
+                if (current.journeys.isEmpty()) item { RouteWiseStatusText(stringResource(R.string.saved_metro_empty)) }
                 items(current.journeys.reversed(), key = { it.id }) { journey ->
                     SavedMetroJourneyCard(journey, english, !removing) {
                         removing = true
@@ -94,7 +90,7 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
             title = { Text(stringResource(R.string.saved_metro_clear_title)) },
             text = { Text(stringResource(R.string.saved_metro_clear_confirmation)) },
             confirmButton = {
-                TextButton(onClick = {
+                RouteWiseTextButton(onClick = {
                     confirmClear = false
                     removing = true
                     failed = false
@@ -108,10 +104,10 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
                             removing = false
                         }
                     }
-                }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.saved_metro_clear)) }
+                }) { Text(stringResource(R.string.saved_metro_clear)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                RouteWiseTextButton(onClick = { confirmClear = false }) {
                     Text(stringResource(R.string.map_picker_cancel))
                 }
             },
@@ -159,8 +155,8 @@ private fun SavedMetroJourneyCard(journey: SavedMetroJourney, english: Boolean, 
             }
             val removeDescription = stringResource(R.string.saved_metro_remove_description,
                 journey.origin.display(english), journey.destination.display(english))
-            TextButton(onClick = onRemove, enabled = enabled,
-                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget).semantics { contentDescription = removeDescription }) {
+            RouteWiseTextButton(onClick = onRemove, enabled = enabled,
+                modifier = Modifier.semantics { contentDescription = removeDescription }) {
                 Text(stringResource(R.string.saved_metro_remove))
             }
         }

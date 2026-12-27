@@ -4,12 +4,10 @@ import android.location.Geocoder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,9 +69,8 @@ internal fun AddressSearchDialog(
                     },
                     label = stringResource(R.string.address_query),
                 )
-                TextButton(
+                RouteWiseTextButton(
                     enabled = query.isNotBlank() && !searching,
-                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                     onClick = {
                         val submitted = query.trim()
                         selected = null
@@ -106,25 +103,27 @@ internal fun AddressSearchDialog(
                         }
                     },
                 ) { Text(stringResource(R.string.address_search)) }
-                if (searching) Text(stringResource(R.string.address_searching))
-                status?.let { Text(stringResource(it)) }
+                if (searching) RouteWiseStatusText(stringResource(R.string.address_searching))
+                status?.let {
+                    if (it == R.string.address_unavailable) RouteWiseErrorText(stringResource(it))
+                    else RouteWiseStatusText(stringResource(it))
+                }
                 results.forEach { result ->
                     RouteWiseFilterChip(
                         selected = selected == result,
                         onClick = { selected = result },
                         label = { Text(result.label) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = RouteWiseMinimumTouchTarget),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                TextButton(onClick = onMap, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                RouteWiseTextButton(onClick = onMap) {
                     Text(stringResource(R.string.address_use_map))
                 }
             }
         },
         confirmButton = {
-            RouteWisePrimaryButton(onClick = { selected?.let { onConfirm(it.coordinate) } }, enabled = selected != null,
-                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.address_confirm)) }
+            RouteWisePrimaryButton(onClick = { selected?.let { onConfirm(it.coordinate) } }, enabled = selected != null) { Text(stringResource(R.string.address_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.map_picker_cancel)) } },
+        dismissButton = { RouteWiseTextButton(onClick = onDismiss) { Text(stringResource(R.string.map_picker_cancel)) } },
     )
 }

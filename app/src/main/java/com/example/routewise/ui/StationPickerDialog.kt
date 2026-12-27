@@ -4,18 +4,17 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
@@ -69,31 +67,17 @@ internal fun StationPickerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Surface(
+        RouteWiseDialogSurface(
             modifier = Modifier
+                .widthIn(max = 640.dp)
                 .fillMaxWidth(0.94f)
                 .fillMaxHeight(0.86f),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(title, style = MaterialTheme.typography.titleLarge)
-                    TextButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
-                    ) {
-                        Text(stringResource(R.string.map_picker_cancel))
-                    }
-                }
+                RouteWiseDialogHeader(title, stringResource(R.string.map_picker_cancel), onDismiss)
                 RouteWiseSearchField(
                     value = query,
                     onValueChange = { query = it },
@@ -105,7 +89,6 @@ internal fun StationPickerDialog(
                     onClick = { favoritesOnly = !favoritesOnly },
                     enabled = favoriteState is FavoriteStationState.Ready || favoritesOnly,
                     label = { Text(stringResource(R.string.directory_favorites_only)) },
-                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                 )
                 if (favoriteState is FavoriteStationState.Unavailable) {
                     RouteWiseErrorText(stringResource(R.string.station_picker_favorites_error))
@@ -114,13 +97,11 @@ internal fun StationPickerDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (stations.isEmpty()) {
-                    Text(
+                    RouteWiseStatusText(
                         stringResource(if (favoritesOnly && favoriteState is FavoriteStationState.Loading) {
                             R.string.directory_loading
                         } else R.string.station_picker_no_results),
                         modifier = Modifier.weight(1f).padding(top = 8.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
                     LazyColumn(

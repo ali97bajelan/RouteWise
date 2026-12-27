@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +16,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -80,29 +78,17 @@ internal fun MapPointPickerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Surface(
+        RouteWiseDialogSurface(
             modifier = Modifier
+                .widthIn(max = 640.dp)
                 .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.92f)
-                .widthIn(max = 640.dp),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                .fillMaxHeight(0.92f),
         ) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(title, style = MaterialTheme.typography.titleLarge)
-                    TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
-                        Text(stringResource(R.string.map_picker_cancel))
-                    }
-                }
+                RouteWiseDialogHeader(title, stringResource(R.string.map_picker_cancel), onDismiss)
                 Text(
                     stringResource(R.string.map_picker_move_map),
                     style = MaterialTheme.typography.bodyMedium,

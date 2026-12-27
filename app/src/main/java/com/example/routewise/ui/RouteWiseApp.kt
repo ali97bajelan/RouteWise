@@ -8,7 +8,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -108,7 +107,7 @@ private fun SettingsDialog(theme: String, language: String, onTheme: (String) ->
                 SettingOption(stringResource(R.string.settings_dark), theme == "dark") { onTheme("dark") }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.settings_done)) } },
+        confirmButton = { RouteWiseTextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_done)) } },
     )
 }
 

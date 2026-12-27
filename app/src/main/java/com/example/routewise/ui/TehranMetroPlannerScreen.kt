@@ -28,14 +28,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,8 +56,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -287,13 +284,13 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         Text(stringResource(R.string.metro_planner_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        TextButton(onClick = onSettings, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                        RouteWiseTextButton(onClick = onSettings) {
                             Text(stringResource(R.string.settings_title))
                         }
-                        TextButton(onClick = onBrowseStations, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                        RouteWiseTextButton(onClick = onBrowseStations) {
                             Text(stringResource(R.string.metro_browse_directory))
                         }
-                        TextButton(onClick = onBrowseSavedJourneys, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                        RouteWiseTextButton(onClick = onBrowseSavedJourneys) {
                             Text(stringResource(R.string.saved_metro_title))
                         }
                     }
@@ -329,9 +326,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            TextButton(
+                            RouteWiseTextButton(
                                 onClick = { mapPickTarget = MapPickTarget.ORIGIN },
-                                modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget),
+                                modifier = Modifier.weight(1f),
                             ) {
                                 Text(
                                     stringResource(
@@ -339,9 +336,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                     ),
                                 )
                             }
-                            TextButton(
+                            RouteWiseTextButton(
                                 onClick = { mapPickTarget = MapPickTarget.DESTINATION },
-                                modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget),
+                                modifier = Modifier.weight(1f),
                             ) {
                                 Text(
                                     stringResource(
@@ -354,10 +351,10 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            TextButton(onClick = { addressPickTarget = MapPickTarget.ORIGIN }, modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget)) {
+                            RouteWiseTextButton(onClick = { addressPickTarget = MapPickTarget.ORIGIN }, modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.address_pick_origin))
                             }
-                            TextButton(onClick = { addressPickTarget = MapPickTarget.DESTINATION }, modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget)) {
+                            RouteWiseTextButton(onClick = { addressPickTarget = MapPickTarget.DESTINATION }, modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.address_pick_destination))
                             }
                         }
@@ -365,9 +362,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            TextButton(
+                            RouteWiseTextButton(
                                 onClick = { stationPickTarget = MapPickTarget.ORIGIN },
-                                modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget),
+                                modifier = Modifier.weight(1f),
                             ) {
                                 Text(
                                     stringResource(
@@ -375,9 +372,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                     ),
                                 )
                             }
-                            TextButton(
+                            RouteWiseTextButton(
                                 onClick = { stationPickTarget = MapPickTarget.DESTINATION },
-                                modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget),
+                                modifier = Modifier.weight(1f),
                             ) {
                                 Text(
                                     stringResource(
@@ -398,18 +395,18 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         )
                         Text(stringResource(R.string.timetable_departure), style = MaterialTheme.typography.titleMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = {
+                            RouteWiseTextButton(onClick = {
                                 DatePickerDialog(context, { _, year, month, day ->
                                     travelTimeText = travelTime.toLocalTime().atDate(java.time.LocalDate.of(year, month + 1, day)).toString()
                                 }, travelTime.year, travelTime.monthValue - 1, travelTime.dayOfMonth).show()
-                            }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                            }) {
                                 Text(travelTime.toLocalDate().toString())
                             }
-                            TextButton(onClick = {
+                            RouteWiseTextButton(onClick = {
                                 TimePickerDialog(context, { _, hour, minute ->
                                     travelTimeText = travelTime.toLocalDate().atTime(hour, minute).toString()
                                 }, travelTime.hour, travelTime.minute, true).show()
-                            }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                            }) {
                                 Text(travelTime.format(DateTimeFormatter.ofPattern("HH:mm")))
                             }
                         }
@@ -430,7 +427,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             ) {
                                 Text(stringResource(R.string.metro_find_routes))
                             }
-                            TextButton(
+                            RouteWiseTextButton(
                                 onClick = {
                                     val oldOrigin = originMapPoint
                                     originMapPoint = destinationMapPoint
@@ -442,7 +439,6 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                     chosenPath = null
                                 },
                                 enabled = mapOrigin != null || mapDestination != null,
-                                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                             ) {
                                 Text(stringResource(R.string.metro_swap))
                             }
@@ -451,21 +447,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 }
                 if (isSearching) {
                     item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                            Text(
-                                stringResource(R.string.metro_routes_loading),
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            TextButton(
-                                onClick = { searchRequested = false },
-                                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
-                            ) {
+                        RouteWiseProgress(stringResource(R.string.metro_routes_loading)) {
+                            RouteWiseTextButton(onClick = { searchRequested = false }) {
                                 Text(stringResource(R.string.metro_cancel_search))
                             }
                         }
@@ -516,7 +499,6 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                                     LocationJourneyOrder.BALANCED -> R.string.metro_sort_balanced
                                                 }))
                                             },
-                                            modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                                         )
                                     }
                                 }
@@ -563,7 +545,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                TextButton(
+                                RouteWiseTextButton(
                                     onClick = {
                                         savingJourney = true
                                         saveMessage = null
@@ -583,7 +565,6 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                         }
                                     },
                                     enabled = !savingJourney && saveMessage != R.string.saved_metro_saved,
-                                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                                 ) { Text(stringResource(R.string.saved_metro_save)) }
                                 saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
                             }
@@ -622,7 +603,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                     RouteWiseErrorText(stringResource(R.string.metro_snapshot_error))
                 }
             } else {
-                item { Text(stringResource(R.string.metro_snapshot_loading)) }
+                item { RouteWiseStatusText(stringResource(R.string.metro_snapshot_loading)) }
             }
         }
     }
@@ -800,14 +781,14 @@ private fun RouteResultsScreen(
     ) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { onPage(if (page == "compare") "edit" else "compare") }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                RouteWiseTextButton(onClick = { onPage(if (page == "compare") "edit" else "compare") }) {
                     Text(stringResource(R.string.results_back))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(if (page == "compare") R.string.results_compare else R.string.results_journey), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.results_options, journeys.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (page == "compare") TextButton(onClick = { onPage("edit") }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.results_edit)) }
+                if (page == "compare") RouteWiseTextButton(onClick = { onPage("edit") }) { Text(stringResource(R.string.results_edit)) }
             }
         }
         if (page == "compare") {
@@ -842,7 +823,7 @@ private fun RouteResultsScreen(
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     LocationJourneyOrder.entries.forEach { value ->
-                        RouteWiseFilterChip(selected = order == value, onClick = { onOrder(value) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget), label = {
+                        RouteWiseFilterChip(selected = order == value, onClick = { onOrder(value) }, label = {
                             Text(stringResource(when (value) {
                                 LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_sort_estimated
                                 LocationJourneyOrder.LEAST_WALKING -> R.string.metro_sort_walking
@@ -866,8 +847,8 @@ private fun RouteResultsScreen(
         } else if (selected != null) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RouteWiseFilterChip(selected = page == "steps", onClick = { onPage("steps") }, label = { Text(stringResource(R.string.results_steps)) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget))
-                    RouteWiseFilterChip(selected = page == "map", onClick = { onPage("map") }, label = { Text(stringResource(R.string.results_map)) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget))
+                    RouteWiseFilterChip(selected = page == "steps", onClick = { onPage("steps") }, label = { Text(stringResource(R.string.results_steps)) })
+                    RouteWiseFilterChip(selected = page == "map", onClick = { onPage("map") }, label = { Text(stringResource(R.string.results_map)) })
                 }
             }
             if (page == "map") item {
@@ -881,7 +862,7 @@ private fun RouteResultsScreen(
             item {
                 Column {
                     Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = onSave, enabled = !saving && saveMessage != R.string.saved_metro_saved, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.saved_metro_save)) }
+                    RouteWiseTextButton(onClick = onSave, enabled = !saving && saveMessage != R.string.saved_metro_saved) { Text(stringResource(R.string.saved_metro_save)) }
                     saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
                 }
             }
@@ -891,15 +872,7 @@ private fun RouteResultsScreen(
 
 @Composable
 private fun RouteSearchProgress(modifier: Modifier = Modifier) {
-    Row(
-        modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.secondary, strokeWidth = 2.dp)
-        Text(stringResource(R.string.metro_refining), style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    RouteWiseProgress(stringResource(R.string.metro_refining), modifier)
 }
 
 @Composable
@@ -913,17 +886,21 @@ private fun JourneyDetailsScreen(
     Column(Modifier.fillMaxSize().safeDrawingPadding().background(colors.surface)) {
         Row(Modifier.fillMaxWidth().background(colors.surfaceContainerLow).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             val backLabel = stringResource(R.string.results_back)
-            TextButton(onClick = { onPage("compare") }, modifier = Modifier.size(48.dp).semantics { contentDescription = backLabel }, contentPadding = PaddingValues(0.dp)) {
-                Text("←", style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
+            RouteWiseTextButton(onClick = { onPage("compare") }, modifier = Modifier.size(48.dp).semantics { contentDescription = backLabel }, contentPadding = PaddingValues(0.dp)) {
+                Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "→" else "←", style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
             }
             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                 Text(stringResource(R.string.results_journey), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
-            Row(Modifier.background(colors.surfaceContainer, CircleShape).padding(3.dp)) {
+            Row(Modifier.background(colors.surfaceContainer, CircleShape).padding(3.dp).selectableGroup()) {
                 listOf("steps" to R.string.results_steps, "map" to R.string.results_map).forEach { (key, label) ->
-                    Surface(onClick = { onPage(key) }, shape = CircleShape, color = if (page == key) colors.primary else Color.Transparent) {
-                        Box(Modifier.heightIn(min = RouteWiseMinimumTouchTarget).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                    Surface(
+                        modifier = Modifier.selectable(selected = page == key, role = Role.Tab, onClick = { onPage(key) }),
+                        shape = CircleShape,
+                        color = if (page == key) colors.primary else Color.Transparent,
+                    ) {
+                        Box(Modifier.heightIn(min = RouteWiseMinimumTouchTarget).widthIn(min = RouteWiseMinimumTouchTarget).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                             Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = if (page == key) colors.onPrimary else colors.onSurfaceVariant)
                         }
                     }
@@ -976,10 +953,9 @@ private fun JourneyDetailsScreen(
                 Column {
                     Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     val waitingForLeg = updating && (journey.access == null || journey.egress == null)
-                    TextButton(
+                    RouteWiseTextButton(
                         onClick = onSave,
                         enabled = !waitingForLeg && !saving && saveMessage != R.string.saved_metro_saved,
-                        modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                     ) { Text(stringResource(R.string.saved_metro_save)) }
                     saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
                 }
@@ -1160,16 +1136,14 @@ private fun WalkingRoutesSummary(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(
+                RouteWiseTextButton(
                     onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") },
-                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                     contentPadding = PaddingValues(horizontal = 8.dp),
                 ) {
                     Text(stringResource(R.string.walking_openstreetmap))
                 }
-                TextButton(
+                RouteWiseTextButton(
                     onClick = { uriHandler.openUri("https://www.openstreetmap.org/edit") },
-                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                     contentPadding = PaddingValues(horizontal = 8.dp),
                 ) {
                     Text(stringResource(R.string.walking_fix_map))

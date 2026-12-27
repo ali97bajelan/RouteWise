@@ -2,13 +2,11 @@ package com.example.routewise.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -93,7 +91,6 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
                     onClick = { favoritesOnly = !favoritesOnly },
                     enabled = favoriteState is FavoriteStationState.Ready || favoritesOnly,
                     label = { Text(stringResource(R.string.directory_favorites_only)) },
-                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                 )
                 if (favoriteState is FavoriteStationState.Unavailable || favoriteSaveFailed) {
                     RouteWiseErrorText(stringResource(R.string.directory_favorites_error))
@@ -101,19 +98,19 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
             }
         }
         if (failed) item { RouteWiseErrorText(stringResource(R.string.directory_error)) }
-        else if (directory == null) item { Text(stringResource(R.string.directory_loading)) }
+        else if (directory == null) item { RouteWiseStatusText(stringResource(R.string.directory_loading)) }
         else {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.directory_count, stations.size), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.directory_source_date, directory!!.snapshot), style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = { uri.openUri(directory!!.licenseUrl) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                    RouteWiseTextButton(onClick = { uri.openUri(directory!!.licenseUrl) }) {
                         Text(directory!!.attribution + " · ODbL")
                     }
                 }
             }
             if (stations.isEmpty() && !(favoritesOnly && favoriteState !is FavoriteStationState.Ready)) item {
-                Text(stringResource(if (favoritesOnly) R.string.directory_favorites_empty else R.string.directory_empty))
+                RouteWiseStatusText(stringResource(if (favoritesOnly) R.string.directory_favorites_empty else R.string.directory_empty))
             }
             items(stations, key = { it.id }) { station ->
                 DirectoryStationCard(
@@ -162,13 +159,13 @@ private fun DirectoryStationCard(
                 if (favorite) R.string.directory_remove_favorite_description else R.string.directory_add_favorite_description,
                 name,
             )
-            TextButton(onClick = onToggleFavorite, enabled = favoriteEnabled,
-                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget).semantics { contentDescription = favoriteDescription }) {
+            RouteWiseTextButton(onClick = onToggleFavorite, enabled = favoriteEnabled,
+                modifier = Modifier.semantics { contentDescription = favoriteDescription }) {
                 Text(stringResource(if (favorite) R.string.directory_remove_favorite else R.string.directory_add_favorite))
             }
             if (station.aliases.isNotEmpty()) Text(stringResource(R.string.directory_aliases, station.aliases.joinToString("، ")),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = onToggle, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+            RouteWiseTextButton(onClick = onToggle) {
                 Text(stringResource(if (expanded) R.string.directory_hide_entrances else R.string.directory_show_entrances, station.entrances.size))
             }
             if (expanded) {
@@ -181,7 +178,7 @@ private fun DirectoryStationCard(
                         Text(stringResource(R.string.directory_coordinates, "\u2066$coordinates\u2069"), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                TextButton(onClick = { uri.openUri("https://www.openstreetmap.org/${station.id}") }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                RouteWiseTextButton(onClick = { uri.openUri("https://www.openstreetmap.org/${station.id}") }) {
                     Text(stringResource(R.string.directory_view_osm))
                 }
             }
