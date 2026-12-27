@@ -642,21 +642,26 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
         }
     }
 
+    fun updateEndpoint(target: MapPickTarget, coordinate: MapCoordinate, stationId: String? = null) {
+        val encoded = coordinate.encodeMapCoordinate()
+        if (target == MapPickTarget.ORIGIN) {
+            originMapPoint = encoded
+            originStationId = stationId
+        } else {
+            destinationMapPoint = encoded
+            destinationStationId = stationId
+        }
+        searchRequested = false
+        chosenPath = null
+    }
+
     addressPickTarget?.let { target ->
         AddressSearchDialog(
             title = stringResource(if (target == MapPickTarget.ORIGIN) R.string.address_pick_origin else R.string.address_pick_destination),
             onDismiss = { addressPickTarget = null },
             onMap = { addressPickTarget = null; mapPickTarget = target },
             onConfirm = { coordinate ->
-                if (target == MapPickTarget.ORIGIN) {
-                    originMapPoint = coordinate.encodeMapCoordinate()
-                    originStationId = null
-                } else {
-                    destinationMapPoint = coordinate.encodeMapCoordinate()
-                    destinationStationId = null
-                }
-                searchRequested = false
-                chosenPath = null
+                updateEndpoint(target, coordinate)
                 addressPickTarget = null
             },
         )
@@ -678,15 +683,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 val encoded = coordinate.encodeMapCoordinate()
                 val selectedStationId = if (isOrigin) originStationId else destinationStationId
                 if (encoded != savedCoordinate || selectedStationId != null) {
-                    if (isOrigin) {
-                        originMapPoint = encoded
-                        originStationId = null
-                    } else {
-                        destinationMapPoint = encoded
-                        destinationStationId = null
-                    }
-                    searchRequested = false
-                    chosenPath = null
+                    updateEndpoint(activeMapTarget, coordinate)
                 }
                 mapPickTarget = null
             },
@@ -705,16 +702,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             english = english,
             onDismiss = { stationPickTarget = null },
             onSelect = { station ->
-                val coordinate = MapCoordinate(station.latitude, station.longitude).encodeMapCoordinate()
-                if (isOrigin) {
-                    originMapPoint = coordinate
-                    originStationId = station.id
-                } else {
-                    destinationMapPoint = coordinate
-                    destinationStationId = station.id
-                }
-                searchRequested = false
-                chosenPath = null
+                updateEndpoint(activeStationTarget, MapCoordinate(station.latitude, station.longitude), station.id)
                 stationPickTarget = null
             },
         )
