@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -95,13 +94,10 @@ internal fun StationPickerDialog(
                         Text(stringResource(R.string.map_picker_cancel))
                     }
                 }
-                OutlinedTextField(
+                RouteWiseSearchField(
                     value = query,
                     onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.station_picker_search_hint)) },
-                    shape = MaterialTheme.shapes.small,
+                    label = stringResource(R.string.station_picker_search_hint),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 )
                 RouteWiseFilterChip(
