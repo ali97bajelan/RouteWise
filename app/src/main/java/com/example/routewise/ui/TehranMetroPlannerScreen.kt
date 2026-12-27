@@ -55,6 +55,7 @@ import com.example.routewise.routing.CachedWalkingProvider
 import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LOCATION_ROUTE_LIMIT
+import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.LocationJourneyOrder
 import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.LocationJourneyPlanner
@@ -192,6 +193,24 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     val selectedJourney = result?.allJourneys?.firstOrNull { it.metro == chosenPath } ?: orderedJourneys.firstOrNull()
     var savingJourney by remember { mutableStateOf(false) }
     var saveMessage by remember(selectedJourney?.metro) { mutableStateOf<Int?>(null) }
+    val saveJourney: (LocationJourney, TehranMetroSnapshot) -> Unit = { journey, selectedSnapshot ->
+        savingJourney = true
+        saveMessage = null
+        saveScope.launch {
+            try {
+                savedJourneyStore.save(snapshotMetroJourney(journey, selectedSnapshot))
+                saveMessage = R.string.saved_metro_saved
+            } catch (_: SavedMetroJourneyLimitException) {
+                saveMessage = R.string.saved_metro_limit
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                saveMessage = R.string.saved_metro_error
+            } finally {
+                savingJourney = false
+            }
+        }
+    }
     val selectedPath = selectedJourney?.metro
 
     val selectedMetroStations = remember(selectedPath, snapshot) {
@@ -517,24 +536,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                 Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 RouteWiseTextButton(
-                                    onClick = {
-                                        savingJourney = true
-                                        saveMessage = null
-                                        saveScope.launch {
-                                            try {
-                                                savedJourneyStore.save(snapshotMetroJourney(selectedJourney, snapshot))
-                                                saveMessage = R.string.saved_metro_saved
-                                            } catch (_: SavedMetroJourneyLimitException) {
-                                                saveMessage = R.string.saved_metro_limit
-                                            } catch (error: CancellationException) {
-                                                throw error
-                                            } catch (_: Exception) {
-                                                saveMessage = R.string.saved_metro_error
-                                            } finally {
-                                                savingJourney = false
-                                            }
-                                        }
-                                    },
+                                    onClick = { saveJourney(selectedJourney, snapshot) },
                                     enabled = !savingJourney && saveMessage != R.string.saved_metro_saved,
                                 ) { Text(stringResource(R.string.saved_metro_save)) }
                                 saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
@@ -588,22 +590,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 onSelect = { chosenPath = it.metro; savedResultPage = RoutePage.STEPS.savedValue },
                 onPage = { savedResultPage = it.savedValue }, origin = mapOrigin, destination = mapDestination,
                 stations = selectedMetroStations, timetable = timetable, travelTime = travelTime, holiday = holiday,
-                onSave = {
-                    selectedJourney?.let { journey ->
-                        savingJourney = true
-                        saveMessage = null
-                        saveScope.launch {
-                            try {
-                                savedJourneyStore.save(snapshotMetroJourney(journey, snapshot))
-                                saveMessage = R.string.saved_metro_saved
-                            } catch (_: SavedMetroJourneyLimitException) {
-                                saveMessage = R.string.saved_metro_limit
-                            } catch (error: CancellationException) { throw error
-                            } catch (_: Exception) { saveMessage = R.string.saved_metro_error
-                            } finally { savingJourney = false }
-                        }
-                    }
-                }, saving = savingJourney, saveMessage = saveMessage,
+                onSave = { selectedJourney?.let { saveJourney(it, snapshot) } },
+                saving = savingJourney, saveMessage = saveMessage,
                 plan = result,
             )
         } else BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
