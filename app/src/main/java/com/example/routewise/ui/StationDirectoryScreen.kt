@@ -96,12 +96,11 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
                     modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                 )
                 if (favoriteState is FavoriteStationState.Unavailable || favoriteSaveFailed) {
-                    Text(stringResource(R.string.directory_favorites_error), color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium)
+                    RouteWiseErrorText(stringResource(R.string.directory_favorites_error))
                 }
             }
         }
-        if (failed) item { Text(stringResource(R.string.directory_error), color = MaterialTheme.colorScheme.error) }
+        if (failed) item { RouteWiseErrorText(stringResource(R.string.directory_error)) }
         else if (directory == null) item { Text(stringResource(R.string.directory_loading)) }
         else {
             item {

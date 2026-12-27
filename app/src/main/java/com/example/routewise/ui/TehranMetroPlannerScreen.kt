@@ -619,7 +619,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 }
             } else if (loadFailed) {
                 item {
-                    Text(stringResource(R.string.metro_snapshot_error), color = MaterialTheme.colorScheme.error)
+                    RouteWiseErrorText(stringResource(R.string.metro_snapshot_error))
                 }
             } else {
                 item { Text(stringResource(R.string.metro_snapshot_loading)) }
@@ -1203,16 +1203,8 @@ private fun WalkingLegSummary(label: String, result: WalkingRouteResult?) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            WalkingRouteResult.NoRoute -> Text(
-                stringResource(R.string.walking_no_route),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
-            is WalkingRouteResult.Failure -> Text(
-                stringResource(walkingErrorMessage(result.error)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
+            WalkingRouteResult.NoRoute -> RouteWiseErrorText(stringResource(R.string.walking_no_route))
+            is WalkingRouteResult.Failure -> RouteWiseErrorText(stringResource(walkingErrorMessage(result.error)))
         }
     }
 }

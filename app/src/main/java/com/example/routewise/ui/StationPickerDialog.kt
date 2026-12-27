@@ -108,8 +108,7 @@ internal fun StationPickerDialog(
                     modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                 )
                 if (favoriteState is FavoriteStationState.Unavailable) {
-                    Text(stringResource(R.string.station_picker_favorites_error), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error)
+                    RouteWiseErrorText(stringResource(R.string.station_picker_favorites_error))
                 } else if (favoritesOnly && favoriteState is FavoriteStationState.Ready) {
                     Text(stringResource(R.string.station_picker_favorites_note), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)

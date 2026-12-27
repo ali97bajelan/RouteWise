@@ -55,14 +55,14 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
                     backLabel = stringResource(R.string.back_to_planner),
                     onBack = onBack,
                 )
-                if (failed) Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
+                if (failed) RouteWiseErrorText(stringResource(R.string.saved_metro_error))
             }
         }
         when (val current = state) {
             SavedMetroJourneyState.Loading -> item { Text(stringResource(R.string.saved_metro_loading)) }
             SavedMetroJourneyState.Unavailable -> item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
+                    RouteWiseErrorText(stringResource(R.string.saved_metro_error))
                     TextButton(onClick = { failed = false; reloadVersion++ }, enabled = !removing,
                         modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                         Text(stringResource(R.string.saved_metro_retry))
