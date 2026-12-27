@@ -47,7 +47,7 @@ Reviewed 2026-12-27 against the [README](../README.md), Kotlin sources and test 
 - [ ] **P2-2 · Set a walking limit.** Offer a maximum combined walking duration with a clear reset. Apply it before the result cap in P1-1. Separate unknown walks from matches and offer to relax the limit when no route qualifies.
 - [ ] **P2-3 · Choose another entrance.** Let riders inspect mapped entrances and change one leg without recalculating the opposite walk. Show access uncertainty and request only the selected direction. Require P0-5 and P0-6 before enabling online comparisons.
 - [ ] **P2-4 · Refine trip endpoints.** Add draggable pins and optional foreground current location. Request permission on demand, preserve manual selection on denial and explain coordinate sharing before search. Keep precise history off by default.
-- [ ] **P2-5 · Search by address.** Use a permitted geocoder with Persian and English queries, explicit result confirmation and a map fallback. Keep public Nominatim out of client-side autocomplete.
+- [ ] **P2-5 · Search by address.** Use a permitted geocoder with Persian and English queries, explicit result confirmation and a map fallback. Keep public Nominatim out of client-side autocomplete. The device geocoder flow is implemented; backend terms, language coverage and availability on representative devices remain to be verified, along with [unit coverage](../app/src/test/java/com/example/routewise/ui/AddressSearchTest.kt).
 
 ## Deferred until supporting data or infrastructure exists
 

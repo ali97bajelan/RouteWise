@@ -137,6 +137,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     var originStationId by rememberSaveable { mutableStateOf<String?>(null) }
     var destinationStationId by rememberSaveable { mutableStateOf<String?>(null) }
     var mapPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
+    var addressPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     var stationPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     var searchRequested by rememberSaveable { mutableStateOf(false) }
     var walkingRequestToken by remember { mutableIntStateOf(0) }
@@ -350,6 +351,17 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                         if (destinationMapPoint == null) R.string.map_pick_destination else R.string.map_update_destination,
                                     ),
                                 )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            TextButton(onClick = { addressPickTarget = MapPickTarget.ORIGIN }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                                Text(stringResource(R.string.address_pick_origin))
+                            }
+                            TextButton(onClick = { addressPickTarget = MapPickTarget.DESTINATION }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                                Text(stringResource(R.string.address_pick_destination))
                             }
                         }
                         Row(
@@ -697,6 +709,26 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 }
             }
         }
+    }
+
+    addressPickTarget?.let { target ->
+        AddressSearchDialog(
+            title = stringResource(if (target == MapPickTarget.ORIGIN) R.string.address_pick_origin else R.string.address_pick_destination),
+            onDismiss = { addressPickTarget = null },
+            onMap = { addressPickTarget = null; mapPickTarget = target },
+            onConfirm = { coordinate ->
+                if (target == MapPickTarget.ORIGIN) {
+                    originMapPoint = coordinate.encodeMapCoordinate()
+                    originStationId = null
+                } else {
+                    destinationMapPoint = coordinate.encodeMapCoordinate()
+                    destinationStationId = null
+                }
+                searchRequested = false
+                chosenPath = null
+                addressPickTarget = null
+            },
+        )
     }
 
     val activeMapTarget = mapPickTarget
