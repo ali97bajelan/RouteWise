@@ -251,4 +251,8 @@
     <string name="results_view_steps">مشاهده مراحل ←</string>
     <string name="results_steps">مراحل</string>
     <string name="results_map">نقشه</string>
+    <string name="results_wait_unknown">زمان انتظار نامشخص</string>
+    <string name="results_total_walk">کل پیاده‌روی: %1$s · %2$d دقیقه</string>
+    <string name="results_walk_leg">پیاده %1$s · %2$d دقیقه</string>
+    <string name="results_transfer_at">تعویض در %1$s</string>
 </resources>

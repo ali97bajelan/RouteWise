@@ -819,21 +819,7 @@ private fun RouteResultsScreen(
             if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
             itemsIndexed(journeys) { index, journey ->
                 val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
-                Surface(onClick = { onSelect(index) }, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), style = MaterialTheme.typography.titleMedium)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            journey.accessRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { WalkingLegChip(it, MaterialTheme.colorScheme.secondary) }
-                            steps.forEach { step -> when (step) {
-                                is MetroRouteStep.Ride -> RouteLineChip(snapshot.lines.getValue(step.pattern.lineId))
-                                is MetroRouteStep.Transfer -> TransferLegChip(stationName(snapshot.stations.getValue(step.fromStationId), english))
-                            } }
-                            journey.egressRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { WalkingLegChip(it, MaterialTheme.colorScheme.primary) }
-                        }
-                        Text(journey.walkingMeters?.let { stringResource(R.string.route_total_walking, walkingDistanceLabel(it)) } ?: stringResource(R.string.metro_walking_unknown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(stringResource(R.string.results_view_steps), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                    }
-                }
+                SuggestedRouteCard(journey, steps, snapshot, english, timetable, travelTime, holiday) { onSelect(index) }
             }
         } else if (selected != null) {
             item {
@@ -858,6 +844,92 @@ private fun RouteResultsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SuggestedRouteCard(
+    journey: LocationJourney,
+    steps: List<MetroRouteStep>,
+    snapshot: TehranMetroSnapshot,
+    english: Boolean,
+    timetable: MetroTimetable?,
+    travelTime: LocalDateTime,
+    holiday: Boolean,
+    onClick: () -> Unit,
+) {
+    val rides = steps.filterIsInstance<MetroRouteStep.Ride>()
+    val transfers = steps.filterIsInstance<MetroRouteStep.Transfer>()
+    val readyAt = journey.accessRoute?.leg?.durationSeconds?.let { travelTime.plusSeconds(ceil(it).toLong()) }
+    val scheduled = readyAt?.takeIf { it.toLocalDate() == travelTime.toLocalDate() }
+        ?.let { timetable?.findTrip(journey.metro, it, holiday) }
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary)) {
+            Column(
+                Modifier.padding(start = 3.dp).weight(1f).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    if (scheduled == null) {
+                        Surface(shape = RoundedCornerShape(8.dp), color = Color(0xFF451A03)) {
+                            Text(stringResource(R.string.results_wait_unknown), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFFFDE68A), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+                val distance = journey.walkingMeters?.let { walkingDistanceLabel(it) }
+                val minutes = journey.walkingSeconds?.let { ceil(it / 60.0).toInt() }
+                Text(
+                    if (distance != null && minutes != null) stringResource(R.string.results_total_walk, distance, minutes)
+                    else if (distance != null) stringResource(R.string.route_total_walking, distance)
+                    else stringResource(R.string.metro_walking_unknown),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(.3f).height(5.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape))
+                    rides.forEachIndexed { index, ride ->
+                        if (index > 0) Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.onSurface, CircleShape).padding(2.dp).background(MaterialTheme.colorScheme.surface, CircleShape))
+                        Box(Modifier.weight(1f).height(5.dp).background(metroLineColor(snapshot.lines.getValue(ride.pattern.lineId)), CircleShape))
+                    }
+                    Box(Modifier.weight(.3f).height(5.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape))
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    journey.accessRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { CompactWalkingChip(it) }
+                    rides.forEachIndexed { index, ride ->
+                        if (index > 0) Text("→", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val line = snapshot.lines.getValue(ride.pattern.lineId)
+                        val destination = ride.stationIds.lastOrNull()?.let { snapshot.stations[it] }?.let { stationName(it, english) }
+                        Surface(shape = CircleShape, color = metroLineColor(line)) {
+                            Text(listOfNotNull(line.code, destination).joinToString(" "), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFF111827), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    journey.egressRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { CompactWalkingChip(it) }
+                }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        transfers.map { stringResource(R.string.results_transfer_at, stationName(snapshot.stations.getValue(it.fromStationId), english)) }.joinToString(" · "),
+                        Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(stringResource(R.string.results_view_steps), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactWalkingChip(route: WalkingRoute) {
+    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        Text(
+            stringResource(R.string.results_walk_leg, walkingDistanceLabel(route.leg.distanceMeters), ceil(route.leg.durationSeconds / 60.0).toInt()),
+            Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall,
+        )
     }
 }
 

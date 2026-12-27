@@ -251,4 +251,8 @@
     <string name="results_view_steps">View steps →</string>
     <string name="results_steps">Steps</string>
     <string name="results_map">Map</string>
+    <string name="results_wait_unknown">Wait unknown</string>
+    <string name="results_total_walk">Total walk: %1$s · %2$d min</string>
+    <string name="results_walk_leg">Walk %1$s · %2$d min</string>
+    <string name="results_transfer_at">Transfer at %1$s</string>
 </resources>
