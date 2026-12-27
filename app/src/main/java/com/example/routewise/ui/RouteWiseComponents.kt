@@ -1,10 +1,12 @@
 package com.example.routewise.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -68,5 +70,21 @@ internal fun RouteWiseFilterChip(
         modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
         shape = CircleShape,
+    )
+}
+
+@Composable
+internal fun RouteWisePrimaryButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
+        enabled = enabled,
+        shape = MaterialTheme.shapes.small,
+        content = content,
     )
 }

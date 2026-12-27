@@ -29,8 +29,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -421,7 +419,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         }
                         Text(stringResource(R.string.timetable_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Button(
+                            RouteWisePrimaryButton(
                                 onClick = {
                                     chosenPath = null
                                     searchRequested = true
@@ -429,8 +427,6 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                 },
                                 enabled = mapOrigin != null && mapDestination != null && !isSearching,
                                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                                shape = MaterialTheme.shapes.small,
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             ) {
                                 Text(stringResource(R.string.metro_find_routes))
                             }
@@ -811,7 +807,7 @@ private fun RouteResultsScreen(
                     Text(stringResource(if (page == "compare") R.string.results_compare else R.string.results_journey), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.results_options, journeys.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (page == "compare") TextButton(onClick = { onPage("edit") }) { Text(stringResource(R.string.results_edit)) }
+                if (page == "compare") TextButton(onClick = { onPage("edit") }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.results_edit)) }
             }
         }
         if (page == "compare") {

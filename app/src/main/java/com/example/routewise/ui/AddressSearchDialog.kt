@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -128,7 +127,7 @@ internal fun AddressSearchDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { selected?.let { onConfirm(it.coordinate) } }, enabled = selected != null,
+            RouteWisePrimaryButton(onClick = { selected?.let { onConfirm(it.coordinate) } }, enabled = selected != null,
                 modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.address_confirm)) }
         },
         dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.map_picker_cancel)) } },

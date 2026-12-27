@@ -108,7 +108,7 @@ private fun SettingsDialog(theme: String, language: String, onTheme: (String) ->
                 SettingOption(stringResource(R.string.settings_dark), theme == "dark") { onTheme("dark") }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_done)) } },
+        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_done)) } },
     )
 }
 
