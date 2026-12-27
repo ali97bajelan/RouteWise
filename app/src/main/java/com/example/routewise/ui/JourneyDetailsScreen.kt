@@ -120,15 +120,12 @@ internal fun JourneyDetailsScreen(
                 }
             }
             item {
-                Column {
-                    Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                    val waitingForLeg = updating && (journey.access == null || journey.egress == null)
-                    RouteWiseTextButton(
-                        onClick = onSave,
-                        enabled = !waitingForLeg && !saving && saveMessage != R.string.saved_metro_saved,
-                    ) { Text(stringResource(R.string.saved_metro_save)) }
-                    saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
-                }
+                SaveJourneyAction(
+                    onSave = onSave,
+                    saving = saving,
+                    message = saveMessage,
+                    enabled = !updating || (journey.access != null && journey.egress != null),
+                )
             }
         }
     }

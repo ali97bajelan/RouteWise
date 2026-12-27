@@ -532,15 +532,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             )
                         }
                         item {
-                            Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
-                                Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                RouteWiseTextButton(
-                                    onClick = { saveJourney(selectedJourney, snapshot) },
-                                    enabled = !savingJourney && saveMessage != R.string.saved_metro_saved,
-                                ) { Text(stringResource(R.string.saved_metro_save)) }
-                                saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
-                            }
+                            SaveJourneyAction(
+                                onSave = { saveJourney(selectedJourney, snapshot) },
+                                saving = savingJourney,
+                                message = saveMessage,
+                            )
                         }
                     }
                     if (result.journeys.isEmpty()) {

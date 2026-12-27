@@ -131,11 +131,7 @@ internal fun RouteResultsScreen(
                     selected = false, onSelect = null)
             }
             item {
-                Column {
-                    Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    RouteWiseTextButton(onClick = onSave, enabled = !saving && saveMessage != R.string.saved_metro_saved) { Text(stringResource(R.string.saved_metro_save)) }
-                    saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
-                }
+                SaveJourneyAction(onSave = onSave, saving = saving, message = saveMessage)
             }
         }
     }
