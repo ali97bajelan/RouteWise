@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,27 +21,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.routewise.R
 import com.example.routewise.data.TehranMetroStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.WalkingRoute
-import okhttp3.OkHttpClient
-import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
-import org.maplibre.android.module.http.HttpRequestImpl
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
@@ -70,48 +61,12 @@ internal fun JourneyRouteMap(
     egressRoute: WalkingRoute?,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     val accessColor = MaterialTheme.colorScheme.primary.toArgb()
     val egressColor = MaterialTheme.colorScheme.secondary.toArgb()
     val metroColor = MaterialTheme.colorScheme.tertiary.toArgb()
     var mapState by remember { mutableStateOf<MapLibreMap?>(null) }
     var styleState by remember { mutableStateOf<Style?>(null) }
-    val mapView = remember {
-        MapLibre.getInstance(context.applicationContext)
-        HttpRequestImpl.setOkHttpClient(
-            OkHttpClient.Builder()
-                .addInterceptor { chain ->
-                    chain.proceed(
-                        chain.request().newBuilder()
-                            .header("User-Agent", "RouteWise/1.0 (Android)")
-                            .build(),
-                    )
-                }
-                .build(),
-        )
-        MapView(context).apply { onCreate(null) }
-    }
-
-    DisposableEffect(lifecycleOwner, mapView) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> mapView.onStart()
-                Lifecycle.Event.ON_RESUME -> mapView.onResume()
-                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
-                Lifecycle.Event.ON_STOP -> mapView.onStop()
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            val state = lifecycleOwner.lifecycle.currentState
-            if (state.isAtLeast(Lifecycle.State.RESUMED)) mapView.onPause()
-            if (state.isAtLeast(Lifecycle.State.STARTED)) mapView.onStop()
-            mapView.onDestroy()
-        }
-    }
+    val mapView = rememberRouteWiseMapView()
 
     Box(modifier = modifier.clip(MaterialTheme.shapes.large)) {
         AndroidView(

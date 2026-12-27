@@ -264,3 +264,6 @@ a contrasting foreground and always include the line identifier.
 `RouteWiseRouteComponents.kt` contains shared route chips, line-color and distance
 formatting, and timetable summaries used by route cards. Use `RouteWiseSpacing`
 for the documented spacing scale when composing layouts.
+
+`RouteWiseMapView.kt` provides the shared MapLibre view setup and lifecycle
+binding for map screens and pickers.
