@@ -265,32 +265,7 @@ private fun MapLibrePickerMap(
                 }
             },
         )
-        Column(
-            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            listOf(
-                Triple("+", R.string.map_zoom_in, true),
-                Triple("−", R.string.map_zoom_out, false),
-            ).forEach { (symbol, label, zoomIn) ->
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    val description = stringResource(label)
-                    IconButton(
-                        onClick = {
-                            mapState?.animateCamera(if (zoomIn) CameraUpdateFactory.zoomIn() else CameraUpdateFactory.zoomOut())
-                        },
-                        enabled = mapState != null,
-                        modifier = Modifier.size(48.dp).semantics { contentDescription = description },
-                    ) {
-                        Text(symbol, color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.headlineSmall)
-                    }
-                }
-            }
-        }
+        MapZoomControls(mapState, Modifier.align(Alignment.TopEnd).padding(8.dp))
     }
 }
 
@@ -309,5 +284,35 @@ private fun CenterMapPin(modifier: Modifier = Modifier, description: String) {
         drawLine(amber, androidx.compose.ui.geometry.Offset(0f, centerY), androidx.compose.ui.geometry.Offset(size.width, centerY), 3.dp.toPx(), cap = StrokeCap.Round)
         drawCircle(white, radius = 6.dp.toPx(), center = androidx.compose.ui.geometry.Offset(centerX, centerY))
         drawCircle(amber, radius = 4.dp.toPx(), center = androidx.compose.ui.geometry.Offset(centerX, centerY))
+    }
+}
+
+@Composable
+internal fun MapZoomControls(mapState: MapLibreMap?, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        listOf(
+            Triple("+", R.string.map_zoom_in, true),
+            Triple("−", R.string.map_zoom_out, false),
+        ).forEach { (symbol, label, zoomIn) ->
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                val description = stringResource(label)
+                IconButton(
+                    onClick = {
+                        mapState?.animateCamera(if (zoomIn) CameraUpdateFactory.zoomIn() else CameraUpdateFactory.zoomOut())
+                    },
+                    enabled = mapState != null,
+                    modifier = Modifier.size(48.dp).semantics { contentDescription = description },
+                ) {
+                    Text(symbol, color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.headlineSmall)
+                }
+            }
+        }
     }
 }

@@ -187,6 +187,8 @@ internal fun JourneyRouteMap(
             },
         )
 
+        MapZoomControls(mapState, Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(8.dp))
+
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -257,36 +259,6 @@ internal fun JourneyRouteMap(
                     .zoom(12.0)
                     .build()
             }
-        }
-    }
-
-    Box(modifier = modifier.clip(RoundedCornerShape(20.dp))) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (origin != null && accessRoute == null) {
-                MapLegend(stringResource(R.string.map_route_origin), Color(accessColor))
-            }
-            if (destination != null && egressRoute == null) {
-                MapLegend(stringResource(R.string.map_route_destination), Color(egressColor))
-            }
-            if (accessRoute != null) MapLegend(stringResource(R.string.map_access_legend), Color(accessColor))
-            if (egressRoute != null) MapLegend(stringResource(R.string.map_egress_legend), Color(egressColor))
-            if (metroStations.isNotEmpty()) MapLegend(stringResource(R.string.map_metro_schematic), Color(metroColor))
-        }
-
-        Surface(
-            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(8.dp),
-            shape = RoundedCornerShape(8.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Text(
-                stringResource(R.string.map_route_attribution),
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.labelSmall,
-            )
         }
     }
 }
