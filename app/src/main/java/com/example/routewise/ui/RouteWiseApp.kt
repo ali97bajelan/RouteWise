@@ -108,14 +108,14 @@ private fun SettingsDialog(theme: String, language: String, onTheme: (String) ->
                 SettingOption(stringResource(R.string.settings_dark), theme == "dark") { onTheme("dark") }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_done)) } },
+        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.settings_done)) } },
     )
 }
 
 @Composable
 private fun SettingOption(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        modifier = Modifier.fillMaxWidth().heightIn(min = RouteWiseMinimumTouchTarget).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)

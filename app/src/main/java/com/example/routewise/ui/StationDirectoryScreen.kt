@@ -86,7 +86,7 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
                         Text(stringResource(R.string.directory_title), style = MaterialTheme.typography.headlineMedium)
                         Text(stringResource(R.string.directory_description), style = MaterialTheme.typography.bodyLarge)
                         RouteWiseWarningNotice(stringResource(R.string.directory_uncertainty))
-                        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back_to_planner)) }
+                        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.back_to_planner)) }
                     }
                 }
                 item {
@@ -100,7 +100,7 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
                             onClick = { favoritesOnly = !favoritesOnly },
                             enabled = favoriteState is FavoriteStationState.Ready || favoritesOnly,
                             label = { Text(stringResource(R.string.directory_favorites_only)) },
-                            modifier = Modifier.heightIn(min = 48.dp),
+                            modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                         )
                         if (favoriteState is FavoriteStationState.Unavailable || favoriteSaveFailed) {
                             Text(stringResource(R.string.directory_favorites_error), color = MaterialTheme.colorScheme.error,
@@ -115,7 +115,7 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(R.string.directory_count, stations.size), style = MaterialTheme.typography.bodyMedium)
                             Text(stringResource(R.string.directory_source_date, directory!!.snapshot), style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = { uri.openUri(directory!!.licenseUrl) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            TextButton(onClick = { uri.openUri(directory!!.licenseUrl) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                                 Text(directory!!.attribution + " · ODbL")
                             }
                         }
@@ -173,12 +173,12 @@ private fun DirectoryStationCard(
                 name,
             )
             TextButton(onClick = onToggleFavorite, enabled = favoriteEnabled,
-                modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = favoriteDescription }) {
+                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget).semantics { contentDescription = favoriteDescription }) {
                 Text(stringResource(if (favorite) R.string.directory_remove_favorite else R.string.directory_add_favorite))
             }
             if (station.aliases.isNotEmpty()) Text(stringResource(R.string.directory_aliases, station.aliases.joinToString("، ")),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = onToggle, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = onToggle, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                 Text(stringResource(if (expanded) R.string.directory_hide_entrances else R.string.directory_show_entrances, station.entrances.size))
             }
             if (expanded) {
@@ -191,7 +191,7 @@ private fun DirectoryStationCard(
                         Text(stringResource(R.string.directory_coordinates, "\u2066$coordinates\u2069"), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                TextButton(onClick = { uri.openUri("https://www.openstreetmap.org/${station.id}") }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { uri.openUri("https://www.openstreetmap.org/${station.id}") }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                     Text(stringResource(R.string.directory_view_osm))
                 }
             }

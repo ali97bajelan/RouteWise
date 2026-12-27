@@ -65,7 +65,7 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.saved_metro_title), style = MaterialTheme.typography.headlineMedium)
                         Text(stringResource(R.string.saved_metro_description), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
+                        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                             Text(stringResource(R.string.back_to_planner))
                         }
                         if (failed) Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
@@ -77,11 +77,11 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
                             TextButton(onClick = { failed = false; reloadVersion++ }, enabled = !removing,
-                                modifier = Modifier.heightIn(min = 48.dp)) {
+                                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                                 Text(stringResource(R.string.saved_metro_retry))
                             }
                             TextButton(onClick = { confirmClear = true }, enabled = !removing,
-                                modifier = Modifier.heightIn(min = 48.dp)) {
+                                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                                 Text(stringResource(R.string.saved_metro_clear))
                             }
                         }
@@ -123,10 +123,10 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
                             removing = false
                         }
                     }
-                }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.saved_metro_clear)) }
+                }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.saved_metro_clear)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { confirmClear = false }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                     Text(stringResource(R.string.map_picker_cancel))
                 }
             },
@@ -175,7 +175,7 @@ private fun SavedMetroJourneyCard(journey: SavedMetroJourney, english: Boolean, 
             val removeDescription = stringResource(R.string.saved_metro_remove_description,
                 journey.origin.display(english), journey.destination.display(english))
             TextButton(onClick = onRemove, enabled = enabled,
-                modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = removeDescription }) {
+                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget).semantics { contentDescription = removeDescription }) {
                 Text(stringResource(R.string.saved_metro_remove))
             }
         }

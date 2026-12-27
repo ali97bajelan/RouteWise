@@ -107,3 +107,5 @@ internal val RouteWiseMonoSmall = TextStyle(
     letterSpacing = 0.1.sp,
     fontFeatureSettings = "tnum",
 )
+
+internal val RouteWiseMinimumTouchTarget = 48.dp

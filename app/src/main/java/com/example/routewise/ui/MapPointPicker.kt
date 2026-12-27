@@ -99,7 +99,7 @@ internal fun MapPointPickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(title, style = MaterialTheme.typography.titleLarge)
-                    TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                    TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                         Text(stringResource(R.string.map_picker_cancel))
                     }
                 }

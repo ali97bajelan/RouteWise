@@ -287,13 +287,13 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         Text(stringResource(R.string.metro_planner_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        TextButton(onClick = onSettings, modifier = Modifier.heightIn(min = 48.dp)) {
+                        TextButton(onClick = onSettings, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                             Text(stringResource(R.string.settings_title))
                         }
-                        TextButton(onClick = onBrowseStations, modifier = Modifier.heightIn(min = 48.dp)) {
+                        TextButton(onClick = onBrowseStations, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                             Text(stringResource(R.string.metro_browse_directory))
                         }
-                        TextButton(onClick = onBrowseSavedJourneys, modifier = Modifier.heightIn(min = 48.dp)) {
+                        TextButton(onClick = onBrowseSavedJourneys, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                             Text(stringResource(R.string.saved_metro_title))
                         }
                     }
@@ -331,7 +331,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         ) {
                             TextButton(
                                 onClick = { mapPickTarget = MapPickTarget.ORIGIN },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget),
                             ) {
                                 Text(
                                     stringResource(
@@ -341,7 +341,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             }
                             TextButton(
                                 onClick = { mapPickTarget = MapPickTarget.DESTINATION },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget),
                             ) {
                                 Text(
                                     stringResource(
@@ -354,10 +354,10 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            TextButton(onClick = { addressPickTarget = MapPickTarget.ORIGIN }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                            TextButton(onClick = { addressPickTarget = MapPickTarget.ORIGIN }, modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget)) {
                                 Text(stringResource(R.string.address_pick_origin))
                             }
-                            TextButton(onClick = { addressPickTarget = MapPickTarget.DESTINATION }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                            TextButton(onClick = { addressPickTarget = MapPickTarget.DESTINATION }, modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget)) {
                                 Text(stringResource(R.string.address_pick_destination))
                             }
                         }
@@ -367,7 +367,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         ) {
                             TextButton(
                                 onClick = { stationPickTarget = MapPickTarget.ORIGIN },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget),
                             ) {
                                 Text(
                                     stringResource(
@@ -377,7 +377,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             }
                             TextButton(
                                 onClick = { stationPickTarget = MapPickTarget.DESTINATION },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = RouteWiseMinimumTouchTarget),
                             ) {
                                 Text(
                                     stringResource(
@@ -402,14 +402,14 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                 DatePickerDialog(context, { _, year, month, day ->
                                     travelTimeText = travelTime.toLocalTime().atDate(java.time.LocalDate.of(year, month + 1, day)).toString()
                                 }, travelTime.year, travelTime.monthValue - 1, travelTime.dayOfMonth).show()
-                            }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                                 Text(travelTime.toLocalDate().toString())
                             }
                             TextButton(onClick = {
                                 TimePickerDialog(context, { _, hour, minute ->
                                     travelTimeText = travelTime.toLocalDate().atTime(hour, minute).toString()
                                 }, travelTime.hour, travelTime.minute, true).show()
-                            }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                                 Text(travelTime.format(DateTimeFormatter.ofPattern("HH:mm")))
                             }
                         }
@@ -442,7 +442,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                     chosenPath = null
                                 },
                                 enabled = mapOrigin != null || mapDestination != null,
-                                modifier = Modifier.heightIn(min = 48.dp),
+                                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                             ) {
                                 Text(stringResource(R.string.metro_swap))
                             }
@@ -464,7 +464,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             )
                             TextButton(
                                 onClick = { searchRequested = false },
-                                modifier = Modifier.heightIn(min = 48.dp),
+                                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                             ) {
                                 Text(stringResource(R.string.metro_cancel_search))
                             }
@@ -516,7 +516,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                                     LocationJourneyOrder.BALANCED -> R.string.metro_sort_balanced
                                                 }))
                                             },
-                                            modifier = Modifier.heightIn(min = 48.dp),
+                                            modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                                         )
                                     }
                                 }
@@ -583,7 +583,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                         }
                                     },
                                     enabled = !savingJourney && saveMessage != R.string.saved_metro_saved,
-                                    modifier = Modifier.heightIn(min = 48.dp),
+                                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                                 ) { Text(stringResource(R.string.saved_metro_save)) }
                                 saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
                             }
@@ -800,14 +800,14 @@ private fun RouteResultsScreen(
     ) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { onPage(if (page == "compare") "edit" else "compare") }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { onPage(if (page == "compare") "edit" else "compare") }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                     Text(stringResource(R.string.results_back))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(if (page == "compare") R.string.results_compare else R.string.results_journey), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.results_options, journeys.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (page == "compare") TextButton(onClick = { onPage("edit") }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.results_edit)) }
+                if (page == "compare") TextButton(onClick = { onPage("edit") }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.results_edit)) }
             }
         }
         if (page == "compare") {
@@ -842,7 +842,7 @@ private fun RouteResultsScreen(
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     LocationJourneyOrder.entries.forEach { value ->
-                        RouteWiseFilterChip(selected = order == value, onClick = { onOrder(value) }, modifier = Modifier.heightIn(min = 48.dp), label = {
+                        RouteWiseFilterChip(selected = order == value, onClick = { onOrder(value) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget), label = {
                             Text(stringResource(when (value) {
                                 LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_sort_estimated
                                 LocationJourneyOrder.LEAST_WALKING -> R.string.metro_sort_walking
@@ -866,8 +866,8 @@ private fun RouteResultsScreen(
         } else if (selected != null) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RouteWiseFilterChip(selected = page == "steps", onClick = { onPage("steps") }, label = { Text(stringResource(R.string.results_steps)) }, modifier = Modifier.heightIn(min = 48.dp))
-                    RouteWiseFilterChip(selected = page == "map", onClick = { onPage("map") }, label = { Text(stringResource(R.string.results_map)) }, modifier = Modifier.heightIn(min = 48.dp))
+                    RouteWiseFilterChip(selected = page == "steps", onClick = { onPage("steps") }, label = { Text(stringResource(R.string.results_steps)) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget))
+                    RouteWiseFilterChip(selected = page == "map", onClick = { onPage("map") }, label = { Text(stringResource(R.string.results_map)) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget))
                 }
             }
             if (page == "map") item {
@@ -881,7 +881,7 @@ private fun RouteResultsScreen(
             item {
                 Column {
                     Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = onSave, enabled = !saving && saveMessage != R.string.saved_metro_saved, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.saved_metro_save)) }
+                    TextButton(onClick = onSave, enabled = !saving && saveMessage != R.string.saved_metro_saved, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.saved_metro_save)) }
                     saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
                 }
             }
@@ -923,7 +923,7 @@ private fun JourneyDetailsScreen(
             Row(Modifier.background(colors.surfaceContainer, CircleShape).padding(3.dp)) {
                 listOf("steps" to R.string.results_steps, "map" to R.string.results_map).forEach { (key, label) ->
                     Surface(onClick = { onPage(key) }, shape = CircleShape, color = if (page == key) colors.primary else Color.Transparent) {
-                        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.heightIn(min = RouteWiseMinimumTouchTarget).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                             Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = if (page == key) colors.onPrimary else colors.onSurfaceVariant)
                         }
                     }
@@ -979,7 +979,7 @@ private fun JourneyDetailsScreen(
                     TextButton(
                         onClick = onSave,
                         enabled = !waitingForLeg && !saving && saveMessage != R.string.saved_metro_saved,
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                     ) { Text(stringResource(R.string.saved_metro_save)) }
                     saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
                 }
@@ -1162,14 +1162,14 @@ private fun WalkingRoutesSummary(
             ) {
                 TextButton(
                     onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") },
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                     contentPadding = PaddingValues(horizontal = 8.dp),
                 ) {
                     Text(stringResource(R.string.walking_openstreetmap))
                 }
                 TextButton(
                     onClick = { uriHandler.openUri("https://www.openstreetmap.org/edit") },
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                     contentPadding = PaddingValues(horizontal = 8.dp),
                 ) {
                     Text(stringResource(R.string.walking_fix_map))

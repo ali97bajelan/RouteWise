@@ -78,7 +78,7 @@ internal fun AddressSearchDialog(
                 )
                 TextButton(
                     enabled = query.isNotBlank() && !searching,
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                     onClick = {
                         val submitted = query.trim()
                         selected = null
@@ -118,18 +118,18 @@ internal fun AddressSearchDialog(
                         selected = selected == result,
                         onClick = { selected = result },
                         label = { Text(result.label) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = RouteWiseMinimumTouchTarget),
                     )
                 }
-                TextButton(onClick = onMap, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = onMap, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
                     Text(stringResource(R.string.address_use_map))
                 }
             }
         },
         confirmButton = {
             RouteWisePrimaryButton(onClick = { selected?.let { onConfirm(it.coordinate) } }, enabled = selected != null,
-                modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.address_confirm)) }
+                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.address_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.map_picker_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.map_picker_cancel)) } },
     )
 }

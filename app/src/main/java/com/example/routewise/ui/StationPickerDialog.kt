@@ -90,7 +90,7 @@ internal fun StationPickerDialog(
                     Text(title, style = MaterialTheme.typography.titleLarge)
                     TextButton(
                         onClick = onDismiss,
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                     ) {
                         Text(stringResource(R.string.map_picker_cancel))
                     }
@@ -109,7 +109,7 @@ internal fun StationPickerDialog(
                     onClick = { favoritesOnly = !favoritesOnly },
                     enabled = favoriteState is FavoriteStationState.Ready || favoritesOnly,
                     label = { Text(stringResource(R.string.directory_favorites_only)) },
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
                 )
                 if (favoriteState is FavoriteStationState.Unavailable) {
                     Text(stringResource(R.string.station_picker_favorites_error), style = MaterialTheme.typography.bodySmall,
@@ -136,7 +136,7 @@ internal fun StationPickerDialog(
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(min = 48.dp)
+                                    .heightIn(min = RouteWiseMinimumTouchTarget)
                                     .clickable(role = Role.Button) { onSelect(station) },
                                 shape = MaterialTheme.shapes.small,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,

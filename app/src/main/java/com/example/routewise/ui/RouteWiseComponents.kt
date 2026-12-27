@@ -69,7 +69,7 @@ internal fun RouteWiseFilterChip(
         selected = selected,
         onClick = onClick,
         label = label,
-        modifier = modifier.heightIn(min = 48.dp),
+        modifier = modifier.heightIn(min = RouteWiseMinimumTouchTarget),
         enabled = enabled,
         shape = CircleShape,
     )
@@ -84,7 +84,7 @@ internal fun RouteWisePrimaryButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp),
+        modifier = modifier.heightIn(min = RouteWiseMinimumTouchTarget),
         enabled = enabled,
         shape = MaterialTheme.shapes.small,
         content = content,
