@@ -459,19 +459,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            if (result.hasTruncatedMetroSearch) {
-                                RouteWiseWarningNotice(stringResource(R.string.metro_search_incomplete))
-                            }
-                            if (result.hasReducedShortlist) {
-                                RouteWiseWarningNotice(stringResource(R.string.metro_shortlist_reduced))
-                            }
-                            if (result.hasUnconnectedCandidates) {
-                                RouteWiseWarningNotice(stringResource(R.string.metro_candidates_unconnected,
-                                    result.connectedOrigins, result.originCandidates,
-                                    result.connectedDestinations, result.destinationCandidates))
-                            }
-                            if (result.hasIncompleteWalking) {
-                                RouteWiseWarningNotice(stringResource(R.string.metro_walking_partial))
+                            if (result.hasSearchWarnings(includeWalking = true)) {
+                                RouteSearchWarnings(result, includeWalking = true)
                             }
                             if (result.journeys.isNotEmpty()) {
                                 Text(stringResource(R.string.metro_sort_options), style = MaterialTheme.typography.titleMedium)

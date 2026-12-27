@@ -68,15 +68,8 @@ internal fun RouteResultsScreen(
             }
             if (updating) item { RouteSearchProgress() }
             else {
-                if (plan.hasTruncatedMetroSearch) item {
-                    RouteWiseWarningNotice(stringResource(R.string.metro_search_incomplete))
-                }
-                if (plan.hasReducedShortlist) item {
-                    RouteWiseWarningNotice(stringResource(R.string.metro_shortlist_reduced))
-                }
-                if (plan.hasUnconnectedCandidates) item {
-                    RouteWiseWarningNotice(stringResource(R.string.metro_candidates_unconnected, plan.connectedOrigins, plan.originCandidates,
-                        plan.connectedDestinations, plan.destinationCandidates))
+                if (plan.hasSearchWarnings()) item {
+                    RouteSearchWarnings(plan)
                 }
                 walkingAvailability(journeys).forEach { reason ->
                     item {
