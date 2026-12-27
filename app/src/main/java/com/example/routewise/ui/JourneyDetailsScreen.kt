@@ -47,8 +47,8 @@ import kotlin.math.ceil
 
 @Composable
 internal fun JourneyDetailsScreen(
-    journey: LocationJourney, page: String, snapshot: TehranMetroSnapshot, english: Boolean,
-    onPage: (String) -> Unit, origin: Coordinate?, destination: Coordinate?, stations: List<TehranMetroStation>,
+    journey: LocationJourney, page: RoutePage, snapshot: TehranMetroSnapshot, english: Boolean,
+    onPage: (RoutePage) -> Unit, origin: Coordinate?, destination: Coordinate?, stations: List<TehranMetroStation>,
     onSave: () -> Unit, saving: Boolean, saveMessage: Int?, updating: Boolean,
 ) {
     val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
@@ -56,7 +56,7 @@ internal fun JourneyDetailsScreen(
     Column(Modifier.fillMaxSize().safeDrawingPadding().background(colors.surface)) {
         Row(Modifier.fillMaxWidth().background(colors.surfaceContainerLow).padding(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.md), verticalAlignment = Alignment.CenterVertically) {
             val backLabel = stringResource(R.string.results_back)
-            RouteWiseTextButton(onClick = { onPage("compare") }, modifier = Modifier.size(48.dp).semantics { contentDescription = backLabel }, contentPadding = PaddingValues(0.dp)) {
+            RouteWiseTextButton(onClick = { onPage(RoutePage.COMPARE) }, modifier = Modifier.size(48.dp).semantics { contentDescription = backLabel }, contentPadding = PaddingValues(0.dp)) {
                 Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "→" else "←", style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
             }
             Column(Modifier.weight(1f).padding(start = RouteWiseSpacing.sm)) {
@@ -64,7 +64,7 @@ internal fun JourneyDetailsScreen(
                 Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
             Row(Modifier.background(colors.surfaceContainer, CircleShape).padding(3.dp).selectableGroup()) {
-                listOf("steps" to R.string.results_steps, "map" to R.string.results_map).forEach { (key, label) ->
+                listOf(RoutePage.STEPS to R.string.results_steps, RoutePage.MAP to R.string.results_map).forEach { (key, label) ->
                     Surface(
                         modifier = Modifier.selectable(selected = page == key, role = Role.Tab, onClick = { onPage(key) }),
                         shape = CircleShape,
@@ -85,10 +85,10 @@ internal fun JourneyDetailsScreen(
             RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
         }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = RouteWiseSpacing.lg, end = RouteWiseSpacing.lg, top = RouteWiseSpacing.sm, bottom = RouteWiseSpacing.xl), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.lg)) {
-            if (page == "map") item {
+            if (page == RoutePage.MAP) item {
                 JourneyRouteMap(origin, destination, stations, journey.accessRoute, journey.egressRoute, Modifier.fillMaxWidth().height(420.dp))
             }
-            if (page == "steps") {
+            if (page == RoutePage.STEPS) {
                 if ((!updating || journey.access != null) && journey.access.shouldDisplayWalkingLeg()) item {
                     JourneyTimelineItem("🚶", colors.onSurfaceVariant, true) {
                         WalkingLegSummary(stringResource(R.string.walking_access_title, stationName(snapshot.stations.getValue(journey.pair.originId), english)), journey.access)

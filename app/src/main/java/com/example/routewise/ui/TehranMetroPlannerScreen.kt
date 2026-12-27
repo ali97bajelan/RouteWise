@@ -108,7 +108,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     var searchRequested by rememberSaveable { mutableStateOf(false) }
     var walkingRequestToken by remember { mutableIntStateOf(0) }
     var chosenPath by remember { mutableStateOf<MetroPath?>(null) }
-    var resultPage by rememberSaveable { mutableStateOf("edit") }
+    var savedResultPage by rememberSaveable { mutableStateOf(RoutePage.EDIT.savedValue) }
+    val resultPage = RoutePage.fromSavedValue(savedResultPage)
     var routeOrder by rememberSaveable { mutableStateOf(LocationJourneyOrder.ESTIMATED_EFFORT) }
     val walkingProvider = remember { CachedWalkingProvider(OsrmWalkingProvider()) }
     val router = remember(snapshot) { snapshot?.let { MetroRouter(it.graph) } }
@@ -177,9 +178,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
         mutableStateOf<LocationJourneyPlan?>(null)
     }
     val result = plan
-    LaunchedEffect(result != null) { if (result != null) resultPage = "compare" }
-    BackHandler(enabled = resultPage != "edit") {
-        resultPage = if (resultPage == "compare") "edit" else "compare"
+    LaunchedEffect(result != null) { if (result != null) savedResultPage = RoutePage.COMPARE.savedValue }
+    BackHandler(enabled = resultPage != RoutePage.EDIT) {
+        savedResultPage = if (resultPage == RoutePage.COMPARE) RoutePage.EDIT.savedValue else RoutePage.COMPARE.savedValue
     }
     val isSearching = searchRequested && (result == null || result.updating)
     val orderedJourneys = remember(result, routeOrder) {
@@ -579,13 +580,13 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        if (resultPage != "edit" && result != null && snapshot != null) {
+        if (resultPage != RoutePage.EDIT && result != null && snapshot != null) {
             RouteResultsScreen(
                 journeys = orderedJourneys, selected = selectedJourney, updating = result.updating, page = resultPage,
                 snapshot = snapshot, english = english, order = routeOrder,
                 onOrder = { routeOrder = it; chosenPath = null },
-                onSelect = { chosenPath = it.metro; resultPage = "steps" },
-                onPage = { resultPage = it }, origin = mapOrigin, destination = mapDestination,
+                onSelect = { chosenPath = it.metro; savedResultPage = RoutePage.STEPS.savedValue },
+                onPage = { savedResultPage = it.savedValue }, origin = mapOrigin, destination = mapDestination,
                 stations = selectedMetroStations, timetable = timetable, travelTime = travelTime, holiday = holiday,
                 onSave = {
                     selectedJourney?.let { journey ->

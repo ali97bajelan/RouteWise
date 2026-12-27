@@ -36,14 +36,14 @@ import java.time.LocalDateTime
 
 @Composable
 internal fun RouteResultsScreen(
-    journeys: List<LocationJourney>, selected: LocationJourney?, updating: Boolean, page: String,
+    journeys: List<LocationJourney>, selected: LocationJourney?, updating: Boolean, page: RoutePage,
     snapshot: TehranMetroSnapshot, english: Boolean, order: LocationJourneyOrder,
-    onOrder: (LocationJourneyOrder) -> Unit, onSelect: (LocationJourney) -> Unit, onPage: (String) -> Unit,
+    onOrder: (LocationJourneyOrder) -> Unit, onSelect: (LocationJourney) -> Unit, onPage: (RoutePage) -> Unit,
     origin: Coordinate?, destination: Coordinate?, stations: List<TehranMetroStation>,
     timetable: MetroTimetable?, travelTime: LocalDateTime, holiday: Boolean,
     onSave: () -> Unit, saving: Boolean, saveMessage: Int?, plan: LocationJourneyPlan,
 ) {
-    if (page != "compare" && selected != null) {
+    if (page != RoutePage.COMPARE && selected != null) {
         JourneyDetailsScreen(selected, page, snapshot, english, onPage, origin, destination, stations, onSave, saving, saveMessage, updating)
         return
     }
@@ -53,17 +53,17 @@ internal fun RouteResultsScreen(
     ) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RouteWiseTextButton(onClick = { onPage(if (page == "compare") "edit" else "compare") }) {
+                RouteWiseTextButton(onClick = { onPage(if (page == RoutePage.COMPARE) RoutePage.EDIT else RoutePage.COMPARE) }) {
                     Text(stringResource(R.string.results_back))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(if (page == "compare") R.string.results_compare else R.string.results_journey), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(if (page == RoutePage.COMPARE) R.string.results_compare else R.string.results_journey), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.results_options, journeys.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (page == "compare") RouteWiseTextButton(onClick = { onPage("edit") }) { Text(stringResource(R.string.results_edit)) }
+                if (page == RoutePage.COMPARE) RouteWiseTextButton(onClick = { onPage(RoutePage.EDIT) }) { Text(stringResource(R.string.results_edit)) }
             }
         }
-        if (page == "compare") {
+        if (page == RoutePage.COMPARE) {
             item {
                 RouteWiseWarningNotice(stringResource(R.string.results_notice))
             }
@@ -118,11 +118,11 @@ internal fun RouteResultsScreen(
         } else if (selected != null) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
-                    RouteWiseFilterChip(selected = page == "steps", onClick = { onPage("steps") }, label = { Text(stringResource(R.string.results_steps)) })
-                    RouteWiseFilterChip(selected = page == "map", onClick = { onPage("map") }, label = { Text(stringResource(R.string.results_map)) })
+                    RouteWiseFilterChip(selected = page == RoutePage.STEPS, onClick = { onPage(RoutePage.STEPS) }, label = { Text(stringResource(R.string.results_steps)) })
+                    RouteWiseFilterChip(selected = page == RoutePage.MAP, onClick = { onPage(RoutePage.MAP) }, label = { Text(stringResource(R.string.results_map)) })
                 }
             }
-            if (page == "map") item {
+            if (page == RoutePage.MAP) item {
                 JourneyRouteMap(origin, destination, stations, selected.accessRoute, selected.egressRoute, Modifier.fillMaxWidth().height(420.dp))
             }
             item {
