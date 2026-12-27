@@ -255,4 +255,5 @@
     <string name="results_total_walk">Total walk: %1$s · %2$d min</string>
     <string name="results_walk_leg">Walk %1$s · %2$d min</string>
     <string name="results_transfer_at">Transfer at %1$s</string>
+    <string name="results_walk_minutes">%1$d min</string>
 </resources>

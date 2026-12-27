@@ -33,6 +33,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,12 +52,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.routewise.R
 import com.example.routewise.data.TehranMetroSnapshot
@@ -901,11 +907,11 @@ private fun SuggestedRouteCard(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     journey.accessRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { CompactWalkingChip(it) }
                     rides.forEachIndexed { index, ride ->
-                        if (index > 0) Text("→", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (index > 0) Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "←" else "→", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         val line = snapshot.lines.getValue(ride.pattern.lineId)
-                        val destination = ride.stationIds.lastOrNull()?.let { snapshot.stations[it] }?.let { stationName(it, english) }
+                        val terminus = ride.pattern.stationIds.lastOrNull()?.let { snapshot.stations[it] }?.let { stationName(it, english) }
                         Surface(shape = CircleShape, color = metroLineColor(line)) {
-                            Text(listOfNotNull(line.code, destination).joinToString(" "), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFF111827), style = MaterialTheme.typography.labelSmall)
+                            Text(listOfNotNull(line.code, terminus).joinToString(" "), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFF111827), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     journey.egressRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { CompactWalkingChip(it) }
@@ -925,11 +931,20 @@ private fun SuggestedRouteCard(
 
 @Composable
 private fun CompactWalkingChip(route: WalkingRoute) {
+    val distance = walkingDistanceLabel(route.leg.distanceMeters)
+    val minutes = ceil(route.leg.durationSeconds / 60.0).toInt()
+    val description = stringResource(R.string.results_walk_leg, distance, minutes)
     Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-        Text(
-            stringResource(R.string.results_walk_leg, walkingDistanceLabel(route.leg.distanceMeters), ceil(route.leg.durationSeconds / 60.0).toInt()),
-            Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall,
-        )
+        Row(
+            Modifier.clearAndSetSemantics { contentDescription = description }.padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(painterResource(R.drawable.ic_route_walk), contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(distance, style = MaterialTheme.typography.labelSmall)
+            Icon(painterResource(R.drawable.ic_route_clock), contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.results_walk_minutes, minutes), style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 

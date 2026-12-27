@@ -255,4 +255,5 @@
     <string name="results_total_walk">کل پیاده‌روی: %1$s · %2$d دقیقه</string>
     <string name="results_walk_leg">پیاده %1$s · %2$d دقیقه</string>
     <string name="results_transfer_at">تعویض در %1$s</string>
+    <string name="results_walk_minutes">%1$d دقیقه</string>
 </resources>
