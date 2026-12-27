@@ -122,7 +122,6 @@ private sealed interface MetroSnapshotUiState {
 @Composable
 fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys: () -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
     val english = LocalConfiguration.current.locales[0].language == "en"
     var loadState by remember { mutableStateOf<MetroSnapshotUiState>(MetroSnapshotUiState.Loading) }
     val network = loadState as? MetroSnapshotUiState.Ready
@@ -608,18 +607,6 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         }
                     }
                 }
-                item {
-                    MetroDataNotice(
-                        snapshot = snapshot,
-                        failed = loadFailed,
-                        onOpenSource = {
-                            uriHandler.openUri("https://github.com/aliinreallife/metto-data/tree/89c3d8126a94a4e3e453314fbe5c9abfc87cca52/data/cities/tehran")
-                        },
-                        onOpenLicense = {
-                            uriHandler.openUri("https://github.com/aliinreallife/metto-data/blob/89c3d8126a94a4e3e453314fbe5c9abfc87cca52/DATA_LICENSE.md")
-                        },
-                    )
-                }
             } else if (loadFailed) {
                 item {
                     Text(stringResource(R.string.metro_snapshot_error), color = MaterialTheme.colorScheme.error)
@@ -1078,45 +1065,6 @@ private fun MapPointSummary(point: String?, selectedStationName: String?, endpoi
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-}
-
-@Composable
-private fun MetroDataNotice(snapshot: TehranMetroSnapshot?, failed: Boolean, onOpenSource: () -> Unit, onOpenLicense: () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = stringResource(R.string.metro_data_notice),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = stringResource(R.string.metro_data_attribution),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (snapshot != null) {
-                Text(
-                    text = stringResource(R.string.metro_snapshot_version, snapshot.generatedAt.take(10), snapshot.version),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else if (failed) {
-                Text(stringResource(R.string.metro_snapshot_error), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onOpenSource, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.metro_source_data))
-                }
-                TextButton(onClick = onOpenLicense, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.metro_source_license))
-                }
-            }
-        }
-    }
 }
 
 @Composable
