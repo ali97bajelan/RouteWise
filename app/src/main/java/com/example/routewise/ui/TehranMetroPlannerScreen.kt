@@ -821,9 +821,7 @@ private fun RouteResultsScreen(
         }
         if (page == "compare") {
             item {
-                Surface(shape = MaterialTheme.shapes.small, color = RouteWiseWarningColors.container, border = BorderStroke(1.dp, RouteWiseWarningColors.border)) {
-                    Text(stringResource(R.string.results_notice), Modifier.fillMaxWidth().padding(16.dp), color = RouteWiseWarningColors.onContainer, style = MaterialTheme.typography.bodyMedium)
-                }
+                RouteWiseWarningNotice(stringResource(R.string.results_notice))
             }
             if (updating) item { RouteSearchProgress() }
             else {
@@ -946,9 +944,7 @@ private fun JourneyDetailsScreen(
             val walk = journey.walkingMeters
             val seconds = journey.walkingSeconds
             Text(if (walk != null && seconds != null) stringResource(R.string.results_total_walk, walkingDistanceLabel(walk), ceil(seconds / 60.0).toInt()) else stringResource(R.string.metro_walking_unknown), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Surface(shape = MaterialTheme.shapes.extraSmall, color = RouteWiseWarningColors.container) {
-                Text(stringResource(R.string.results_wait_unknown), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = RouteWiseWarningColors.onContainer, style = MaterialTheme.typography.labelSmall)
-            }
+            RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
         }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (page == "map") item {
@@ -1049,9 +1045,7 @@ private fun SuggestedRouteCard(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                     if (scheduled == null) {
-                        Surface(shape = MaterialTheme.shapes.extraSmall, color = RouteWiseWarningColors.container) {
-                            Text(stringResource(R.string.results_wait_unknown), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = RouteWiseWarningColors.onContainer, style = MaterialTheme.typography.labelSmall)
-                        }
+                        RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
                     }
                 }
                 if (scheduled != null) {

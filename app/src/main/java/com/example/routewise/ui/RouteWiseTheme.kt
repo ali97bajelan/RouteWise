@@ -89,5 +89,4 @@ internal object RouteWiseWarningColors {
     val container = Color(0xFF451A03)
     val onContainer = Color(0xFFFDE68A)
     val border = Color(0xFFF59E0B)
-    val subtleBorder = Color(0xFF92400E)
 }

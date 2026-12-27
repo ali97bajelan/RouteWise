@@ -1,0 +1,40 @@
+﻿package com.example.routewise.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+internal fun RouteWiseWarningNotice(message: String, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        color = RouteWiseWarningColors.container,
+        border = BorderStroke(1.dp, RouteWiseWarningColors.border),
+    ) {
+        Text(
+            text = message,
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            color = RouteWiseWarningColors.onContainer,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Composable
+internal fun RouteWiseWarningBadge(message: String, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier, shape = MaterialTheme.shapes.extraSmall, color = RouteWiseWarningColors.container) {
+        Text(
+            text = message,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            color = RouteWiseWarningColors.onContainer,
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+}

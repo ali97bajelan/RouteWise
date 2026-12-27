@@ -87,11 +87,7 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.directory_title), style = MaterialTheme.typography.headlineMedium)
                         Text(stringResource(R.string.directory_description), style = MaterialTheme.typography.bodyLarge)
-                        Surface(shape = MaterialTheme.shapes.medium, color = RouteWiseWarningColors.container,
-                            border = BorderStroke(1.dp, RouteWiseWarningColors.subtleBorder)) {
-                            Text(stringResource(R.string.directory_uncertainty), modifier = Modifier.fillMaxWidth().padding(16.dp),
-                                style = MaterialTheme.typography.bodyMedium, color = RouteWiseWarningColors.onContainer)
-                        }
+                        RouteWiseWarningNotice(stringResource(R.string.directory_uncertainty))
                         TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back_to_planner)) }
                     }
                 }
@@ -121,7 +117,7 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(R.string.directory_count, stations.size), style = MaterialTheme.typography.bodyMedium)
                             Text(stringResource(R.string.directory_source_date, directory!!.snapshot), style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = { uri.openUri(directory!!.licenseUrl) }) {
+                            TextButton(onClick = { uri.openUri(directory!!.licenseUrl) }, modifier = Modifier.heightIn(min = 48.dp)) {
                                 Text(directory!!.attribution + " · ODbL")
                             }
                         }
@@ -185,7 +181,7 @@ private fun DirectoryStationCard(
             }
             if (station.aliases.isNotEmpty()) Text(stringResource(R.string.directory_aliases, station.aliases.joinToString("، ")),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = onToggle) {
+            TextButton(onClick = onToggle, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(if (expanded) R.string.directory_hide_entrances else R.string.directory_show_entrances, station.entrances.size))
             }
             if (expanded) {
@@ -198,7 +194,7 @@ private fun DirectoryStationCard(
                         Text(stringResource(R.string.directory_coordinates, "\u2066$coordinates\u2069"), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                TextButton(onClick = { uri.openUri("https://www.openstreetmap.org/${station.id}") }) {
+                TextButton(onClick = { uri.openUri("https://www.openstreetmap.org/${station.id}") }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.directory_view_osm))
                 }
             }
