@@ -33,7 +33,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -510,7 +509,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                 Text(stringResource(R.string.metro_sort_options), style = MaterialTheme.typography.titleMedium)
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     LocationJourneyOrder.entries.forEach { order ->
-                                        FilterChip(
+                                        RouteWiseFilterChip(
                                             selected = routeOrder == order,
                                             onClick = { routeOrder = order; chosenPath = null },
                                             label = {
@@ -847,7 +846,7 @@ private fun RouteResultsScreen(
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     LocationJourneyOrder.entries.forEach { value ->
-                        FilterChip(selected = order == value, onClick = { onOrder(value) }, modifier = Modifier.heightIn(min = 48.dp), label = {
+                        RouteWiseFilterChip(selected = order == value, onClick = { onOrder(value) }, modifier = Modifier.heightIn(min = 48.dp), label = {
                             Text(stringResource(when (value) {
                                 LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_sort_estimated
                                 LocationJourneyOrder.LEAST_WALKING -> R.string.metro_sort_walking
@@ -871,8 +870,8 @@ private fun RouteResultsScreen(
         } else if (selected != null) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = page == "steps", onClick = { onPage("steps") }, label = { Text(stringResource(R.string.results_steps)) }, modifier = Modifier.heightIn(min = 48.dp))
-                    FilterChip(selected = page == "map", onClick = { onPage("map") }, label = { Text(stringResource(R.string.results_map)) }, modifier = Modifier.heightIn(min = 48.dp))
+                    RouteWiseFilterChip(selected = page == "steps", onClick = { onPage("steps") }, label = { Text(stringResource(R.string.results_steps)) }, modifier = Modifier.heightIn(min = 48.dp))
+                    RouteWiseFilterChip(selected = page == "map", onClick = { onPage("map") }, label = { Text(stringResource(R.string.results_map)) }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
             if (page == "map") item {

@@ -9,7 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -75,6 +75,7 @@ internal fun AddressSearchDialog(
                     label = { Text(stringResource(R.string.address_query)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    shape = MaterialTheme.shapes.small,
                 )
                 TextButton(
                     enabled = query.isNotBlank() && !searching,
@@ -114,7 +115,7 @@ internal fun AddressSearchDialog(
                 if (searching) Text(stringResource(R.string.address_searching))
                 status?.let { Text(stringResource(it)) }
                 results.forEach { result ->
-                    FilterChip(
+                    RouteWiseFilterChip(
                         selected = selected == result,
                         onClick = { selected = result },
                         label = { Text(result.label) },

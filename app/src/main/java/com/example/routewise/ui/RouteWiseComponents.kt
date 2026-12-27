@@ -2,7 +2,10 @@ package com.example.routewise.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,4 +51,22 @@ internal fun RouteWiseWarningBadge(message: String, modifier: Modifier = Modifie
             style = MaterialTheme.typography.labelSmall,
         )
     }
+}
+
+@Composable
+internal fun RouteWiseFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = label,
+        modifier = modifier.heightIn(min = 48.dp),
+        enabled = enabled,
+        shape = CircleShape,
+    )
 }
