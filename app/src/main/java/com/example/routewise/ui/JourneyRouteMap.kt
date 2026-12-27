@@ -122,7 +122,7 @@ internal fun JourneyRouteMap(
             factory = {
                 mapView.apply {
                     getMapAsync { map ->
-                        map.setStyle("https://tiles.openfreemap.org/styles/dark") { style ->
+                        map.setStyle("https://tiles.openfreemap.org/styles/liberty") { style ->
                             val empty = FeatureCollection.fromFeatures(emptyArray<Feature>())
                             style.addSource(GeoJsonSource("metro-route-source", empty))
                             style.addSource(GeoJsonSource("access-route-source", empty))

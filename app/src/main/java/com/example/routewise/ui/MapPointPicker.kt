@@ -243,7 +243,7 @@ private fun MapLibrePickerMap(
         factory = {
             mapView.apply {
                 getMapAsync { map ->
-                    map.setStyle("https://tiles.openfreemap.org/styles/dark") {
+                    map.setStyle("https://tiles.openfreemap.org/styles/liberty") {
                         map.cameraPosition = CameraPosition.Builder()
                             .target(LatLng(initialCoordinate.latitude, initialCoordinate.longitude))
                             .zoom(13.0)
