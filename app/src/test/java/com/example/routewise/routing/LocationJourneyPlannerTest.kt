@@ -418,6 +418,54 @@ class LocationJourneyPlannerTest {
         assertTrue(reduced.hasReducedShortlist)
     }
 
+    @Test fun progressiveResultsKeepDisplacedPathInAllJourneysWithUpdatedWalking() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.2)
+        val first = station("first", origin.copy(longitude = 51.001))
+        val second = station("second", origin.copy(longitude = 51.002))
+        val end = station("end", destination.copy(longitude = 51.199))
+        val chosen = path("first", "end", 10)
+        val secondWalkStarted = CompletableDeferred<Unit>()
+        val releaseSecondWalk = CompletableDeferred<Unit>()
+        val provider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
+                if (target == second.coordinate) {
+                    secondWalkStarted.complete(Unit)
+                    releaseSecondWalk.await()
+                }
+                val seconds = if (target == first.coordinate) 600.0 else 60.0
+                return WalkingRouteResult.Success(WalkingRoute(WalkingLeg(seconds, 100.0), listOf(source, target)))
+            }
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(provider) { from, to, _ ->
+            val paths = when (from to to) {
+                "first" to "end" -> (1..10).map { path(from, to, it) }
+                "second" to "end" -> listOf(path(from, to, 1))
+                else -> emptyList()
+            }
+            MetroRouter.Result(paths, truncated = false)
+        }
+        val updates = mutableListOf<LocationJourneyPlan>()
+        val search = async {
+            planner.plan(origin, destination, listOf(first, second, end), destinationStationId = "end") {
+                updates += it
+            }
+        }
+        withTimeout(5_000) { secondWalkStarted.await() }
+        assertTrue(updates.first().journeys.any { it.metro == chosen })
+        releaseSecondWalk.complete(Unit)
+        val result = withTimeout(5_000) { search.await() }
+
+        assertEquals(10, result.journeys.size)
+        assertTrue(result.journeys.none { it.metro == chosen })
+        val retained = result.allJourneys.single { it.metro == chosen }
+        assertEquals(600.0, retained.accessRoute!!.leg.durationSeconds, 0.0)
+        assertEquals(60.0, retained.egressRoute!!.leg.durationSeconds, 0.0)
+        assertEquals(11, result.allJourneys.size)
+    }
+
     @Test fun cancellationAfterProviderReturnsStopsRemainingRequestsAndDiscardsResults() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = Coordinate(35.0, 51.2)
