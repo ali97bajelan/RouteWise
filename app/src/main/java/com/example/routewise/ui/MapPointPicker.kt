@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,7 +47,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.routewise.R
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import java.util.Locale
 import kotlinx.coroutines.delay
@@ -203,6 +206,7 @@ private fun MapLibrePickerMap(
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnCenterChanged by rememberUpdatedState(onCenterChanged)
     val currentOnMapLoaded by rememberUpdatedState(onMapLoaded)
+    var mapState by remember { mutableStateOf<MapLibreMap?>(null) }
     val mapView = remember {
         MapLibre.getInstance(context.applicationContext)
         HttpRequestImpl.setOkHttpClient(
@@ -238,27 +242,56 @@ private fun MapLibrePickerMap(
         }
     }
 
-    AndroidView(
-        modifier = Modifier.fillMaxSize(),
-        factory = {
-            mapView.apply {
-                getMapAsync { map ->
-                    map.setStyle("https://tiles.openfreemap.org/styles/liberty") {
-                        map.cameraPosition = CameraPosition.Builder()
-                            .target(LatLng(initialCoordinate.latitude, initialCoordinate.longitude))
-                            .zoom(13.0)
-                            .build()
-                        map.addOnCameraIdleListener {
-                            map.cameraPosition.target?.let { target ->
-                                currentOnCenterChanged(MapCoordinate(target.latitude, target.longitude))
+    Box(modifier = Modifier.fillMaxSize()) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = {
+                mapView.apply {
+                    getMapAsync { map ->
+                        map.setStyle("https://tiles.openfreemap.org/styles/liberty") {
+                            map.cameraPosition = CameraPosition.Builder()
+                                .target(LatLng(initialCoordinate.latitude, initialCoordinate.longitude))
+                                .zoom(13.0)
+                                .build()
+                            map.addOnCameraIdleListener {
+                                map.cameraPosition.target?.let { target ->
+                                    currentOnCenterChanged(MapCoordinate(target.latitude, target.longitude))
+                                }
                             }
+                            mapState = map
+                            currentOnMapLoaded()
                         }
-                        currentOnMapLoaded()
+                    }
+                }
+            },
+        )
+        Column(
+            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            listOf(
+                Triple("+", R.string.map_zoom_in, true),
+                Triple("−", R.string.map_zoom_out, false),
+            ).forEach { (symbol, label, zoomIn) ->
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    val description = stringResource(label)
+                    IconButton(
+                        onClick = {
+                            mapState?.animateCamera(if (zoomIn) CameraUpdateFactory.zoomIn() else CameraUpdateFactory.zoomOut())
+                        },
+                        enabled = mapState != null,
+                        modifier = Modifier.size(48.dp).semantics { contentDescription = description },
+                    ) {
+                        Text(symbol, color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.headlineSmall)
                     }
                 }
             }
-        },
-    )
+        }
+    }
 }
 
 @Composable

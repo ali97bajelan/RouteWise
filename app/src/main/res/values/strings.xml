@@ -163,6 +163,8 @@
     <string name="map_update_origin">تغییر نقطهٔ شروع روی نقشه</string>
     <string name="map_update_destination">تغییر نقطهٔ مقصد روی نقشه</string>
     <string name="map_point_summary">%1$s · نقطهٔ %2$s</string>
+    <string name="map_zoom_in">بزرگ‌نمایی نقشه</string>
+    <string name="map_zoom_out">کوچک‌نمایی نقشه</string>
     <string name="map_picker_cancel">انصراف</string>
     <string name="map_picker_move_map">نقشه را جابه‌جا کنید تا نقطهٔ دلخواه زیر نشانگر وسط قرار بگیرد.</string>
     <string name="map_picker_pin_description">نقطهٔ انتخاب‌شده</string>
