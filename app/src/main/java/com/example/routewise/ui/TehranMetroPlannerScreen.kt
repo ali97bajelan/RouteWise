@@ -1317,21 +1317,21 @@ private fun MetroRouteCard(
                 }
                 Text(
                     stringResource(R.string.metro_route_counts, journey.metroStops, path.transfers),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     journey.walkingSeconds?.let { seconds ->
                         stringResource(R.string.metro_walking_time, ceil(seconds / 60.0).toInt())
                     } ?: stringResource(R.string.metro_walking_time_unknown),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     journey.rankingSeconds?.let { seconds ->
                         stringResource(R.string.metro_effort_score, ceil(seconds / 60.0).toInt())
                     } ?: stringResource(R.string.metro_effort_score_unknown),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (showBalancedScore) {
@@ -1339,7 +1339,7 @@ private fun MetroRouteCard(
                         balancedScore?.let { score ->
                             stringResource(R.string.metro_balanced_score, (score * 100).roundToInt())
                         } ?: stringResource(R.string.metro_balanced_score_unknown),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -1348,7 +1348,7 @@ private fun MetroRouteCard(
                     Text(
                         if (walking == null) stringResource(R.string.metro_walking_unknown)
                         else stringResource(R.string.route_total_walking, walkingDistanceLabel(walking)),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
