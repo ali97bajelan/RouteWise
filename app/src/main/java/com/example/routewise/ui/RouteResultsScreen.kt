@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
@@ -19,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.example.routewise.R
 import com.example.routewise.data.MetroTimetable
 import com.example.routewise.data.TehranMetroSnapshot
@@ -94,24 +91,6 @@ internal fun RouteResultsScreen(
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
                 SuggestedRouteCard(journey, steps, snapshot, english, timetable, travelTime, holiday) { onSelect(journey) }
-            }
-        } else if (selected != null) {
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
-                    RouteWiseFilterChip(selected = page == RoutePage.STEPS, onClick = { onPage(RoutePage.STEPS) }, label = { Text(stringResource(R.string.results_steps)) })
-                    RouteWiseFilterChip(selected = page == RoutePage.MAP, onClick = { onPage(RoutePage.MAP) }, label = { Text(stringResource(R.string.results_map)) })
-                }
-            }
-            if (page == RoutePage.MAP) item {
-                JourneyRouteMap(origin, destination, stations, selected.accessRoute, selected.egressRoute, Modifier.fillMaxWidth().height(420.dp))
-            }
-            item {
-                MetroRouteCard(index = journeys.indexOf(selected) + 1, journey = selected, showBalancedScore = false, balancedScore = null,
-                    snapshot = snapshot, english = english, timetable = timetable, travelTime = travelTime, holiday = holiday,
-                    selected = false, onSelect = null)
-            }
-            item {
-                SaveJourneyAction(onSave = onSave, saving = saving, message = saveMessage)
             }
         }
     }
