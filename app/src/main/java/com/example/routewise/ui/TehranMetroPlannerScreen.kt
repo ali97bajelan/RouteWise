@@ -381,16 +381,6 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             selectedStationName = destinationStationId?.let(snapshot.stations::get)?.let { stationName(it, english) },
                             endpointLabel = stringResource(R.string.metro_destination),
                         )
-                        Text(
-                            stringResource(R.string.map_picker_route_disclosure),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            stringResource(R.string.walking_routes_disclosure),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                         Text(stringResource(R.string.timetable_departure), style = MaterialTheme.typography.titleMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = {
