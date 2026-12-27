@@ -55,6 +55,7 @@ private val LightColors = lightColorScheme(
 )
 private val Space = FontFamily(Font(R.font.space_grotesk))
 private val Inter = FontFamily(Font(R.font.inter))
+private val Mono = FontFamily(Font(R.font.ibm_plex_mono))
 private val MaterialTypography = Typography()
 private val AppTypography = Typography(
     displayLarge = MaterialTypography.displayLarge.copy(fontFamily = Space),
@@ -97,3 +98,12 @@ internal object RouteWiseWarningColors {
     val onContainer = Color(0xFFFDE68A)
     val border = Color(0xFFF59E0B)
 }
+
+internal val RouteWiseMonoSmall = TextStyle(
+    fontFamily = Mono,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    letterSpacing = 0.1.sp,
+    fontFeatureSettings = "tnum",
+)

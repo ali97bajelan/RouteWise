@@ -951,7 +951,7 @@ private fun JourneyDetailsScreen(
                     when (step) {
                         is MetroRouteStep.Ride -> {
                             val line = snapshot.lines.getValue(step.pattern.lineId)
-                            JourneyTimelineItem(line.code, metroLineColor(line), true) {
+                            JourneyTimelineItem(line.code, metroLineColor(line), true, lineBadge = true) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.detail_ride_toward, line.code, stationName(snapshot.stations.getValue(step.stationIds.last()), english)), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                                     Text(stringResource(R.string.detail_stops, step.stationIds.size - 1), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -989,12 +989,12 @@ private fun JourneyDetailsScreen(
 }
 
 @Composable
-private fun JourneyTimelineItem(badge: String, accent: Color, connected: Boolean, transfer: Boolean = false, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+private fun JourneyTimelineItem(badge: String, accent: Color, connected: Boolean, transfer: Boolean = false, lineBadge: Boolean = false, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.width(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(32.dp).background(accent, CircleShape), contentAlignment = Alignment.Center) {
-                Text(badge, style = MaterialTheme.typography.labelSmall, color = routeWiseOnAccent(accent))
+                Text(badge, style = if (lineBadge) RouteWiseMonoSmall else MaterialTheme.typography.labelSmall, color = routeWiseOnAccent(accent))
             }
             if (connected) Box(Modifier.padding(top = 4.dp).width(3.dp).height(48.dp).background(accent))
         }
@@ -1452,7 +1452,7 @@ private fun WalkingLegChip(route: WalkingRoute, accentColor: Color) {
 private fun RouteLineChip(line: TehranMetroLine) {
     val lineColor = metroLineColor(line)
     Surface(
-        shape = MaterialTheme.shapes.extraSmall,
+        shape = CircleShape,
         color = lineColor.copy(alpha = 0.14f),
         border = BorderStroke(1.dp, lineColor.copy(alpha = 0.55f)),
     ) {
