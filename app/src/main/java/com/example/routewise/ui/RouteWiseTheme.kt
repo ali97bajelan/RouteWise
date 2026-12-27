@@ -55,7 +55,12 @@ private val LightColors = lightColorScheme(
 )
 private val Space = FontFamily(Font(R.font.space_grotesk))
 private val Inter = FontFamily(Font(R.font.inter))
+private val MaterialTypography = Typography()
 private val AppTypography = Typography(
+    displayLarge = MaterialTypography.displayLarge.copy(fontFamily = Space),
+    displayMedium = MaterialTypography.displayMedium.copy(fontFamily = Space),
+    displaySmall = MaterialTypography.displaySmall.copy(fontFamily = Space),
+    headlineLarge = TextStyle(fontFamily = Space, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.5).sp),
     headlineMedium = TextStyle(fontFamily = Space, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.3).sp),
     headlineSmall = TextStyle(fontFamily = Space, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.2).sp),
     titleLarge = TextStyle(fontFamily = Space, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = (-0.1).sp),
@@ -65,6 +70,7 @@ private val AppTypography = Typography(
     bodyMedium = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
     bodySmall = TextStyle(fontFamily = Inter, fontSize = 12.sp, lineHeight = 16.sp, fontFeatureSettings = "tnum"),
     labelLarge = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "tnum"),
+    labelMedium = MaterialTypography.labelMedium.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
     labelSmall = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.1.sp, fontFeatureSettings = "tnum"),
 )
 private val AppShapes = Shapes(
