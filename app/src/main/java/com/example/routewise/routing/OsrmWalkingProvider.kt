@@ -168,3 +168,25 @@ class OsrmWalkingProvider(
         const val MAX_ENDPOINT_SNAP_GAP_METERS = 75.0
     }
 }
+
+/** Screen-scoped cache. Exact, ordered coordinates preserve entrance choice and direction. */
+internal class CachedWalkingProvider(
+    private val delegate: WalkingProvider,
+    private val clock: ProviderClock = SystemProviderClock,
+) : WalkingProvider by delegate {
+    private data class Entry(val expiresAt: Long, val result: WalkingRouteResult.Success)
+    private val cache = LinkedHashMap<Pair<Coordinate, Coordinate>, Entry>(32, 0.75f, true)
+    private val mutex = Mutex()
+
+    override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult = mutex.withLock {
+        val key = source to target
+        cache.entries.removeAll { it.value.expiresAt <= clock.nowMillis() }
+        cache[key]?.let { return@withLock it.result }
+        val result = delegate.route(source, target)
+        if (result is WalkingRouteResult.Success) {
+            cache[key] = Entry(clock.nowMillis() + 15 * 60_000L, result)
+            if (cache.size > 32) cache.remove(cache.keys.first())
+        }
+        result
+    }
+}

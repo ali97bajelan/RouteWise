@@ -1,5 +1,8 @@
 package com.example.routewise.routing
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -34,6 +37,9 @@ internal data class LocationJourneyPlan(
     val connectedOrigins: Int,
     val connectedDestinations: Int,
     val hasReducedShortlist: Boolean,
+    val updating: Boolean = false,
+    // Keep an open itinerary current even if it drops out of the top ten.
+    val allJourneys: List<LocationJourney> = journeys,
 ) {
     val hasUnconnectedCandidates: Boolean
         get() = connectedOrigins < originCandidates || connectedDestinations < destinationCandidates
@@ -116,66 +122,104 @@ internal class LocationJourneyPlanner(
         stations: List<CandidateStation>,
         originStationId: String? = null,
         destinationStationId: String? = null,
-    ): LocationJourneyPlan {
+        onProgress: suspend (LocationJourneyPlan) -> Unit = {},
+    ): LocationJourneyPlan = coroutineScope {
         val origins = originStationId?.let { id -> stations.filter { it.id == id } }
             ?: selector.shortlist(origin, stations)
         val destinations = destinationStationId?.let { id -> stations.filter { it.id == id } }
             ?: selector.shortlist(destination, stations)
-        val pairs = buildList {
-            for (from in origins) for (to in destinations) {
-                currentCoroutineContext().ensureActive()
-                if (from.id != to.id) {
-                    val pair = StationPair(from.id, to.id)
-                    // Every path in this pair shares its walking legs, so only its best paths can reach the overall limit.
-                    add(PairEvaluation(pair, metroRoute(pair.originId, pair.destinationId, LOCATION_ROUTE_LIMIT)))
+        val candidates = origins.flatMap { from ->
+            destinations.filter { it.id != from.id }.map { to -> StationPair(from.id, to.id) }
+        }
+        suspend fun evaluate(pair: StationPair): PairEvaluation {
+            currentCoroutineContext().ensureActive()
+            return PairEvaluation(pair, metroRoute(pair.originId, pair.destinationId, LOCATION_ROUTE_LIMIT))
+        }
+
+        val pairs = mutableListOf<PairEvaluation>()
+        val access = mutableMapOf<String, WalkingRouteResult?>()
+        val egress = mutableMapOf<String, WalkingRouteResult?>()
+        suspend fun snapshot(updating: Boolean): LocationJourneyPlan {
+            val connected = pairs.filter { it.result.paths.isNotEmpty() }
+            val journeys = connected.filter { (pair) ->
+                pair == connected.first().pair ||
+                    (pair.originId in access && pair.destinationId in egress)
+            }.flatMap { (pair, result) ->
+                result.paths.map { path -> LocationJourney(pair, path, access[pair.originId], egress[pair.destinationId]) }
+            }.distinctBy { journey ->
+                journey.pair to journey.metro.edges.map { edge ->
+                    ItinerarySegment(edge is MetroEdge.Transfer, edge.from, edge.to)
+                }
+            }.sortedWith(compareBy<LocationJourney>(
+                { it.rankingSeconds == null },
+                { it.rankingSeconds ?: it.metroSeconds },
+                { it.walkingSeconds ?: Double.POSITIVE_INFINITY },
+                { it.walkingMeters ?: Double.POSITIVE_INFINITY },
+                { it.metro.transfers },
+                { it.pair.originId },
+                { it.pair.destinationId },
+            ))
+            currentCoroutineContext().ensureActive()
+            return LocationJourneyPlan(
+                journeys = journeys.take(LOCATION_ROUTE_LIMIT),
+                allJourneys = journeys,
+                updating = updating,
+                hasTruncatedMetroSearch = pairs.any { it.result.truncated },
+                hasIncompleteWalking = (access.values + egress.values).any { it !is WalkingRouteResult.Success },
+                originCandidates = origins.size,
+                destinationCandidates = destinations.size,
+                connectedOrigins = connected.map { it.pair.originId }.distinct().size,
+                connectedDestinations = connected.map { it.pair.destinationId }.distinct().size,
+                hasReducedShortlist = (originStationId == null && origins.size < LOCATION_CANDIDATE_LIMIT) ||
+                    (destinationStationId == null && destinations.size < LOCATION_CANDIDATE_LIMIT),
+            )
+        }
+
+        suspend fun resolve(station: CandidateStation, boarding: Boolean) {
+            val legs = if (boarding) access else egress
+            if (station.id in legs) return
+            val endpoint = if (boarding) origin else destination
+            val explicitId = if (boarding) originStationId else destinationStationId
+            legs[station.id] = if (station.id == explicitId) {
+                atStation(station.coordinate)
+            } else {
+                station.nearestEntrance(endpoint)?.let {
+                    if (boarding) walk(endpoint, it.coordinate) else walk(it.coordinate, endpoint)
                 }
             }
         }
-        val connected = pairs.filter { it.result.paths.isNotEmpty() }
-        val boardingIds = connected.mapTo(hashSetOf()) { it.pair.originId }
-        val alightingIds = connected.mapTo(hashSetOf()) { it.pair.destinationId }
-        val access = origins.filter { it.id in boardingIds }.associate { station ->
-            station.id to if (station.id == originStationId) {
-                atStation(station.coordinate)
-            } else {
-                station.nearestEntrance(origin)?.let { walk(origin, it.coordinate) }
-            }
-        }
-        val egress = destinations.filter { it.id in alightingIds }.associate { station ->
-            station.id to if (station.id == destinationStationId) {
-                atStation(station.coordinate)
-            } else {
-                station.nearestEntrance(destination)?.let { walk(it.coordinate, destination) }
-            }
-        }
 
-        val journeys = connected.flatMap { (pair, result) ->
-            result.paths.map { path -> LocationJourney(pair, path, access.getValue(pair.originId), egress.getValue(pair.destinationId)) }
-        }.distinctBy { journey ->
-            journey.pair to journey.metro.edges.map { edge ->
-                ItinerarySegment(edge is MetroEdge.Transfer, edge.from, edge.to)
+        // Skip identical or disconnected stations before publishing the first usable pair.
+        for (pair in candidates) {
+            val evaluation = evaluate(pair)
+            pairs += evaluation
+            if (evaluation.result.paths.isNotEmpty()) break
+        }
+        val first = pairs.lastOrNull { it.result.paths.isNotEmpty() }?.pair
+            ?: return@coroutineScope snapshot(false)
+        val remaining = candidates.drop(pairs.size)
+        val metro = async(Dispatchers.Default) { remaining.map { evaluate(it) } }
+        onProgress(snapshot(true))
+        resolve(origins.first { it.id == first.originId }, boarding = true)
+        onProgress(snapshot(true))
+        resolve(destinations.first { it.id == first.destinationId }, boarding = false)
+        onProgress(snapshot(true))
+        pairs += metro.await()
+
+        val connected = pairs.filter { it.result.paths.isNotEmpty() }
+        val starts = origins.filter { station -> connected.any { it.pair.originId == station.id } && station.id !in access }
+        val ends = destinations.filter { station -> connected.any { it.pair.destinationId == station.id } && station.id !in egress }
+        for (index in 0 until maxOf(starts.size, ends.size)) {
+            starts.getOrNull(index)?.let {
+                resolve(it, boarding = true)
+                onProgress(snapshot(true))
             }
-        }.sortedWith(compareBy<LocationJourney>(
-            { it.rankingSeconds == null },
-            { it.rankingSeconds ?: it.metroSeconds },
-            { it.walkingSeconds ?: Double.POSITIVE_INFINITY },
-            { it.walkingMeters ?: Double.POSITIVE_INFINITY },
-            { it.metro.transfers },
-            { it.pair.originId },
-            { it.pair.destinationId },
-        )).take(LOCATION_ROUTE_LIMIT)
-        currentCoroutineContext().ensureActive()
-        return LocationJourneyPlan(
-            journeys = journeys,
-            hasTruncatedMetroSearch = pairs.any { it.result.truncated },
-            hasIncompleteWalking = (access.values + egress.values).any { it !is WalkingRouteResult.Success },
-            originCandidates = origins.size,
-            destinationCandidates = destinations.size,
-            connectedOrigins = boardingIds.size,
-            connectedDestinations = alightingIds.size,
-            hasReducedShortlist = (originStationId == null && origins.size < LOCATION_CANDIDATE_LIMIT) ||
-                (destinationStationId == null && destinations.size < LOCATION_CANDIDATE_LIMIT),
-        )
+            ends.getOrNull(index)?.let {
+                resolve(it, boarding = false)
+                onProgress(snapshot(true))
+            }
+        }
+        snapshot(false)
     }
 
     private fun atStation(coordinate: Coordinate): WalkingRouteResult =

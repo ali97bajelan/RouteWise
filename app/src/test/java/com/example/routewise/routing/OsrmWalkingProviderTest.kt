@@ -30,6 +30,25 @@ class OsrmWalkingProviderTest {
         }
     }
 
+    @Test fun cachesOnlySuccessfulExactDirectionalLegsForFifteenMinutes() = runBlocking {
+        val clock = FakeClock()
+        var status = 503
+        val transport = FakeTransport { WalkingHttpResponse(status, emptyMap(), valid) }
+        val provider = CachedWalkingProvider(OsrmWalkingProvider(transport, clock), clock)
+        assertTrue(provider.route(source, target) is WalkingRouteResult.Failure)
+        status = 200
+        val success = provider.route(source, target)
+        assertTrue(success is WalkingRouteResult.Success)
+        assertEquals(success, provider.route(source, target))
+        assertEquals(2, transport.requests.size)
+        provider.route(target, source)
+        provider.route(source, target.copy(longitude = 51.001001))
+        assertEquals(4, transport.requests.size)
+        clock.now += 15 * 60_000L
+        provider.route(source, target)
+        assertEquals(5, transport.requests.size)
+    }
+
     @Test fun parsesDirectionalGeometryAndPacesRequests() = runBlocking {
         val clock = FakeClock()
         val transport = FakeTransport { WalkingHttpResponse(200, emptyMap(), valid) }

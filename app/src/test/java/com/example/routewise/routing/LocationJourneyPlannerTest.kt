@@ -5,6 +5,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -17,10 +18,13 @@ class LocationJourneyPlannerTest {
         val destination = Coordinate(35.0, 51.2)
         val starts = (1..4).map { station("start$it", origin.copy(longitude = origin.longitude + it * 0.001)) }
         val ends = (1..4).map { station("end$it", destination.copy(longitude = destination.longitude - it * 0.001)) }
+        val metroFinished = CompletableDeferred<Unit>()
         val requests = mutableListOf<Pair<Coordinate, Coordinate>>()
         val walkingProvider = object : WalkingProvider {
             override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
                 requests += source to target
+                // Remaining metro work must not depend on the first walking response.
+                withTimeout(5_000) { metroFinished.await() }
                 if (target == starts[2].coordinate) return WalkingRouteResult.Failure(WalkingError.TimedOut)
                 val distance = when (target) {
                     starts[0].coordinate -> 100.0
@@ -44,6 +48,7 @@ class LocationJourneyPlannerTest {
         val planner = LocationJourneyPlanner(walkingProvider) { from, to, _ ->
             val pair = StationPair(from, to)
             metroRequests += pair
+            if (metroRequests.size == 9) metroFinished.complete(Unit)
             val paths = when (pair) {
                 StationPair("start2", "end1") -> listOf(path(from, to, 1), path(from, to, 3))
                 StationPair("start1", "end3") -> emptyList()
@@ -52,10 +57,21 @@ class LocationJourneyPlannerTest {
             MetroRouter.Result(paths, truncated = pair == StationPair("start3", "end3"))
         }
 
-        val result = planner.plan(origin, destination, (starts + ends).reversed())
+        val updates = mutableListOf<LocationJourneyPlan>()
+        val result = planner.plan(origin, destination, (starts + ends).reversed()) {
+            if (updates.isEmpty()) assertTrue(requests.isEmpty())
+            updates += it
+        }
+        assertTrue(updates.all { it.updating })
+        assertTrue(!result.updating)
+        assertEquals(StationPair("start1", "end1"), updates.first().journeys.single().pair)
+        assertNull(updates.first().journeys.single().walkingSeconds)
+        assertEquals(120.0, updates[1].journeys.single().accessRoute!!.leg.durationSeconds, 0.0)
+        assertEquals(listOf(1, 1, 1, 2, 4, 6, 8), updates.map { plan -> plan.journeys.map { it.pair }.distinct().size })
+        assertEquals(result.journeys, updates.last().journeys)
 
         assertEquals(starts.take(3).flatMap { from -> ends.take(3).map { to -> StationPair(from.id, to.id) } }, metroRequests)
-        assertEquals(starts.take(3).map { origin to it.coordinate } + ends.take(3).map { it.coordinate to destination }, requests)
+        assertEquals((0..2).flatMap { listOf(origin to starts[it].coordinate, ends[it].coordinate to destination) }, requests)
         assertEquals(9, result.journeys.size)
         assertEquals(
             listOf(400.0, 500.0, 520.0, 540.0, 580.0, 760.0, null, null, null),
@@ -123,7 +139,7 @@ class LocationJourneyPlannerTest {
             result.journeys.map { it.pair }.toSet(),
         )
         assertEquals(
-            listOf(origin to startEntrance, origin to otherEntrance, endEntrance to destination, otherEntrance to destination),
+            listOf(origin to startEntrance, otherEntrance to destination, origin to otherEntrance, endEntrance to destination),
             requests,
         )
         assertTrue(result.journeys.all { it.walkingMeters == 200.0 })
@@ -262,10 +278,14 @@ class LocationJourneyPlannerTest {
             MetroRouter.Result((1..limit).map { path(from, to, it) }, truncated = false)
         }
 
+        val updates = mutableListOf<LocationJourneyPlan>()
         val result = planner.plan(
             origin, destination, listOf(CandidateStation("from", origin), CandidateStation("to", destination)),
-        )
+        ) { updates += it }
 
+        val opened = updates.first().journeys.last().metro
+        assertTrue(result.journeys.none { it.metro == opened })
+        assertTrue(result.allJourneys.any { it.metro == opened })
         assertEquals(listOf(1, 1, 2, 2, 3, 3, 4, 4, 5, 5), result.journeys.map { it.metroStops })
     }
 

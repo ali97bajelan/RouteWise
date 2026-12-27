@@ -257,4 +257,8 @@
     <string name="results_walk_leg">Walk %1$s · %2$d min</string>
     <string name="results_transfer_at">Transfer at %1$s</string>
     <string name="results_walk_minutes">%1$d min</string>
+    <string name="detail_ride_toward">Line %1$s toward %2$s</string>
+    <string name="detail_stops">%1$d stops</string>
+    <string name="metro_refining">Checking walking times and comparing routes…</string>
+    <string name="metro_top_choice">Top route for this sort order</string>
 </resources>

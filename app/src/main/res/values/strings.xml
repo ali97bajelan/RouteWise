@@ -257,4 +257,8 @@
     <string name="results_walk_leg">پیاده %1$s · %2$d دقیقه</string>
     <string name="results_transfer_at">تعویض در %1$s</string>
     <string name="results_walk_minutes">%1$d دقیقه</string>
+    <string name="detail_ride_toward">خط %1$s به سمت %2$s</string>
+    <string name="detail_stops">%1$d توقف</string>
+    <string name="metro_refining">در حال بررسی زمان پیاده‌روی و مقایسهٔ مسیرها…</string>
+    <string name="metro_top_choice">مسیر اول بر اساس ترتیب انتخابی</string>
 </resources>
