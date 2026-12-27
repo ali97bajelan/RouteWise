@@ -142,7 +142,7 @@ internal fun JourneyRouteMap(
         MapZoomControls(mapState, Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(8.dp))
 
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(RouteWiseSpacing.md),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (origin != null && accessRoute == null) {

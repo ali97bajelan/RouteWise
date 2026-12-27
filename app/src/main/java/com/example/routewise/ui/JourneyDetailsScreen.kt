@@ -142,7 +142,7 @@ private fun JourneyTimelineItem(badge: String, accent: Color, connected: Boolean
             if (connected) Box(Modifier.padding(top = RouteWiseSpacing.xs).width(3.dp).height(48.dp).background(accent))
         }
         Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.medium, color = if (transfer) colors.surfaceContainer else colors.surfaceContainerLow, border = BorderStroke(1.dp, if (transfer) colors.primary else colors.outlineVariant)) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
+            Column(Modifier.padding(RouteWiseSpacing.md), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
         }
     }
 }

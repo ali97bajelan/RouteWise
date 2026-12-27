@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -20,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -32,9 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -46,35 +41,6 @@ internal fun RouteWiseCard(modifier: Modifier = Modifier, content: @Composable (
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         content = content,
     )
-}
-
-@Composable
-internal fun RouteWiseWarningNotice(message: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
-        color = RouteWiseWarningColors.container,
-        border = BorderStroke(1.dp, RouteWiseWarningColors.border),
-    ) {
-        Text(
-            text = message,
-            modifier = Modifier.fillMaxWidth().padding(RouteWiseSpacing.lg),
-            color = RouteWiseWarningColors.onContainer,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
-internal fun RouteWiseWarningBadge(message: String, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier, shape = MaterialTheme.shapes.extraSmall, color = RouteWiseWarningColors.container) {
-        Text(
-            text = message,
-            modifier = Modifier.padding(horizontal = RouteWiseSpacing.sm, vertical = RouteWiseSpacing.xs),
-            color = RouteWiseWarningColors.onContainer,
-            style = MaterialTheme.typography.labelSmall,
-        )
-    }
 }
 
 @Composable
@@ -180,16 +146,6 @@ internal fun RouteWiseListHeader(
 }
 
 @Composable
-internal fun RouteWiseErrorText(message: String, modifier: Modifier = Modifier) {
-    Text(
-        text = message,
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.error,
-    )
-}
-
-@Composable
 internal fun RouteWiseTextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -205,16 +161,6 @@ internal fun RouteWiseTextButton(
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
         contentPadding = contentPadding,
         content = content,
-    )
-}
-
-@Composable
-internal fun RouteWiseStatusText(message: String, modifier: Modifier = Modifier) {
-    Text(
-        text = message,
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -238,22 +184,5 @@ internal fun RouteWiseDialogHeader(title: String, dismissLabel: String, onDismis
     ) {
         Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
         RouteWiseTextButton(onClick = onDismiss) { Text(dismissLabel) }
-    }
-}
-
-@Composable
-internal fun RouteWiseProgress(
-    message: String,
-    modifier: Modifier = Modifier,
-    action: @Composable RowScope.() -> Unit = {},
-) {
-    Row(
-        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CircularProgressIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.secondary, strokeWidth = 2.dp)
-        Text(message, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        action()
     }
 }

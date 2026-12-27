@@ -31,6 +31,15 @@ Recent work established shared theme tokens, controls, feedback, route component
 - [ ] **Review typography coverage.** Check the use of IBM Plex Mono for standalone line identifiers and numeric treatments, while preserving legibility and font fallback for Persian text. Verify tabular numerals where supported; do not force a Latin-only font onto localized station names.
 - [ ] **Review map-specific shared setup.** [RouteWiseMapView.kt](../app/src/main/java/com/example/routewise/ui/RouteWiseMapView.kt) centralizes MapLibre initialization, HTTP configuration, and lifecycle handling. Verify lifecycle transitions, disposal, simultaneous map views, configuration changes, and theme updates before changing the implementation. Review global HTTP-client ownership and map error/loading feedback without changing provider behavior or attribution.
 
+## Static review update (2026-12-28)
+
+- Shared feedback now lives in `RouteWiseFeedback.kt`; its APIs and semantics are unchanged. The documented input/button radius now agrees with the existing 14 dp token, and two 12 dp paddings use the matching spacing token.
+- Route ordering chips expose Material selected state and a 48 dp minimum height. Detailed route cards use radio selection semantics; suggested cards are independently clickable. Their different content and interactions remain separate pending visual and TalkBack comparison.
+- Timetable gaps and unknown walks remain explicitly labeled; incomplete-search notices use warning surfaces, while saved-route failures use error text. The saved-route limit uses a warning badge without a live region, so its announcement should be checked on a device before changing semantics.
+- The shared map view configures a global HTTP client when each view is created and handles lifecycle events and disposal. Simultaneous views, lifecycle transitions, theme changes, and loading/failure feedback still require runtime verification before changing ownership.
+- The planner, top-level navigation, route-page fallbacks, responsive layouts, contrast, typography, focus and announcements remain open. Static inspection cannot establish the required behavior, rendered contrast, or accessibility results. In particular, task-board P0-1 and P0-2 remain prerequisites for planner state changes.
+- No app, Gradle tests, lint, build, emulator, or device checks were run in this review. All backlog checkboxes remain open until their full acceptance criteria are met.
+
 ## Completion criteria for each future refactor
 
 1. State the behavior being preserved and the specific inconsistency or duplication being addressed.

@@ -191,7 +191,7 @@ RouteWise uses **crisp tonal surface layering** without heavy drop shadows in bo
 
 ## Shapes
 
-Geometry is crisp, instrument-grade, and tactile. Cards use `16px` (`md`) or `20px` (`lg`) corners, primary action buttons and inputs use `12px` (`DEFAULT`) corners, and transit line badges and filter chips use `9999px` (`full`) pills.
+Geometry is crisp, instrument-grade, and tactile. Cards use `16px` (`md`) or `20px` (`lg`) corners, primary action buttons and inputs use `14px` (`DEFAULT`) corners, and transit line badges and filter chips use `9999px` (`full`) pills.
 
 ```yaml
 rounded:
@@ -249,8 +249,9 @@ minimum touch target. Apply `RouteWiseTheme` at the app root and use its Materia
 roles instead of introducing screen-specific copies of these tokens.
 
 `RouteWiseComponents.kt` provides shared cards, primary and secondary buttons,
-filter chips, search fields, warning and error feedback, status and progress
-messages, map overlays, list screens, and picker dialog surfaces and headers.
+filter chips, search fields, map overlays, list screens, and picker dialog surfaces
+and headers. `RouteWiseFeedback.kt` provides warning and error feedback and
+status and progress messages.
 Use these components when their behavior fits; keep genuinely different
 interaction states and content explicit. Primary buttons use the primary color;
 secondary text actions use the secondary color. Status and error messages use
