@@ -1,19 +1,12 @@
 package com.example.routewise.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -75,81 +67,75 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
         directory?.let { searchDirectory(it.stations, query) }.orEmpty()
             .filter { !favoritesOnly || it.id in favoriteIds }
     }
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
-            LazyColumn(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.directory_title), style = MaterialTheme.typography.headlineMedium)
-                        Text(stringResource(R.string.directory_description), style = MaterialTheme.typography.bodyLarge)
-                        RouteWiseWarningNotice(stringResource(R.string.directory_uncertainty))
-                        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.back_to_planner)) }
+    RouteWiseListScreen {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.directory_title), style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.directory_description), style = MaterialTheme.typography.bodyLarge)
+                RouteWiseWarningNotice(stringResource(R.string.directory_uncertainty))
+                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) { Text(stringResource(R.string.back_to_planner)) }
+            }
+        }
+        item {
+            RouteWiseSearchField(
+                value = query,
+                onValueChange = { query = it },
+                label = stringResource(R.string.directory_search),
+            )
+        }
+        item {
+            Column {
+                RouteWiseFilterChip(
+                    selected = favoritesOnly,
+                    onClick = { favoritesOnly = !favoritesOnly },
+                    enabled = favoriteState is FavoriteStationState.Ready || favoritesOnly,
+                    label = { Text(stringResource(R.string.directory_favorites_only)) },
+                    modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
+                )
+                if (favoriteState is FavoriteStationState.Unavailable || favoriteSaveFailed) {
+                    Text(stringResource(R.string.directory_favorites_error), color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        if (failed) item { Text(stringResource(R.string.directory_error), color = MaterialTheme.colorScheme.error) }
+        else if (directory == null) item { Text(stringResource(R.string.directory_loading)) }
+        else {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.directory_count, stations.size), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.directory_source_date, directory!!.snapshot), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = { uri.openUri(directory!!.licenseUrl) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                        Text(directory!!.attribution + " · ODbL")
                     }
                 }
-                item {
-                    RouteWiseSearchField(
-                        value = query,
-                        onValueChange = { query = it },
-                        label = stringResource(R.string.directory_search),
-                    )
-                }
-                item {
-                    Column {
-                        RouteWiseFilterChip(
-                            selected = favoritesOnly,
-                            onClick = { favoritesOnly = !favoritesOnly },
-                            enabled = favoriteState is FavoriteStationState.Ready || favoritesOnly,
-                            label = { Text(stringResource(R.string.directory_favorites_only)) },
-                            modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget),
-                        )
-                        if (favoriteState is FavoriteStationState.Unavailable || favoriteSaveFailed) {
-                            Text(stringResource(R.string.directory_favorites_error), color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-                if (failed) item { Text(stringResource(R.string.directory_error), color = MaterialTheme.colorScheme.error) }
-                else if (directory == null) item { Text(stringResource(R.string.directory_loading)) }
-                else {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.directory_count, stations.size), style = MaterialTheme.typography.bodyMedium)
-                            Text(stringResource(R.string.directory_source_date, directory!!.snapshot), style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = { uri.openUri(directory!!.licenseUrl) }, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
-                                Text(directory!!.attribution + " · ODbL")
+            }
+            if (stations.isEmpty() && !(favoritesOnly && favoriteState !is FavoriteStationState.Ready)) item {
+                Text(stringResource(if (favoritesOnly) R.string.directory_favorites_empty else R.string.directory_empty))
+            }
+            items(stations, key = { it.id }) { station ->
+                DirectoryStationCard(
+                    station = station,
+                    english = english,
+                    expanded = expandedId == station.id,
+                    favorite = station.id in favoriteIds,
+                    favoriteEnabled = favoriteState is FavoriteStationState.Ready && !savingFavorite,
+                    onToggleFavorite = {
+                        val nextFavorite = station.id !in favoriteIds
+                        savingFavorite = true
+                        favoriteSaveFailed = false
+                        scope.launch {
+                            try {
+                                favoriteStore.setFavorite(station.id, nextFavorite)
+                            } catch (error: IOException) {
+                                favoriteSaveFailed = true
+                            } finally {
+                                savingFavorite = false
                             }
                         }
-                    }
-                    if (stations.isEmpty() && !(favoritesOnly && favoriteState !is FavoriteStationState.Ready)) item {
-                        Text(stringResource(if (favoritesOnly) R.string.directory_favorites_empty else R.string.directory_empty))
-                    }
-                    items(stations, key = { it.id }) { station ->
-                        DirectoryStationCard(
-                            station = station,
-                            english = english,
-                            expanded = expandedId == station.id,
-                            favorite = station.id in favoriteIds,
-                            favoriteEnabled = favoriteState is FavoriteStationState.Ready && !savingFavorite,
-                            onToggleFavorite = {
-                                val nextFavorite = station.id !in favoriteIds
-                                savingFavorite = true
-                                favoriteSaveFailed = false
-                                scope.launch {
-                                    try {
-                                        favoriteStore.setFavorite(station.id, nextFavorite)
-                                    } catch (error: IOException) {
-                                        favoriteSaveFailed = true
-                                    } finally {
-                                        savingFavorite = false
-                                    }
-                                }
-                            },
-                            onToggle = { expandedId = if (expandedId == station.id) null else station.id },
-                        )
-                    }
-                }
+                    },
+                    onToggle = { expandedId = if (expandedId == station.id) null else station.id },
+                )
             }
         }
     }

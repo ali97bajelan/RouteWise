@@ -1,20 +1,13 @@
 package com.example.routewise.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,7 +19,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -54,49 +46,41 @@ internal fun SavedMetroJourneysScreen(onBack: () -> Unit) {
     var removing by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
-            LazyColumn(
-                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.saved_metro_title), style = MaterialTheme.typography.headlineMedium)
-                        Text(stringResource(R.string.saved_metro_description), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
-                            Text(stringResource(R.string.back_to_planner))
-                        }
-                        if (failed) Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
+    RouteWiseListScreen {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.saved_metro_title), style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.saved_metro_description), style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                    Text(stringResource(R.string.back_to_planner))
+                }
+                if (failed) Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
+            }
+        }
+        when (val current = state) {
+            SavedMetroJourneyState.Loading -> item { Text(stringResource(R.string.saved_metro_loading)) }
+            SavedMetroJourneyState.Unavailable -> item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { failed = false; reloadVersion++ }, enabled = !removing,
+                        modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                        Text(stringResource(R.string.saved_metro_retry))
+                    }
+                    TextButton(onClick = { confirmClear = true }, enabled = !removing,
+                        modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
+                        Text(stringResource(R.string.saved_metro_clear))
                     }
                 }
-                when (val current = state) {
-                    SavedMetroJourneyState.Loading -> item { Text(stringResource(R.string.saved_metro_loading)) }
-                    SavedMetroJourneyState.Unavailable -> item {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.saved_metro_error), color = MaterialTheme.colorScheme.error)
-                            TextButton(onClick = { failed = false; reloadVersion++ }, enabled = !removing,
-                                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
-                                Text(stringResource(R.string.saved_metro_retry))
-                            }
-                            TextButton(onClick = { confirmClear = true }, enabled = !removing,
-                                modifier = Modifier.heightIn(min = RouteWiseMinimumTouchTarget)) {
-                                Text(stringResource(R.string.saved_metro_clear))
-                            }
-                        }
-                    }
-                    is SavedMetroJourneyState.Ready -> {
-                        if (current.journeys.isEmpty()) item { Text(stringResource(R.string.saved_metro_empty)) }
-                        items(current.journeys.reversed(), key = { it.id }) { journey ->
-                            SavedMetroJourneyCard(journey, english, !removing) {
-                                removing = true
-                                failed = false
-                                scope.launch {
-                                    try { store.remove(journey.id) } catch (_: IOException) { failed = true }
-                                    finally { removing = false }
-                                }
-                            }
+            }
+            is SavedMetroJourneyState.Ready -> {
+                if (current.journeys.isEmpty()) item { Text(stringResource(R.string.saved_metro_empty)) }
+                items(current.journeys.reversed(), key = { it.id }) { journey ->
+                    SavedMetroJourneyCard(journey, english, !removing) {
+                        removing = true
+                        failed = false
+                        scope.launch {
+                            try { store.remove(journey.id) } catch (_: IOException) { failed = true }
+                            finally { removing = false }
                         }
                     }
                 }
