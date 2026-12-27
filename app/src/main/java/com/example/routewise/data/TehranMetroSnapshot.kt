@@ -185,6 +185,10 @@ object TehranMetroSnapshotReader {
         val routesById = routes.associateBy { it.requiredString("id") }
         require(routesById.size == routes.size) { "Duplicate route IDs in metro snapshot" }
         val segmentList = sourceGraph.getAsJsonArray("segments").map(JsonElement::getAsJsonObject)
+        val segmentIds = segmentList.map { it.requiredString("id") }
+        require(segmentIds.all { it.isNotBlank() } && segmentIds.toSet().size == segmentIds.size) {
+            "Missing or duplicate segment IDs in metro snapshot"
+        }
         val segmentsByRoutePair = segmentList.associateBy { segment ->
             Triple(
                 segment.requiredString("routeId"),

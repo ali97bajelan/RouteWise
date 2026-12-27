@@ -222,6 +222,31 @@ class LocationJourneyPlannerTest {
         assertEquals(listOf(unknown), orderLocationJourneys(listOf(unknown), LocationJourneyOrder.BALANCED))
     }
 
+    @Test fun walkingOrderExplainsExactTiesRatherThanRoundedMinutes() {
+        val point = Coordinate(35.0, 51.0)
+        fun walk(seconds: Double) = WalkingRouteResult.Success(
+            WalkingRoute(WalkingLeg(seconds, seconds), listOf(point, point)),
+        )
+        val pair = StationPair("from", "to")
+        val metro = path("from", "to", 1)
+        val shorter = LocationJourney(pair, metro, walk(61.0), walk(0.0))
+        val longer = LocationJourney(pair, metro, walk(119.0), walk(0.0))
+        val unknown = LocationJourney(pair, metro, null, walk(0.0))
+        val ordered = orderLocationJourneys(listOf(unknown, longer, shorter), LocationJourneyOrder.LEAST_WALKING)
+
+        // Both estimates display as two minutes, but the unrounded values differ.
+        assertEquals(listOf(shorter, longer, unknown), ordered)
+        assertEquals(LocationOrderExplanation.LEADER, explainLocationOrder(ordered, LocationJourneyOrder.LEAST_WALKING))
+        assertEquals(
+            LocationOrderExplanation.TIED_LEADER,
+            explainLocationOrder(listOf(shorter, shorter.copy(), unknown), LocationJourneyOrder.LEAST_WALKING),
+        )
+        assertEquals(
+            LocationOrderExplanation.TIED_LEADER,
+            explainLocationOrder(listOf(shorter, unknown), LocationJourneyOrder.FEWEST_TRANSFERS),
+        )
+    }
+
     @Test fun limitsTheOverallListAfterRankingAcrossStationPairs() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = origin.copy(longitude = 51.2)

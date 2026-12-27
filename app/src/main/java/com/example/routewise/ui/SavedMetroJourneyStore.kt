@@ -28,6 +28,8 @@ internal data class SavedMetroStep(
     val nextLine: String?,
     val stations: List<SavedStationName>,
 )
+internal data class SavedWalkingLeg(val seconds: Double, val meters: Double)
+internal data class SavedWalkingLegs(val access: SavedWalkingLeg?, val egress: SavedWalkingLeg?)
 internal data class SavedMetroJourney(
     val id: String,
     val savedAtMillis: Long,
@@ -38,6 +40,7 @@ internal data class SavedMetroJourney(
     val transferCount: Int,
     val walkingSeconds: Double?,
     val walkingMeters: Double?,
+    val walkingLegs: SavedWalkingLegs? = null,
 )
 private data class SavedMetroCollection(val version: Int, val journeys: List<SavedMetroJourney>)
 
@@ -66,6 +69,10 @@ internal fun snapshotMetroJourney(journey: LocationJourney, snapshot: TehranMetr
     return SavedMetroJourney(
         UUID.randomUUID().toString(), System.currentTimeMillis(), name(journey.pair.originId), name(journey.pair.destinationId),
         steps, journey.metroStops, journey.metro.transfers, journey.walkingSeconds, journey.walkingMeters,
+        SavedWalkingLegs(
+            journey.accessRoute?.leg?.let { SavedWalkingLeg(it.durationSeconds, it.distanceMeters) },
+            journey.egressRoute?.leg?.let { SavedWalkingLeg(it.durationSeconds, it.distanceMeters) },
+        ),
     )
 }
 
@@ -129,6 +136,11 @@ internal class SavedMetroJourneyStore internal constructor(private val dataStore
             require(journey.stopCount >= 0 && journey.transferCount >= 0 && journey.steps.size <= 100)
             require(journey.walkingSeconds == null || (journey.walkingSeconds.isFinite() && journey.walkingSeconds >= 0))
             require(journey.walkingMeters == null || (journey.walkingMeters.isFinite() && journey.walkingMeters >= 0))
+            journey.walkingLegs?.let { legs ->
+                listOfNotNull(legs.access, legs.egress).forEach { leg ->
+                    require(leg.seconds.isFinite() && leg.seconds >= 0 && leg.meters.isFinite() && leg.meters >= 0)
+                }
+            }
             journey.steps.forEach { step ->
                 require(step.kind in setOf("ride", "transfer") && step.line.isNotBlank() && step.line.length <= 100)
                 require(step.stations.size in 2..200 && (step.nextLine == null || step.nextLine.length <= 100))

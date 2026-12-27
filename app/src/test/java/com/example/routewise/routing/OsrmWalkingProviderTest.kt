@@ -2,6 +2,9 @@ package com.example.routewise.routing
 
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,6 +44,30 @@ class OsrmWalkingProviderTest {
         provider.route(source, target)
         assertEquals(listOf(1_000L), clock.sleeps)
         assertEquals(WalkingMatrixResult.Failure(WalkingError.Unsupported), provider.matrix(listOf(source), listOf(target)))
+    }
+
+    @Test fun cancellingQueuedRequestKeepsTheNextRequestSerializedAndPaced() = runBlocking {
+        val clock = FakeClock()
+        val releaseFirst = CompletableDeferred<Unit>()
+        var calls = 0
+        val transport = FakeTransport {
+            calls++
+            if (calls == 1) releaseFirst.await()
+            WalkingHttpResponse(200, emptyMap(), valid)
+        }
+        val provider = OsrmWalkingProvider(transport, clock)
+        val first = async(start = CoroutineStart.UNDISPATCHED) { provider.route(source, target) }
+        val queued = async(start = CoroutineStart.UNDISPATCHED) { provider.route(source, target) }
+
+        assertEquals(1, transport.requests.size)
+        queued.cancel()
+        queued.join()
+        assertTrue(queued.isCancelled)
+        releaseFirst.complete(Unit)
+        assertTrue(first.await() is WalkingRouteResult.Success)
+        assertTrue(provider.route(source, target) is WalkingRouteResult.Success)
+        assertEquals(2, transport.requests.size)
+        assertEquals(listOf(1_000L), clock.sleeps)
     }
 
     @Test fun distinguishesNoRouteAndProviderFailures() = runBlocking {

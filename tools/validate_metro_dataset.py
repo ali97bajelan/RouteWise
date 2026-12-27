@@ -2,6 +2,7 @@
 """Validate staging JSON only; this is not an operational-data approval."""
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -23,9 +24,17 @@ def _invalid_constant(value):
     raise ValueError(f"Non-finite JSON number: {value}")
 
 
+def _finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError(f"Non-finite JSON number: {value}")
+    return number
+
+
 def load_json(path):
     with open(path, encoding="utf-8") as file:
-        return json.load(file, object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
+        return json.load(file, object_pairs_hook=_unique_object, parse_constant=_invalid_constant,
+                         parse_float=_finite_float)
 
 
 def _time_value(value):
@@ -114,6 +123,8 @@ def connectivity_report(data):
     states = {(station, pattern["id"]) for pattern in data["patterns"]
               for station in pattern["orderedStationIds"]}
     neighbours = {state: set() for state in states}
+    outgoing = {state: set() for state in states}
+    incoming = {state: set() for state in states}
     rides = {(ride["patternId"], ride["fromStationId"], ride["toStationId"])
              for ride in data["rides"]}
     transfers = {(transfer["from"]["stationId"], transfer["from"]["patternId"],
@@ -123,6 +134,8 @@ def connectivity_report(data):
     def connect(left, right):
         neighbours[left].add(right)
         neighbours[right].add(left)
+        outgoing[left].add(right)
+        incoming[right].add(left)
 
     for pattern, source, target in rides:
         connect((source, pattern), (target, pattern))
@@ -146,6 +159,42 @@ def connectivity_report(data):
         components.append([{"stationId": station, "patternId": pattern}
                            for station, pattern in sorted(component)])
 
+    # Iterative Kosaraju traversal avoids recursion limits on large networks.
+    visited = set()
+    finish_order = []
+    for start in sorted(states):
+        if start in visited:
+            continue
+        visited.add(start)
+        stack = [(start, iter(sorted(outgoing[start])))]
+        while stack:
+            state, successors = stack[-1]
+            successor = next(successors, None)
+            if successor is None:
+                finish_order.append(state)
+                stack.pop()
+            elif successor not in visited:
+                visited.add(successor)
+                stack.append((successor, iter(sorted(outgoing[successor]))))
+
+    visited.clear()
+    directed_components = []
+    for start in reversed(finish_order):
+        if start in visited:
+            continue
+        visited.add(start)
+        stack = [start]
+        component = []
+        while stack:
+            state = stack.pop()
+            component.append(state)
+            for predecessor in sorted(incoming[state]):
+                if predecessor not in visited:
+                    visited.add(predecessor)
+                    stack.append(predecessor)
+        directed_components.append(sorted(component))
+    directed_components.sort()
+
     missing_rides = sorted(
         (pattern["id"], source, target)
         for pattern in data["patterns"]
@@ -164,6 +213,9 @@ def connectivity_report(data):
     return {
         "datasetVersion": data["metadata"]["datasetVersion"],
         "weakComponents": components,
+        "strongComponents": [[{"stationId": station, "patternId": pattern}
+                              for station, pattern in component]
+                             for component in directed_components],
         "stationsWithoutPattern": sorted({station["id"] for station in data["stations"]} - set(patterns_by_station)),
         "missingRideRecords": [{"patternId": pattern, "fromStationId": source, "toStationId": target}
                                for pattern, source, target in missing_rides],

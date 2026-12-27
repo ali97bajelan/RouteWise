@@ -156,6 +156,9 @@ private fun SavedMetroJourneyCard(journey: SavedMetroJourney, english: Boolean, 
             journey.walkingMeters?.let {
                 Text(stringResource(R.string.saved_metro_walking_distance, it.roundToInt()), style = MaterialTheme.typography.bodyMedium)
             }
+            journey.walkingLegs?.let { legs ->
+                SavedWalkingLegSummary(stringResource(R.string.walking_access_title, journey.origin.display(english)), legs.access)
+            }
             journey.steps.forEach { step ->
                 if (step.kind == "ride") {
                     Text(stringResource(R.string.metro_ride_step, step.line), style = MaterialTheme.typography.labelLarge)
@@ -169,6 +172,9 @@ private fun SavedMetroJourneyCard(journey: SavedMetroJourney, english: Boolean, 
                         style = MaterialTheme.typography.bodyMedium)
                 }
             }
+            journey.walkingLegs?.let { legs ->
+                SavedWalkingLegSummary(stringResource(R.string.walking_egress_title, journey.destination.display(english)), legs.egress)
+            }
             val removeDescription = stringResource(R.string.saved_metro_remove_description,
                 journey.origin.display(english), journey.destination.display(english))
             TextButton(onClick = onRemove, enabled = enabled,
@@ -176,5 +182,18 @@ private fun SavedMetroJourneyCard(journey: SavedMetroJourney, english: Boolean, 
                 Text(stringResource(R.string.saved_metro_remove))
             }
         }
+    }
+}
+
+@Composable
+private fun SavedWalkingLegSummary(label: String, leg: SavedWalkingLeg?) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        Text(
+            leg?.let { stringResource(R.string.walking_route_measure, ceil(it.seconds / 60).toInt(), it.meters.roundToInt()) }
+                ?: stringResource(R.string.saved_metro_walking_leg_unknown),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

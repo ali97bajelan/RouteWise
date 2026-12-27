@@ -60,6 +60,10 @@ class SavedMetroJourneyStoreTest {
         assertEquals(listOf("a", "b"), saved.steps.single().stations.map { it.id })
         assertEquals(120.0, saved.walkingSeconds!!, 0.0)
         assertEquals(200.0, saved.walkingMeters!!, 0.0)
+        assertEquals(SavedWalkingLegs(SavedWalkingLeg(60.0, 100.0), SavedWalkingLeg(60.0, 100.0)), saved.walkingLegs)
+        val partial = snapshotMetroJourney(LocationJourney(StationPair("a", "b"), MetroPath(listOf(edge)), walk, null), snapshot)
+        assertEquals(SavedWalkingLegs(SavedWalkingLeg(60.0, 100.0), null), partial.walkingLegs)
+        assertEquals(null, partial.walkingSeconds)
         assertTrue(!Gson().toJson(saved).contains("35.1234567"))
         assertTrue(!Gson().toJson(saved).contains("51.1234567"))
     }
@@ -71,8 +75,10 @@ class SavedMetroJourneyStoreTest {
             scope = CoroutineScope(Dispatchers.IO + firstJob), produceFile = { file },
         ))
         firstStore.save(journey("first"))
-        firstStore.save(journey("second"))
-        assertEquals(SavedMetroJourneyState.Ready(listOf(journey("first"), journey("second"))), firstStore.state.first())
+        val partial = journey("second").copy(walkingSeconds = null, walkingMeters = null,
+            walkingLegs = SavedWalkingLegs(SavedWalkingLeg(60.0, 100.0), null))
+        firstStore.save(partial)
+        assertEquals(SavedMetroJourneyState.Ready(listOf(journey("first"), partial)), firstStore.state.first())
         firstJob.cancelAndJoin()
 
         val secondJob = Job()
@@ -80,9 +86,9 @@ class SavedMetroJourneyStoreTest {
             val reopened = SavedMetroJourneyStore(PreferenceDataStoreFactory.create(
                 scope = CoroutineScope(Dispatchers.IO + secondJob), produceFile = { file },
             ))
-            assertEquals(SavedMetroJourneyState.Ready(listOf(journey("first"), journey("second"))), reopened.state.first())
+            assertEquals(SavedMetroJourneyState.Ready(listOf(journey("first"), partial)), reopened.state.first())
             reopened.remove("first")
-            assertEquals(SavedMetroJourneyState.Ready(listOf(journey("second"))), reopened.state.first())
+            assertEquals(SavedMetroJourneyState.Ready(listOf(partial)), reopened.state.first())
         } finally {
             secondJob.cancelAndJoin()
         }

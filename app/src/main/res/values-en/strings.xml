@@ -51,8 +51,9 @@
     <string name="directory_uncertainty">The route planner uses matched entrance coordinates from OpenStreetMap. Mapped entrances may be closed, inaccessible, or out of date.</string>
     <string name="back_to_planner">Back to route planner</string>
     <string name="saved_metro_title">Saved routes</string>
-    <string name="saved_metro_description">Saved routes are available offline. Station and line steps and walking totals are stored; walking maps, precise endpoints, and train schedules are not.</string>
-    <string name="saved_metro_save_notice">Save station and line steps and walking totals for offline viewing. Precise endpoints, walking maps, and train schedules are not saved.</string>
+    <string name="saved_metro_walking_leg_unknown">Walking estimate unavailable</string>
+    <string name="saved_metro_description">Saved routes are available offline. Station and line steps and walking estimates are stored; walking maps, precise endpoints, and train schedules are not.</string>
+    <string name="saved_metro_save_notice">Save station and line steps and walking estimates for offline viewing. Precise endpoints, walking maps, and train schedules are not saved.</string>
     <string name="saved_metro_save">Save selected route</string>
     <string name="saved_metro_saved">Route saved</string>
     <string name="saved_metro_loading">Loading saved routes…</string>
@@ -174,6 +175,13 @@
     <string name="map_picker_route_disclosure">RouteWise checks three nearby stations per point and uses each station’s closest mapped entrance by straight-line distance. Entrance access is unverified.</string>
     <string name="map_picker_online_note">Map tiles load online and include the viewed area in tile requests. Station matching happens on this device.</string>
     <string name="map_picker_use_point">Use this point</string>
+    <string name="metro_walk_mode">Metro + walk</string>
+    <string name="map_access_legend">Walk to metro</string>
+    <string name="map_egress_legend">Walk to destination</string>
+    <string name="map_route_origin">Start</string>
+    <string name="map_route_destination">Destination</string>
+    <string name="map_metro_schematic">Metro · schematic</string>
+    <string name="map_route_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
     <string name="walking_routes_title">Walking routes</string>
     <string name="walking_routes_disclosure">When you find metro routes, both points are sent to the public OSRM walking demo to calculate the walking legs. The demo may log requests.</string>
     <string name="walking_select_points">Choose start and destination points on the map to calculate their walking legs.</string>
@@ -186,6 +194,7 @@
     <string name="walking_route_measure">About %1$d min · %2$d m · estimated</string>
     <string name="walking_no_route">No mapped walking route was found for this leg.</string>
     <string name="walking_rate_limited">The public walking service is busy. Try again later.</string>
+    <string name="walking_snap_unverified">The walking route could not be checked against the selected points.</string>
     <string name="walking_snap_too_far">The selected point is too far from the mapped walking route to show it reliably.</string>
     <string name="walking_service_unavailable">The public walking service could not be reached. Metro results are still available.</string>
     <string name="walking_invalid_response">The walking service returned an unusable route.</string>

@@ -51,8 +51,9 @@
     <string name="directory_uncertainty">برنامه‌ریز از مختصات ورودی‌های تطبیق‌یافته در OpenStreetMap استفاده می‌کند. ورودی‌های ثبت‌شده ممکن است بسته، غیرقابل‌دسترسی یا قدیمی باشند.</string>
     <string name="back_to_planner">بازگشت به برنامه‌ریزی مسیر</string>
     <string name="saved_metro_title">مسیرهای ذخیره‌شده</string>
-    <string name="saved_metro_description">مسیرهای ذخیره‌شده آفلاین در دسترس‌اند. مراحل ایستگاه و خط و مجموع پیاده‌روی ذخیره می‌شوند؛ نقشهٔ پیاده‌روی، نقاط دقیق ابتدا و انتها و برنامهٔ قطار ذخیره نمی‌شوند.</string>
-    <string name="saved_metro_save_notice">مراحل ایستگاه و خط و مجموع پیاده‌روی برای مشاهدهٔ آفلاین ذخیره می‌شوند. نقاط دقیق ابتدا و انتها، نقشهٔ پیاده‌روی و برنامهٔ قطار ذخیره نمی‌شوند.</string>
+    <string name="saved_metro_walking_leg_unknown">برآورد پیاده‌روی در دسترس نیست</string>
+    <string name="saved_metro_description">مسیرهای ذخیره‌شده آفلاین در دسترس‌اند. مراحل ایستگاه و خط و برآوردهای پیاده‌روی ذخیره می‌شوند؛ نقشهٔ پیاده‌روی، نقاط دقیق ابتدا و انتها و برنامهٔ قطار ذخیره نمی‌شوند.</string>
+    <string name="saved_metro_save_notice">مراحل ایستگاه و خط و برآوردهای پیاده‌روی برای مشاهدهٔ آفلاین ذخیره می‌شوند. نقاط دقیق ابتدا و انتها، نقشهٔ پیاده‌روی و برنامهٔ قطار ذخیره نمی‌شوند.</string>
     <string name="saved_metro_save">ذخیرهٔ مسیر انتخاب‌شده</string>
     <string name="saved_metro_saved">مسیر ذخیره شد</string>
     <string name="saved_metro_loading">در حال بارگذاری مسیرهای ذخیره‌شده…</string>
@@ -186,6 +187,7 @@
     <string name="walking_route_measure">حدود %1$d دقیقه · %2$d متر · برآوردی</string>
     <string name="walking_no_route">برای این بخش مسیر پیاده‌روی ثبت‌شده‌ای پیدا نشد.</string>
     <string name="walking_rate_limited">سرویس عمومی پیاده‌روی شلوغ است. بعداً دوباره تلاش کنید.</string>
+    <string name="walking_snap_unverified">امکان بررسی اتصال مسیر پیاده‌روی به نقاط انتخاب‌شده وجود ندارد.</string>
     <string name="walking_snap_too_far">نقطهٔ انتخابی از مسیر پیاده‌روی ثبت‌شده دور است و نمایش مطمئن نیست.</string>
     <string name="walking_service_unavailable">سرویس عمومی پیاده‌روی در دسترس نیست؛ مسیرهای مترو همچنان نمایش داده می‌شوند.</string>
     <string name="walking_invalid_response">پاسخ سرویس پیاده‌روی قابل استفاده نیست.</string>

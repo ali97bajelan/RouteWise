@@ -104,6 +104,32 @@ class DatasetValidationTest(unittest.TestCase):
         self.assertNotIn({"stationId": "b", "fromPatternId": "p", "toPatternId": "q"}, pairs)
         self.assertIn({"stationId": "b", "fromPatternId": "q", "toPatternId": "p"}, pairs)
 
+    def test_directed_components_reflect_one_way_and_return_transfers(self):
+        reverse = copy.deepcopy(self.data["patterns"][0])
+        reverse["id"] = "q"
+        reverse["orderedStationIds"] = ["b", "a"]
+        self.data["patterns"].append(reverse)
+        self.data["rides"].append({"patternId": "q", "fromStationId": "b", "toStationId": "a",
+                                   "duration": None, "sourceIds": ["fixture"]})
+        def transfer(station, source, target):
+            return {"from": {"stationId": station, "patternId": source},
+                    "to": {"stationId": station, "patternId": target},
+                    "duration": None, "accessibility": "UNKNOWN", "sourceIds": ["fixture"]}
+        self.data["transfers"].append(transfer("b", "p", "q"))
+        self.assertEqual([], validate(self.data))
+        report = connectivity_report(self.data)
+        self.assertEqual(1, len(report["weakComponents"]))
+        self.assertEqual(4, len(report["strongComponents"]))
+        self.data["transfers"].append(transfer("a", "q", "p"))
+        report = connectivity_report(self.data)
+        self.assertEqual(1, len(report["strongComponents"]))
+        self.assertEqual(4, len(report["strongComponents"][0]))
+        shuffled = copy.deepcopy(self.data)
+        shuffled["patterns"].reverse()
+        shuffled["rides"].reverse()
+        shuffled["transfers"].reverse()
+        self.assertEqual(report, connectivity_report(shuffled))
+
     def test_connectivity_cli_only_reports_structurally_valid_data(self):
         result = subprocess.run([sys.executable, str(CLI), str(FIXTURE), "--connectivity-report"], capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)
@@ -118,8 +144,9 @@ class DatasetValidationTest(unittest.TestCase):
             self.assertEqual(1, result.returncode)
             self.assertEqual("", result.stdout)
 
-    def test_nan_and_duplicate_keys_are_rejected_by_cli(self):
-        for contents in ('{"metadata": NaN}', '{"metadata": {}, "metadata": {}}'):
+    def test_nonfinite_numbers_and_duplicate_keys_are_rejected_by_cli(self):
+        for contents in ('{"metadata": NaN}', '{"metadata": 1e400}',
+                         '{"metadata": -1e400}', '{"metadata": {}, "metadata": {}}'):
             with self.subTest(contents=contents), tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / "invalid.json"
                 path.write_text(contents, encoding="utf-8")

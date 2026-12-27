@@ -841,9 +841,9 @@ private fun WalkingLegSummary(label: String, result: WalkingRouteResult?) {
 
 private fun walkingErrorMessage(error: WalkingError): Int = when (error) {
     WalkingError.RateLimited -> R.string.walking_rate_limited
-    WalkingError.SnapLimitExceeded,
+    WalkingError.SnapLimitExceeded -> R.string.walking_snap_too_far
     WalkingError.SnapEvidenceMissing,
-    WalkingError.SnapValidationLimitExceeded -> R.string.walking_snap_too_far
+    WalkingError.SnapValidationLimitExceeded -> R.string.walking_snap_unverified
     WalkingError.Unavailable,
     WalkingError.NetworkFailure,
     WalkingError.TimedOut,
@@ -1032,6 +1032,12 @@ private fun MetroRouteCard(
                 }
             }
 
+            if (journey.access.shouldDisplayWalkingLeg()) {
+                WalkingLegSummary(
+                    label = stringResource(R.string.walking_access_title, from),
+                    result = journey.access,
+                )
+            }
             steps.forEach { step ->
                 when (step) {
                     is MetroRouteStep.Ride -> {
@@ -1070,6 +1076,12 @@ private fun MetroRouteCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            if (journey.egress.shouldDisplayWalkingLeg()) {
+                WalkingLegSummary(
+                    label = stringResource(R.string.walking_egress_title, to),
+                    result = journey.egress,
+                )
             }
         }
     }

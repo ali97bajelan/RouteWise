@@ -76,6 +76,21 @@ class TehranMetroSnapshotTest {
         assertThrows(IllegalArgumentException::class.java) { decode(duplicateSegment) }
     }
 
+    @Test fun rejectsMissingOrDuplicateSegmentIdsAcrossDifferentEdges() {
+        val duplicate = json("graph").asJsonObject
+        val segments = duplicate.getAsJsonArray("segments")
+        segments[1].asJsonObject.addProperty("id", segments[0].asJsonObject.get("id").asString)
+        assertThrows(IllegalArgumentException::class.java) { decode(duplicate) }
+
+        val blank = json("graph").asJsonObject
+        blank.getAsJsonArray("segments")[0].asJsonObject.addProperty("id", " ")
+        assertThrows(IllegalArgumentException::class.java) { decode(blank) }
+
+        val missing = json("graph").asJsonObject
+        missing.getAsJsonArray("segments")[0].asJsonObject.remove("id")
+        assertThrows(IllegalArgumentException::class.java) { decode(missing) }
+    }
+
     @Test fun rejectsUnknownStopsAndInvalidSegmentReferences() {
         val unknownStop = json("graph").asJsonObject
         unknownStop.getAsJsonArray("routes")[0].asJsonObject.getAsJsonArray("stops")[0]
