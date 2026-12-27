@@ -1,6 +1,5 @@
 package com.example.routewise.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -143,8 +142,7 @@ private fun SavedMetroJourneyCard(journey: SavedMetroJourney, english: Boolean, 
         Instant.ofEpochMilli(journey.savedAtMillis).atZone(ZoneId.of("Asia/Tehran"))
             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
     }
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    RouteWiseCard {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.route_stations, journey.origin.display(english), journey.destination.display(english)),
                 style = MaterialTheme.typography.titleMedium)

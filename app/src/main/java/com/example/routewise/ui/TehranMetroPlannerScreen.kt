@@ -596,11 +596,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                     }
                     if (result.journeys.isEmpty()) {
                         item {
-                            Surface(
-                                shape = MaterialTheme.shapes.medium,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            ) {
+                            RouteWiseCard {
                                 Text(
                                     stringResource(R.string.metro_no_route),
                                     modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -1136,11 +1132,7 @@ private fun WalkingRoutesSummary(
     val showAccess = access.shouldDisplayWalkingLeg()
     val showEgress = egress.shouldDisplayWalkingLeg()
     if (!showAccess && !showEgress) return
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    RouteWiseCard {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

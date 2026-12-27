@@ -1,6 +1,5 @@
 package com.example.routewise.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -167,8 +166,7 @@ private fun DirectoryStationCard(
 ) {
     val uri = LocalUriHandler.current
     val name = if (english && station.nameEn.isNotBlank()) station.nameEn else station.nameFa
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    RouteWiseCard {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(name, style = MaterialTheme.typography.titleMedium)
             val favoriteDescription = stringResource(
