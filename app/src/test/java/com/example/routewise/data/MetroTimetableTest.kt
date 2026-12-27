@@ -50,6 +50,17 @@ class MetroTimetableTest {
         assertEquals(LocalDateTime.parse("2026-12-26T05:45:00"), timetable.findTrip(ketabToDadman, ready.plusSeconds(1), false)?.boardAt)
     }
 
+    @Test fun firstRideUsesTimetableEvenWhenTransferTimeIsUnknown() {
+        val first = ride("meydan-e-ketab", "shahid-dadman")
+        val nextState = MetroState(first.to.stationId, "another-pattern")
+        val transfer = MetroEdge.Transfer(first.to, nextState, null, 1)
+        val next = MetroEdge.Ride(nextState, MetroState("another-station", "another-pattern"), null, 1)
+        val path = MetroPath(listOf(first, transfer, next))
+        val ready = LocalDateTime.parse("2026-12-26T05:30:01")
+        assertNull(timetable.findTrip(path, ready, false))
+        assertEquals(LocalDateTime.parse("2026-12-26T05:45:00"), timetable.findFirstTrip(path, ready, false)?.boardAt)
+    }
+
     @Test fun holidayOverridesWeekdayAndFridayUsesHoliday() {
         val saturday = LocalDateTime.parse("2026-12-26T05:30:00")
         assertEquals(LocalDateTime.parse("2026-12-26T06:00:00"), timetable.findTrip(ketabToDadman, saturday, true)?.boardAt)

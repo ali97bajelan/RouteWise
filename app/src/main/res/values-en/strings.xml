@@ -229,6 +229,7 @@
     <string name="walking_no_mapped_entrance">No matched entrance in the bundled map.</string>
     <string name="timetable_departure">Leave at (Tehran time)</string>
     <string name="timetable_holiday">Public holiday</string>
+    <string name="timetable_first_train_times">First train: %1$s departure · %2$s transfer station arrival</string>
     <string name="timetable_notice">Line 6 and 7 timetables are based on supplied schedules. Select public holiday when applicable. Times are scheduled, not live, and may change.</string>
     <string name="timetable_train_times">Train: %1$s departure · %2$s station arrival</string>
     <string name="timetable_arrival">Estimated arrival: %1$s</string>

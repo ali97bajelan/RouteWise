@@ -50,6 +50,12 @@ private fun decodeMetroTimetable(root: JsonElement): MetroTimetable {
     return MetroTimetable(schedules)
 }
 
+/** Returns the first uninterrupted ride; later connections require known transfer times. */
+internal fun MetroTimetable.findFirstTrip(path: MetroPath, readyAt: LocalDateTime, holiday: Boolean): ScheduledTrip? {
+    val firstRide = path.edges.takeWhile { it is MetroEdge.Ride }
+    return findTrip(MetroPath(firstRide), readyAt, holiday)
+}
+
 /** Only whole, uninterrupted rides covered by a timetable can have a scheduled arrival. */
 internal fun MetroTimetable.findTrip(path: MetroPath, readyAt: LocalDateTime, holiday: Boolean): ScheduledTrip? {
     if (path.edges.isEmpty() || path.edges.any { it !is MetroEdge.Ride }) return null

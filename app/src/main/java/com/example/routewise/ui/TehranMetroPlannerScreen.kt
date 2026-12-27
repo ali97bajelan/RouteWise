@@ -71,6 +71,7 @@ import com.example.routewise.data.TehranMetroLine
 import com.example.routewise.data.TehranMetroStation
 import com.example.routewise.data.MetroTimetable
 import com.example.routewise.data.findTrip
+import com.example.routewise.data.findFirstTrip
 import com.example.routewise.data.readMetroTimetable
 import com.example.routewise.data.readStationDirectory
 import com.example.routewise.data.routingStations
@@ -846,6 +847,8 @@ private fun SuggestedRouteCard(
     val readyAt = journey.accessRoute?.leg?.durationSeconds?.let { travelTime.plusSeconds(ceil(it).toLong()) }
     val scheduled = readyAt?.takeIf { it.toLocalDate() == travelTime.toLocalDate() }
         ?.let { timetable?.findTrip(journey.metro, it, holiday) }
+    val firstTrip = readyAt?.takeIf { journey.metro.transfers > 0 && it.toLocalDate() == travelTime.toLocalDate() }
+        ?.let { timetable?.findFirstTrip(journey.metro, it, holiday) }
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
@@ -864,6 +867,23 @@ private fun SuggestedRouteCard(
                             Text(stringResource(R.string.results_wait_unknown), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFFFDE68A), style = MaterialTheme.typography.labelSmall)
                         }
                     }
+                }
+                if (scheduled != null) {
+                    val format = DateTimeFormatter.ofPattern("HH:mm")
+                    Text(
+                        stringResource(R.string.timetable_train_times, scheduled.boardAt.format(format), scheduled.alightAt.format(format)),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                } else {
+                    firstTrip?.let { trip ->
+                        val format = DateTimeFormatter.ofPattern("HH:mm")
+                        Text(stringResource(R.string.timetable_first_train_times, trip.boardAt.format(format), trip.alightAt.format(format)), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Text(
+                        stringResource(R.string.timetable_unavailable),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 val distance = journey.walkingMeters?.let { walkingDistanceLabel(it) }
                 val minutes = journey.walkingSeconds?.let { ceil(it / 60.0).toInt() }
@@ -1119,7 +1139,15 @@ private fun MetroRouteCard(
                         }
                         Text(stringResource(R.string.timetable_arrival, arrival.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))), style = MaterialTheme.typography.titleMedium)
                     } else Text(stringResource(R.string.timetable_walking_unknown), style = MaterialTheme.typography.bodySmall)
-                } else Text(stringResource(R.string.timetable_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    val firstTrip = readyAt?.takeIf { path.transfers > 0 && it.toLocalDate() == travelTime.toLocalDate() }
+                        ?.let { timetable?.findFirstTrip(path, it, holiday) }
+                    firstTrip?.let { trip ->
+                        val format = DateTimeFormatter.ofPattern("HH:mm")
+                        Text(stringResource(R.string.timetable_first_train_times, trip.boardAt.format(format), trip.alightAt.format(format)), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Text(stringResource(R.string.timetable_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Text(
                     stringResource(R.string.metro_route_counts, journey.metroStops, path.transfers),
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
