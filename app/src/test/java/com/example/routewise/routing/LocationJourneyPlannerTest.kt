@@ -13,6 +13,46 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocationJourneyPlannerTest {
+    @Test fun offlineRoutesRemainComparableAndReportDistinctWalkingGaps() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.2)
+        val from = station("from", origin.copy(longitude = 51.001))
+        val to = station("to", destination.copy(longitude = 51.199))
+        var calls = 0
+        val provider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
+                calls++
+                return WalkingRouteResult.Failure(WalkingError.NetworkFailure)
+            }
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(provider) { start, end, _ ->
+            MetroRouter.Result(if (start == "from" && end == "to") listOf(path(start, end, 2), path(start, end, 1)) else emptyList(), false)
+        }
+        val stations = listOf(from, to)
+        val stationPlan = planner.plan(origin, destination, stations, "from", "to")
+        assertEquals(0, calls)
+        assertEquals(listOf(1, 2), stationPlan.journeys.map { it.metroStops })
+        assertTrue(walkingAvailability(stationPlan.journeys).isEmpty())
+
+        val offline = planner.plan(origin, destination, stations)
+        assertEquals(2, calls)
+        assertTrue(offline.hasReducedShortlist)
+        assertEquals(listOf(1, 2), offline.journeys.map { it.metroStops })
+        assertEquals(setOf(WalkingAvailability.TEMPORARILY_UNAVAILABLE), walkingAvailability(offline.journeys))
+        LocationJourneyOrder.entries.forEach { order ->
+            assertEquals(offline.journeys.toSet(), orderLocationJourneys(offline.journeys, order).toSet())
+        }
+        assertEquals(2, calls)
+        val option = offline.journeys.first()
+        assertEquals(
+            setOf(WalkingAvailability.MISSING_ENTRANCE, WalkingAvailability.NO_ROUTE, WalkingAvailability.OTHER_FAILURE),
+            walkingAvailability(listOf(option.copy(access = null, egress = WalkingRouteResult.NoRoute),
+                option.copy(access = WalkingRouteResult.Failure(WalkingError.SnapLimitExceeded), egress = WalkingRouteResult.NoRoute))),
+        )
+    }
+
     @Test fun publishesBeforeDelayedFailureAndKeepsMissingEntranceUnknown() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = Coordinate(35.0, 51.2)

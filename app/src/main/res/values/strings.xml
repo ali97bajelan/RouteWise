@@ -227,6 +227,10 @@
     <string name="metro_order_tied">گزینهٔ دیگری در این معیار مقدار برابر دارد.</string>
     <string name="metro_walking_unknown">مسافت پیاده‌روی نامشخص</string>
     <string name="walking_no_mapped_entrance">ورودی تطبیق‌یافته‌ای در نقشهٔ همراه برنامه وجود ندارد.</string>
+    <string name="compare_walking_missing_entrance">برای برخی گزینه‌های نمایش‌داده‌شده ورودی ایستگاه تطبیق داده نشده است؛ برآورد پیاده‌روی نامشخص است.</string>
+    <string name="compare_walking_no_route">برای برخی گزینه‌های نمایش‌داده‌شده مسیر پیاده‌روی ثبت‌شده‌ای پیدا نشد.</string>
+    <string name="compare_walking_unavailable">سرویس پیاده‌روی برای برخی گزینه‌های نمایش‌داده‌شده موقتاً در دسترس نیست؛ مسیرهای مترو همچنان در دسترس‌اند.</string>
+    <string name="compare_walking_other_failure">برخی مسیرهای پیاده‌روی قابل تأیید نیستند. برای جزئیات مسیر را باز کنید.</string>
     <string name="timetable_departure">زمان حرکت (به وقت تهران)</string>
     <string name="timetable_holiday">تعطیل رسمی</string>
     <string name="timetable_first_train_times">قطار اول: حرکت %1$s · رسیدن به ایستگاه تعویض %2$s</string>

@@ -41,6 +41,31 @@ class SavedMetroJourneyStoreTest {
         1, 0, 120.0, 150.0,
     )
 
+    @Test fun reopensOlderSummaryWithoutWalkingLegs() = runBlocking {
+        val file = File(temporaryFolder.root, "older.preferences_pb")
+        val firstJob = Job()
+        val dataStore = PreferenceDataStoreFactory.create(
+            scope = CoroutineScope(Dispatchers.IO + firstJob), produceFile = { file },
+        )
+        val oldJourney = Gson().toJsonTree(journey("older")).asJsonObject
+        oldJourney.remove("walkingLegs")
+        val collection = com.google.gson.JsonObject().apply {
+            addProperty("version", 1)
+            add("journeys", com.google.gson.JsonArray().apply { add(oldJourney) })
+        }
+        dataStore.edit { it[stringPreferencesKey("journeys_v1")] = collection.toString() }
+        firstJob.cancelAndJoin()
+        val secondJob = Job()
+        try {
+            val reopened = SavedMetroJourneyStore(PreferenceDataStoreFactory.create(
+                scope = CoroutineScope(Dispatchers.IO + secondJob), produceFile = { file },
+            ))
+            assertEquals(SavedMetroJourneyState.Ready(listOf(journey("older"))), reopened.state.first())
+        } finally {
+            secondJob.cancelAndJoin()
+        }
+    }
+
     @Test fun routeSnapshotKeepsStepsAndWalkingTotalsWithoutCoordinates() {
         val pattern = ServicePattern("p", "line", "forward", listOf("a", "b"))
         val edge = MetroEdge.Ride(MetroState("a", "p"), MetroState("b", "p"), null, 1)

@@ -45,6 +45,23 @@ internal data class LocationJourneyPlan(
         get() = connectedOrigins < originCandidates || connectedDestinations < destinationCandidates
 }
 
+internal enum class WalkingAvailability { MISSING_ENTRANCE, NO_ROUTE, TEMPORARILY_UNAVAILABLE, OTHER_FAILURE }
+
+/** Reasons affecting the displayed options, after walking requests have finished. */
+internal fun walkingAvailability(journeys: List<LocationJourney>): Set<WalkingAvailability> =
+    journeys.flatMap { listOf(it.access, it.egress) }.mapNotNull { leg ->
+        when (leg) {
+            null -> WalkingAvailability.MISSING_ENTRANCE
+            WalkingRouteResult.NoRoute -> WalkingAvailability.NO_ROUTE
+            is WalkingRouteResult.Success -> null
+            is WalkingRouteResult.Failure -> when (leg.error) {
+                WalkingError.NetworkFailure, WalkingError.TimedOut, WalkingError.Unavailable,
+                WalkingError.RateLimited -> WalkingAvailability.TEMPORARILY_UNAVAILABLE
+                else -> WalkingAvailability.OTHER_FAILURE
+            }
+        }
+    }.toSet()
+
 /** Reorders the already selected options without fetching walking routes again. */
 internal enum class LocationJourneyOrder { ESTIMATED_EFFORT, LEAST_WALKING, FEWEST_TRANSFERS, BALANCED }
 

@@ -97,6 +97,8 @@ import com.example.routewise.routing.buildRouteSteps
 import com.example.routewise.routing.CachedWalkingProvider
 import com.example.routewise.routing.OsrmWalkingProvider
 import com.example.routewise.routing.WalkingError
+import com.example.routewise.routing.WalkingAvailability
+import com.example.routewise.routing.walkingAvailability
 import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.WalkingRouteResult
 import kotlinx.coroutines.CancellationException
@@ -647,7 +649,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         }
                     }
                 }, saving = savingJourney, saveMessage = saveMessage,
-                incomplete = result.hasTruncatedMetroSearch || result.hasReducedShortlist || result.hasUnconnectedCandidates || result.hasIncompleteWalking,
+                plan = result,
             )
         } else BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             if (maxWidth >= 840.dp) {
@@ -763,7 +765,7 @@ private fun RouteResultsScreen(
     onOrder: (LocationJourneyOrder) -> Unit, onSelect: (LocationJourney) -> Unit, onPage: (String) -> Unit,
     origin: Coordinate?, destination: Coordinate?, stations: List<TehranMetroStation>,
     timetable: MetroTimetable?, travelTime: LocalDateTime, holiday: Boolean,
-    onSave: () -> Unit, saving: Boolean, saveMessage: Int?, incomplete: Boolean,
+    onSave: () -> Unit, saving: Boolean, saveMessage: Int?, plan: LocationJourneyPlan,
 ) {
     if (page != "compare" && selected != null) {
         JourneyDetailsScreen(selected, page, snapshot, english, onPage, origin, destination, stations, onSave, saving, saveMessage, updating)
@@ -792,7 +794,30 @@ private fun RouteResultsScreen(
                 }
             }
             if (updating) item { RouteSearchProgress() }
-            else if (incomplete) item { Text(stringResource(R.string.results_incomplete), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+            else {
+                if (plan.hasTruncatedMetroSearch) item {
+                    Text(stringResource(R.string.metro_search_incomplete), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (plan.hasReducedShortlist) item {
+                    Text(stringResource(R.string.metro_shortlist_reduced), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (plan.hasUnconnectedCandidates) item {
+                    Text(stringResource(R.string.metro_candidates_unconnected, plan.connectedOrigins, plan.originCandidates,
+                        plan.connectedDestinations, plan.destinationCandidates), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                walkingAvailability(journeys).forEach { reason ->
+                    item {
+                        val message = when (reason) {
+                            WalkingAvailability.MISSING_ENTRANCE -> R.string.compare_walking_missing_entrance
+                            WalkingAvailability.NO_ROUTE -> R.string.compare_walking_no_route
+                            WalkingAvailability.TEMPORARILY_UNAVAILABLE -> R.string.compare_walking_unavailable
+                            WalkingAvailability.OTHER_FAILURE -> R.string.compare_walking_other_failure
+                        }
+                        Text(stringResource(message), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     LocationJourneyOrder.entries.forEach { value ->

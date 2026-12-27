@@ -227,6 +227,10 @@
     <string name="metro_order_tied">Another option has the same value for this ordering.</string>
     <string name="metro_walking_unknown">Walking distance unavailable</string>
     <string name="walking_no_mapped_entrance">No matched entrance in the bundled map.</string>
+    <string name="compare_walking_missing_entrance">Some displayed options have no matched station entrance, so their walking estimates are unknown.</string>
+    <string name="compare_walking_no_route">No mapped pedestrian route was found for some displayed options.</string>
+    <string name="compare_walking_unavailable">The walking service is temporarily unavailable for some displayed options. Metro routes remain available.</string>
+    <string name="compare_walking_other_failure">Some walking routes could not be verified. Open a route for details.</string>
     <string name="timetable_departure">Leave at (Tehran time)</string>
     <string name="timetable_holiday">Public holiday</string>
     <string name="timetable_first_train_times">First train: %1$s departure · %2$s transfer station arrival</string>
