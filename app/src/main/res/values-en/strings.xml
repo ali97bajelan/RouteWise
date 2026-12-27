@@ -241,4 +241,14 @@
     <string name="settings_light">Light</string>
     <string name="settings_dark">Dark</string>
     <string name="settings_done">Done</string>
+    <string name="results_back">Back</string>
+    <string name="results_compare">Compare routes</string>
+    <string name="results_journey">Journey details</string>
+    <string name="results_options">%1$d route options</string>
+    <string name="results_edit">Edit</string>
+    <string name="results_notice">Times and waiting may be unavailable. Routes are estimates, not live service information.</string>
+    <string name="results_incomplete">Some route or walking information is incomplete.</string>
+    <string name="results_view_steps">View steps →</string>
+    <string name="results_steps">Steps</string>
+    <string name="results_map">Map</string>
 </resources>

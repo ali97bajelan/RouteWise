@@ -241,4 +241,14 @@
     <string name="settings_light">روشن</string>
     <string name="settings_dark">تیره</string>
     <string name="settings_done">انجام شد</string>
+    <string name="results_back">بازگشت</string>
+    <string name="results_compare">مقایسه مسیرها</string>
+    <string name="results_journey">جزئیات سفر</string>
+    <string name="results_options">%1$d مسیر پیشنهادی</string>
+    <string name="results_edit">ویرایش</string>
+    <string name="results_notice">زمان سفر و انتظار ممکن است نامشخص باشد. مسیرها تخمینی هستند و اطلاعات لحظه‌ای نیستند.</string>
+    <string name="results_incomplete">بخشی از اطلاعات مسیر یا پیاده‌روی ناقص است.</string>
+    <string name="results_view_steps">مشاهده مراحل ←</string>
+    <string name="results_steps">مراحل</string>
+    <string name="results_map">نقشه</string>
 </resources>

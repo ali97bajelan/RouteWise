@@ -2,6 +2,7 @@ package com.example.routewise.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import androidx.activity.compose.BackHandler
 import androidx.core.graphics.toColorInt
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -129,6 +131,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     var searchRequested by rememberSaveable { mutableStateOf(false) }
     var walkingRequestToken by remember { mutableIntStateOf(0) }
     var selectedRouteIndex by rememberSaveable { mutableIntStateOf(0) }
+    var resultPage by rememberSaveable { mutableStateOf("edit") }
     var routeOrder by rememberSaveable { mutableStateOf(LocationJourneyOrder.ESTIMATED_EFFORT) }
     val walkingProvider = remember { OsrmWalkingProvider() }
     val savedJourneyStore = remember(context) { SavedMetroJourneyStore(context) }
@@ -196,6 +199,10 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
         mutableStateOf<LocationJourneyPlan?>(null)
     }
     val result = plan
+    LaunchedEffect(result) { if (result != null) resultPage = "compare" }
+    BackHandler(enabled = resultPage != "edit") {
+        resultPage = if (resultPage == "compare") "edit" else "compare"
+    }
     val isSearching = searchRequested && result == null
     val orderedJourneys = remember(result, routeOrder) {
         result?.let { orderLocationJourneys(it.journeys, routeOrder) }.orEmpty()
@@ -628,7 +635,33 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+        if (resultPage != "edit" && result != null && snapshot != null) {
+            RouteResultsScreen(
+                journeys = orderedJourneys, selectedIndex = selectedRouteIndex, page = resultPage,
+                snapshot = snapshot, english = english, order = routeOrder,
+                onOrder = { routeOrder = it; selectedRouteIndex = 0 },
+                onSelect = { selectedRouteIndex = it; resultPage = "steps" },
+                onPage = { resultPage = it }, origin = mapOrigin, destination = mapDestination,
+                stations = selectedMetroStations, timetable = timetable, travelTime = travelTime, holiday = holiday,
+                onSave = {
+                    selectedJourney?.let { journey ->
+                        savingJourney = true
+                        saveMessage = null
+                        saveScope.launch {
+                            try {
+                                savedJourneyStore.save(snapshotMetroJourney(journey, snapshot))
+                                saveMessage = R.string.saved_metro_saved
+                            } catch (_: SavedMetroJourneyLimitException) {
+                                saveMessage = R.string.saved_metro_limit
+                            } catch (error: CancellationException) { throw error
+                            } catch (_: Exception) { saveMessage = R.string.saved_metro_error
+                            } finally { savingJourney = false }
+                        }
+                    }
+                }, saving = savingJourney, saveMessage = saveMessage,
+                incomplete = result.hasTruncatedMetroSearch || result.hasReducedShortlist || result.hasUnconnectedCandidates || result.hasIncompleteWalking,
+            )
+        } else BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             if (maxWidth >= 840.dp) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     JourneyRouteMap(
@@ -732,6 +765,99 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 stationPickTarget = null
             },
         )
+    }
+}
+
+@Composable
+private fun RouteResultsScreen(
+    journeys: List<LocationJourney>, selectedIndex: Int, page: String,
+    snapshot: TehranMetroSnapshot, english: Boolean, order: LocationJourneyOrder,
+    onOrder: (LocationJourneyOrder) -> Unit, onSelect: (Int) -> Unit, onPage: (String) -> Unit,
+    origin: Coordinate?, destination: Coordinate?, stations: List<TehranMetroStation>,
+    timetable: MetroTimetable?, travelTime: LocalDateTime, holiday: Boolean,
+    onSave: () -> Unit, saving: Boolean, saveMessage: Int?, incomplete: Boolean,
+) {
+    val selected = journeys.getOrNull(selectedIndex)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+        contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { onPage(if (page == "compare") "edit" else "compare") }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.results_back))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(if (page == "compare") R.string.results_compare else R.string.results_journey), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.results_options, journeys.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (page == "compare") TextButton(onClick = { onPage("edit") }) { Text(stringResource(R.string.results_edit)) }
+            }
+        }
+        if (page == "compare") {
+            item {
+                Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFF451A03), border = BorderStroke(1.dp, Color(0xFFF59E0B))) {
+                    Text(stringResource(R.string.results_notice), Modifier.fillMaxWidth().padding(16.dp), color = Color(0xFFFDE68A), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            if (incomplete) item { Text(stringResource(R.string.results_incomplete), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LocationJourneyOrder.entries.forEach { value ->
+                        FilterChip(selected = order == value, onClick = { onOrder(value) }, modifier = Modifier.heightIn(min = 48.dp), label = {
+                            Text(stringResource(when (value) {
+                                LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_sort_estimated
+                                LocationJourneyOrder.LEAST_WALKING -> R.string.metro_sort_walking
+                                LocationJourneyOrder.FEWEST_TRANSFERS -> R.string.metro_sort_transfers
+                                LocationJourneyOrder.BALANCED -> R.string.metro_sort_balanced
+                            }))
+                        })
+                    }
+                }
+                Text(stringResource(R.string.metro_sort_scope), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
+            itemsIndexed(journeys) { index, journey ->
+                val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
+                Surface(onClick = { onSelect(index) }, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), style = MaterialTheme.typography.titleMedium)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            journey.accessRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { WalkingLegChip(it, MaterialTheme.colorScheme.secondary) }
+                            steps.forEach { step -> when (step) {
+                                is MetroRouteStep.Ride -> RouteLineChip(snapshot.lines.getValue(step.pattern.lineId))
+                                is MetroRouteStep.Transfer -> TransferLegChip(stationName(snapshot.stations.getValue(step.fromStationId), english))
+                            } }
+                            journey.egressRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { WalkingLegChip(it, MaterialTheme.colorScheme.primary) }
+                        }
+                        Text(journey.walkingMeters?.let { stringResource(R.string.route_total_walking, walkingDistanceLabel(it)) } ?: stringResource(R.string.metro_walking_unknown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.results_view_steps), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        } else if (selected != null) {
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = page == "steps", onClick = { onPage("steps") }, label = { Text(stringResource(R.string.results_steps)) }, modifier = Modifier.heightIn(min = 48.dp))
+                    FilterChip(selected = page == "map", onClick = { onPage("map") }, label = { Text(stringResource(R.string.results_map)) }, modifier = Modifier.heightIn(min = 48.dp))
+                }
+            }
+            if (page == "map") item {
+                JourneyRouteMap(origin, destination, stations, selected.accessRoute, selected.egressRoute, Modifier.fillMaxWidth().height(420.dp))
+            }
+            item {
+                MetroRouteCard(index = selectedIndex + 1, journey = selected, showBalancedScore = false, balancedScore = null,
+                    snapshot = snapshot, english = english, timetable = timetable, travelTime = travelTime, holiday = holiday,
+                    selected = false, onSelect = null)
+            }
+            item {
+                Column {
+                    Text(stringResource(R.string.saved_metro_save_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = onSave, enabled = !saving && saveMessage != R.string.saved_metro_saved, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.saved_metro_save)) }
+                    saveMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+                }
+            }
+        }
     }
 }
 
@@ -928,7 +1054,7 @@ private fun MetroRouteCard(
     travelTime: LocalDateTime,
     holiday: Boolean,
     selected: Boolean,
-    onSelect: () -> Unit,
+    onSelect: (() -> Unit)?,
 ) {
     val path = journey.metro
     val steps = remember(path, snapshot) { buildRouteSteps(path, snapshot.graph) }
@@ -936,10 +1062,8 @@ private fun MetroRouteCard(
     val to = stationName(snapshot.stations.getValue(journey.pair.destinationId), english)
 
     Surface(
-        modifier = Modifier.fillMaxWidth().selectable(
-            selected = selected,
-            onClick = onSelect,
-            role = Role.RadioButton,
+        modifier = Modifier.fillMaxWidth().then(
+            if (onSelect != null) Modifier.selectable(selected = selected, onClick = onSelect, role = Role.RadioButton) else Modifier,
         ),
         shape = RoundedCornerShape(16.dp),
         color = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow,
