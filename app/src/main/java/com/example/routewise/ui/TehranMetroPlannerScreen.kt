@@ -169,7 +169,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
 
     LaunchedEffect(Unit) {
         timetable = withContext(Dispatchers.IO) {
-            val schedules = listOf("line-4.json", "line-5.json", "line-6.json", "line-7.json").flatMap { filename ->
+            val schedules = listOf("line-3.json", "line-4.json", "line-5.json", "line-6.json", "line-7.json").flatMap { filename ->
                 try {
                     context.assets.open("metro/timetables/$filename").use { readMetroTimetable(it).schedules }
                 } catch (error: CancellationException) {
