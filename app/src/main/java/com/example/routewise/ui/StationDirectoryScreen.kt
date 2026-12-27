@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
@@ -31,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -89,10 +87,10 @@ fun StationDirectoryScreen(onBack: () -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.directory_title), style = MaterialTheme.typography.headlineMedium)
                         Text(stringResource(R.string.directory_description), style = MaterialTheme.typography.bodyLarge)
-                        Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF451A03),
-                            border = BorderStroke(1.dp, Color(0xFF92400E))) {
+                        Surface(shape = MaterialTheme.shapes.medium, color = RouteWiseWarningColors.container,
+                            border = BorderStroke(1.dp, RouteWiseWarningColors.subtleBorder)) {
                             Text(stringResource(R.string.directory_uncertainty), modifier = Modifier.fillMaxWidth().padding(16.dp),
-                                style = MaterialTheme.typography.bodyMedium, color = Color(0xFFFDE68A))
+                                style = MaterialTheme.typography.bodyMedium, color = RouteWiseWarningColors.onContainer)
                         }
                         TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back_to_planner)) }
                     }
@@ -173,7 +171,7 @@ private fun DirectoryStationCard(
 ) {
     val uri = LocalUriHandler.current
     val name = if (english && station.nameEn.isNotBlank()) station.nameEn else station.nameFa
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(name, style = MaterialTheme.typography.titleMedium)

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -116,7 +115,7 @@ internal fun JourneyRouteMap(
         }
     }
 
-    Box(modifier = modifier.clip(RoundedCornerShape(20.dp))) {
+    Box(modifier = modifier.clip(MaterialTheme.shapes.large)) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = {
@@ -206,7 +205,7 @@ internal fun JourneyRouteMap(
 
         Surface(
             modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(8.dp),
-            shape = RoundedCornerShape(8.dp),
+            shape = MaterialTheme.shapes.extraSmall,
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
@@ -266,7 +265,7 @@ internal fun JourneyRouteMap(
 @Composable
 private fun MapLegend(label: String, color: Color) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {

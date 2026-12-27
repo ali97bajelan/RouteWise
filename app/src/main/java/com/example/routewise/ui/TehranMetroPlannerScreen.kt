@@ -430,7 +430,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                 },
                                 enabled = mapOrigin != null && mapDestination != null && !isSearching,
                                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = MaterialTheme.shapes.small,
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             ) {
                                 Text(stringResource(R.string.metro_find_routes))
@@ -597,7 +597,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                     if (result.journeys.isEmpty()) {
                         item {
                             Surface(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             ) {
@@ -676,7 +676,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                     )
                     Surface(
                         modifier = Modifier.fillMaxHeight().widthIn(min = 360.dp, max = 480.dp),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         tonalElevation = 4.dp,
@@ -821,8 +821,8 @@ private fun RouteResultsScreen(
         }
         if (page == "compare") {
             item {
-                Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFF451A03), border = BorderStroke(1.dp, Color(0xFFF59E0B))) {
-                    Text(stringResource(R.string.results_notice), Modifier.fillMaxWidth().padding(16.dp), color = Color(0xFFFDE68A), style = MaterialTheme.typography.bodyMedium)
+                Surface(shape = MaterialTheme.shapes.small, color = RouteWiseWarningColors.container, border = BorderStroke(1.dp, RouteWiseWarningColors.border)) {
+                    Text(stringResource(R.string.results_notice), Modifier.fillMaxWidth().padding(16.dp), color = RouteWiseWarningColors.onContainer, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             if (updating) item { RouteSearchProgress() }
@@ -946,8 +946,8 @@ private fun JourneyDetailsScreen(
             val walk = journey.walkingMeters
             val seconds = journey.walkingSeconds
             Text(if (walk != null && seconds != null) stringResource(R.string.results_total_walk, walkingDistanceLabel(walk), ceil(seconds / 60.0).toInt()) else stringResource(R.string.metro_walking_unknown), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Surface(shape = RoundedCornerShape(8.dp), color = Color(0xFF451A03)) {
-                Text(stringResource(R.string.results_wait_unknown), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFFFDE68A), style = MaterialTheme.typography.labelSmall)
+            Surface(shape = MaterialTheme.shapes.extraSmall, color = RouteWiseWarningColors.container) {
+                Text(stringResource(R.string.results_wait_unknown), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = RouteWiseWarningColors.onContainer, style = MaterialTheme.typography.labelSmall)
             }
         }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -1011,7 +1011,7 @@ private fun JourneyTimelineItem(badge: String, accent: Color, connected: Boolean
             }
             if (connected) Box(Modifier.padding(top = 4.dp).width(3.dp).height(48.dp).background(accent))
         }
-        Surface(Modifier.weight(1f), shape = RoundedCornerShape(16.dp), color = if (transfer) colors.surfaceContainer else colors.surfaceContainerLow, border = BorderStroke(1.dp, if (transfer) colors.primary else colors.outlineVariant)) {
+        Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.medium, color = if (transfer) colors.surfaceContainer else colors.surfaceContainerLow, border = BorderStroke(1.dp, if (transfer) colors.primary else colors.outlineVariant)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
         }
     }
@@ -1037,7 +1037,7 @@ private fun SuggestedRouteCard(
         ?.let { timetable?.findFirstTrip(journey.metro, it, holiday) }
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -1049,8 +1049,8 @@ private fun SuggestedRouteCard(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                     if (scheduled == null) {
-                        Surface(shape = RoundedCornerShape(8.dp), color = Color(0xFF451A03)) {
-                            Text(stringResource(R.string.results_wait_unknown), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFFFDE68A), style = MaterialTheme.typography.labelSmall)
+                        Surface(shape = MaterialTheme.shapes.extraSmall, color = RouteWiseWarningColors.container) {
+                            Text(stringResource(R.string.results_wait_unknown), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = RouteWiseWarningColors.onContainer, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -1117,7 +1117,7 @@ private fun CompactWalkingChip(route: WalkingRoute) {
     val distance = walkingDistanceLabel(route.leg.distanceMeters)
     val minutes = ceil(route.leg.durationSeconds / 60.0).toInt()
     val description = stringResource(R.string.results_walk_leg, distance, minutes)
-    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Row(
             Modifier.clearAndSetSemantics { contentDescription = description }.padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1143,7 +1143,7 @@ private fun WalkingRoutesSummary(
     val showEgress = egress.shouldDisplayWalkingLeg()
     if (!showAccess && !showEgress) return
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -1296,7 +1296,7 @@ private fun MetroRouteCard(
         modifier = Modifier.fillMaxWidth().then(
             if (onSelect != null) Modifier.selectable(selected = selected, onClick = onSelect, role = Role.RadioButton) else Modifier,
         ),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         color = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(
             if (selected) 2.dp else 1.dp,
@@ -1453,7 +1453,7 @@ private fun MetroRouteCard(
 @Composable
 private fun WalkingLegChip(route: WalkingRoute, accentColor: Color) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.55f)),
     ) {
@@ -1470,7 +1470,7 @@ private fun WalkingLegChip(route: WalkingRoute, accentColor: Color) {
 private fun RouteLineChip(line: TehranMetroLine) {
     val lineColor = metroLineColor(line)
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = lineColor.copy(alpha = 0.14f),
         border = BorderStroke(1.dp, lineColor.copy(alpha = 0.55f)),
     ) {
@@ -1492,7 +1492,7 @@ private fun RouteLineChip(line: TehranMetroLine) {
 @Composable
 private fun TransferLegChip(station: String) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {

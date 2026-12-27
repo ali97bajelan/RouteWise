@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
@@ -88,7 +87,7 @@ internal fun MapPointPickerDialog(
                 .fillMaxWidth(0.94f)
                 .fillMaxHeight(0.92f)
                 .widthIn(max = 640.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surface,
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
@@ -115,7 +114,7 @@ internal fun MapPointPickerDialog(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surfaceContainer),
                 ) {
                     MapLibrePickerMap(
@@ -129,7 +128,7 @@ internal fun MapPointPickerDialog(
                     )
                     Surface(
                         modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = MaterialTheme.shapes.extraSmall,
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
@@ -142,7 +141,7 @@ internal fun MapPointPickerDialog(
                     if (!mapLoaded && !mapFailed) {
                         Surface(
                             modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = MaterialTheme.shapes.extraSmall,
                             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                         ) {
                             Text(
@@ -155,7 +154,7 @@ internal fun MapPointPickerDialog(
                     if (mapFailed) {
                         Surface(
                             modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = MaterialTheme.shapes.extraSmall,
                             color = MaterialTheme.colorScheme.errorContainer,
                         ) {
                             Text(
@@ -186,7 +185,7 @@ internal fun MapPointPickerDialog(
                     onClick = { onConfirm(center) },
                     enabled = mapLoaded,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.small,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 ) {
                     Text(stringResource(R.string.map_picker_use_point))
@@ -298,7 +297,7 @@ internal fun MapZoomControls(mapState: MapLibreMap?, modifier: Modifier = Modifi
             Triple("−", R.string.map_zoom_out, false),
         ).forEach { (symbol, label, zoomIn) ->
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = MaterialTheme.shapes.extraSmall,
                 color = MaterialTheme.colorScheme.surface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
