@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -476,23 +475,10 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             }
                             if (result.journeys.isNotEmpty()) {
                                 Text(stringResource(R.string.metro_sort_options), style = MaterialTheme.typography.titleMedium)
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
-                                    LocationJourneyOrder.entries.forEach { order ->
-                                        RouteWiseFilterChip(
-                                            selected = routeOrder == order,
-                                            onClick = { routeOrder = order; chosenPath = null },
-                                            label = {
-                                                Text(stringResource(when (order) {
-                                                    LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_sort_estimated
-                                                    LocationJourneyOrder.LEAST_WALKING -> R.string.metro_sort_walking
-                                                    LocationJourneyOrder.FEWEST_TRANSFERS -> R.string.metro_sort_transfers
-                                                    LocationJourneyOrder.BALANCED -> R.string.metro_sort_balanced
-                                                }))
-                                            },
-                                        )
-                                    }
+                                RouteOrderSelector(routeOrder) { order ->
+                                    routeOrder = order
+                                    chosenPath = null
                                 }
-                                Text(stringResource(R.string.metro_sort_scope), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (routeOrder == LocationJourneyOrder.BALANCED) {
                                     Text(stringResource(R.string.metro_balanced_explanation), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(stringResource(R.string.metro_balanced_score_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

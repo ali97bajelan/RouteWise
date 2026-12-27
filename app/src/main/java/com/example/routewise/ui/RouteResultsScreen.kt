@@ -2,7 +2,6 @@ package com.example.routewise.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -92,19 +91,7 @@ internal fun RouteResultsScreen(
                 }
             }
             item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
-                    LocationJourneyOrder.entries.forEach { value ->
-                        RouteWiseFilterChip(selected = order == value, onClick = { onOrder(value) }, label = {
-                            Text(stringResource(when (value) {
-                                LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_sort_estimated
-                                LocationJourneyOrder.LEAST_WALKING -> R.string.metro_sort_walking
-                                LocationJourneyOrder.FEWEST_TRANSFERS -> R.string.metro_sort_transfers
-                                LocationJourneyOrder.BALANCED -> R.string.metro_sort_balanced
-                            }))
-                        })
-                    }
-                }
-                Text(stringResource(R.string.metro_sort_scope), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                RouteOrderSelector(order, onOrder)
             }
             if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
             itemsIndexed(journeys) { index, journey ->
