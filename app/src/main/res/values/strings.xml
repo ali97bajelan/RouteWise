@@ -243,14 +243,9 @@
     <string name="address_pick_origin">جست‌وجوی نشانی مبدأ</string>
     <string name="address_pick_destination">جست‌وجوی نشانی مقصد</string>
     <string name="address_query">نشانی یا مکان</string>
-    <string name="address_disclosure">جست‌وجو عبارت شما را به سرویس مکان‌یابی نشانی تنظیم‌شده در دستگاه می‌فرستد که ممکن است از اینترنت استفاده کند. نتیجه و پشتیبانی زبان به آن سرویس بستگی دارد.</string>
-    <string name="address_search">جست‌وجو</string>
     <string name="address_searching">در حال جست‌وجوی نشانی‌ها…</string>
-    <string name="address_no_results">نتیجه‌ای پیدا نشد. عبارت دیگری جست‌وجو کنید یا نقطه‌ای روی نقشه انتخاب کنید.</string>
-    <string name="address_unavailable">جست‌وجوی نشانی در دسترس نیست. نقطه‌ای روی نقشه انتخاب کنید.</string>
-    <string name="address_use_map">انتخاب روی نقشه</string>
-    <string name="address_review_title">تأیید مکان</string>
-    <string name="address_review_on_map">بررسی روی نقشه</string>
+    <string name="address_no_results">مکانی پیدا نشد. عبارت دیگری را جست‌وجو کنید.</string>
+    <string name="address_unavailable">جست‌وجوی مکان در دسترس نیست.</string>
     <string name="compare_walking_missing_entrance">برای برخی گزینه‌های نمایش‌داده‌شده ورودی ایستگاه تطبیق داده نشده است؛ برآورد پیاده‌روی نامشخص است.</string>
     <string name="compare_walking_no_route">برای برخی گزینه‌های نمایش‌داده‌شده مسیر پیاده‌روی ثبت‌شده‌ای پیدا نشد.</string>
     <string name="compare_walking_unavailable">سرویس پیاده‌روی برای برخی گزینه‌های نمایش‌داده‌شده موقتاً در دسترس نیست؛ مسیرهای مترو همچنان در دسترس‌اند.</string>

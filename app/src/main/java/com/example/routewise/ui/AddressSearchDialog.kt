@@ -4,27 +4,27 @@ import android.location.Geocoder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import com.example.routewise.R
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 internal data class AddressResult(val label: String, val coordinate: MapCoordinate)
 
@@ -36,108 +36,121 @@ internal fun validAddressResult(label: String, latitude: Double, longitude: Doub
 @Composable
 internal fun AddressSearchDialog(
     title: String,
+    initialCoordinate: MapCoordinate,
     onDismiss: () -> Unit,
-    onMap: () -> Unit,
     onConfirm: (MapCoordinate) -> Unit,
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
-    val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<AddressResult>>(emptyList()) }
     var selected by remember { mutableStateOf<AddressResult?>(null) }
     var status by remember { mutableStateOf<Int?>(null) }
     var searching by remember { mutableStateOf(false) }
-    var job by remember { mutableStateOf<Job?>(null) }
-    var mapReviewCoordinate by remember { mutableStateOf<MapCoordinate?>(null) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
-                Text(stringResource(R.string.address_disclosure))
-                RouteWiseSearchField(
-                    value = query,
-                    onValueChange = {
-                        query = it.take(200)
-                        job?.cancel()
-                        searching = false
-                        selected = null
-                        results = emptyList()
-                        status = null
-                    },
-                    label = stringResource(R.string.address_query),
-                )
-                RouteWiseTextButton(
-                    enabled = query.isNotBlank() && !searching,
-                    onClick = {
-                        val submitted = query.trim()
-                        selected = null
-                        results = emptyList()
-                        status = null
-                        searching = true
-                        job = scope.launch {
-                            try {
-                                val found = withContext(Dispatchers.IO) {
-                                    if (!Geocoder.isPresent()) throw IOException("No geocoder")
-                                    @Suppress("DEPRECATION")
-                                    val addresses = Geocoder(context, locale).getFromLocationName(submitted, 5).orEmpty()
-                                    addresses.mapNotNull { address ->
-                                        if (!address.hasLatitude() || !address.hasLongitude()) null
-                                        else validAddressResult(
-                                            (0..address.maxAddressLineIndex).mapNotNull { address.getAddressLine(it) }.joinToString(", "),
-                                            address.latitude, address.longitude,
-                                        )
-                                    }.distinct()
-                                }
-                                results = found
-                                if (found.isEmpty()) status = R.string.address_no_results
-                                searching = false
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (_: Exception) {
-                                status = R.string.address_unavailable
-                                searching = false
-                            }
-                        }
-                    },
-                ) { Text(stringResource(R.string.address_search)) }
-                if (searching) RouteWiseStatusText(stringResource(R.string.address_searching))
-                status?.let {
-                    if (it == R.string.address_unavailable) RouteWiseErrorText(stringResource(it))
-                    else RouteWiseStatusText(stringResource(it))
-                }
-                results.forEach { result ->
-                    RouteWiseFilterChip(
-                        selected = selected == result,
-                        onClick = { selected = result },
-                        label = { Text(result.label) },
-                        modifier = Modifier.fillMaxWidth(),
+    LaunchedEffect(query, locale) {
+        val submitted = query.trim()
+        if (submitted.length < 2) {
+            results = emptyList()
+            status = null
+            searching = false
+            return@LaunchedEffect
+        }
+
+        delay(350.milliseconds)
+        searching = true
+        try {
+            val found = withContext(Dispatchers.IO) {
+                if (!Geocoder.isPresent()) throw IOException("No geocoder")
+                @Suppress("DEPRECATION")
+                val addresses = Geocoder(context, locale).getFromLocationName(submitted, 3).orEmpty()
+                addresses.mapNotNull { address ->
+                    if (!address.hasLatitude() || !address.hasLongitude()) null
+                    else validAddressResult(
+                        (0..address.maxAddressLineIndex).mapNotNull { address.getAddressLine(it) }.joinToString(", "),
+                        address.latitude,
+                        address.longitude,
                     )
-                }
-                RouteWiseTextButton(onClick = onMap) {
-                    Text(stringResource(R.string.address_use_map))
-                }
+                }.distinct().take(3)
             }
-        },
-        confirmButton = {
-            RouteWisePrimaryButton(
-                onClick = { mapReviewCoordinate = selected?.coordinate },
-                enabled = selected != null,
-            ) {
-                Text(stringResource(R.string.address_review_on_map))
-            }
-        },
-        dismissButton = { RouteWiseTextButton(onClick = onDismiss) { Text(stringResource(R.string.map_picker_cancel)) } },
-    )
+            results = found
+            status = if (found.isEmpty()) R.string.address_no_results else null
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            results = emptyList()
+            status = R.string.address_unavailable
+        }
+        searching = false
+    }
 
-    mapReviewCoordinate?.let { coordinate ->
-        MapPointPickerDialog(
-            title = stringResource(R.string.address_review_title),
-            initialCoordinate = coordinate,
-            onDismiss = { mapReviewCoordinate = null },
-            onConfirm = onConfirm,
-        )
+    MapPointPickerDialog(
+        title = title,
+        initialCoordinate = initialCoordinate,
+        onDismiss = onDismiss,
+        onConfirm = onConfirm,
+        searchContent = { modifier, onCoordinateSelected ->
+            AddressMapSearchPanel(
+                modifier = modifier,
+                query = query,
+                results = results,
+                selected = selected,
+                searching = searching,
+                status = status,
+                onQueryChange = {
+                    query = it.take(200)
+                    selected = null
+                    results = emptyList()
+                    status = null
+                    searching = false
+                },
+                onSelect = { result ->
+                    selected = result
+                    focusManager.clearFocus()
+                    onCoordinateSelected(result.coordinate)
+                },
+            )
+        },
+    )
+}
+
+@Composable
+private fun AddressMapSearchPanel(
+    modifier: Modifier,
+    query: String,
+    results: List<AddressResult>,
+    selected: AddressResult?,
+    searching: Boolean,
+    status: Int?,
+    onQueryChange: (String) -> Unit,
+    onSelect: (AddressResult) -> Unit,
+) {
+    RouteWiseMapOverlay(modifier = modifier) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(RouteWiseSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
+        ) {
+            RouteWiseSearchField(
+                value = query,
+                onValueChange = onQueryChange,
+                label = stringResource(R.string.address_query),
+            )
+            if (searching) RouteWiseStatusText(stringResource(R.string.address_searching))
+            status?.let {
+                if (it == R.string.address_unavailable) RouteWiseErrorText(stringResource(it))
+                else RouteWiseStatusText(stringResource(it))
+            }
+            results.take(3).forEach { result ->
+                RouteWiseFilterChip(
+                    selected = selected == result,
+                    onClick = { onSelect(result) },
+                    label = {
+                        Text(result.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
     }
 }

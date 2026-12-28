@@ -506,10 +506,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     }
 
     addressPickTarget?.let { target ->
+        val savedCoordinate = if (target == MapPickTarget.ORIGIN) originMapPoint else destinationMapPoint
         AddressSearchDialog(
             title = stringResource(if (target == MapPickTarget.ORIGIN) R.string.address_pick_origin else R.string.address_pick_destination),
+            initialCoordinate = savedCoordinate?.let(::decodeMapCoordinate) ?: MapCoordinate(35.6892, 51.3890),
             onDismiss = { addressPickTarget = null },
-            onMap = { addressPickTarget = null; mapPickTarget = target },
             onConfirm = { coordinate ->
                 plannerState.updateEndpoint(target, coordinate)
                 addressPickTarget = null

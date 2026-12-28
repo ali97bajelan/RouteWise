@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -55,8 +56,11 @@ internal fun MapPointPickerDialog(
     initialCoordinate: MapCoordinate,
     onDismiss: () -> Unit,
     onConfirm: (MapCoordinate) -> Unit,
+    searchContent: (@Composable (Modifier, (MapCoordinate) -> Unit) -> Unit)? = null,
 ) {
     var center by remember(initialCoordinate) { mutableStateOf(initialCoordinate) }
+    var cameraTarget by remember { mutableStateOf<MapCoordinate?>(null) }
+    var cameraRequest by remember { mutableIntStateOf(0) }
     var mapLoaded by remember { mutableStateOf(false) }
     var mapFailed by remember { mutableStateOf(false) }
 
@@ -96,9 +100,27 @@ internal fun MapPointPickerDialog(
                 ) {
                     MapLibrePickerMap(
                         initialCoordinate = initialCoordinate,
+                        cameraTarget = cameraTarget,
+                        cameraRequest = cameraRequest,
                         onCenterChanged = { center = it },
                         onMapLoaded = { mapLoaded = true },
                     )
+                    searchContent?.let { content ->
+                        content(
+                            Modifier
+                                .align(Alignment.TopCenter)
+                                .fillMaxWidth()
+                                .padding(
+                                    start = RouteWiseSpacing.sm,
+                                    top = RouteWiseSpacing.sm,
+                                    end = 64.dp,
+                                ),
+                        ) { coordinate ->
+                            center = coordinate
+                            cameraTarget = coordinate
+                            cameraRequest++
+                        }
+                    }
                     CenterMapPin(
                         modifier = Modifier.align(Alignment.Center),
                         description = stringResource(R.string.map_picker_pin_description),
@@ -114,7 +136,7 @@ internal fun MapPointPickerDialog(
                     }
                     if (!mapLoaded && !mapFailed) {
                         RouteWiseMapOverlay(
-                            modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 64.dp, bottom = 8.dp),
                             bordered = false,
                         ) {
                             Text(
@@ -126,7 +148,7 @@ internal fun MapPointPickerDialog(
                     }
                     if (mapFailed) {
                         Surface(
-                            modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 64.dp, bottom = 8.dp),
                             shape = MaterialTheme.shapes.extraSmall,
                             color = MaterialTheme.colorScheme.errorContainer,
                         ) {
@@ -166,6 +188,8 @@ internal fun MapPointPickerDialog(
 @Composable
 private fun MapLibrePickerMap(
     initialCoordinate: MapCoordinate,
+    cameraTarget: MapCoordinate?,
+    cameraRequest: Int,
     onCenterChanged: (MapCoordinate) -> Unit,
     onMapLoaded: () -> Unit,
 ) {
@@ -173,6 +197,14 @@ private fun MapLibrePickerMap(
     val currentOnMapLoaded by rememberUpdatedState(onMapLoaded)
     var mapState by remember { mutableStateOf<MapLibreMap?>(null) }
     val mapView = rememberRouteWiseMapView()
+
+    LaunchedEffect(mapState, cameraTarget, cameraRequest) {
+        val map = mapState ?: return@LaunchedEffect
+        val target = cameraTarget ?: return@LaunchedEffect
+        map.animateCamera(
+            CameraUpdateFactory.newLatLngZoom(LatLng(target.latitude, target.longitude), 15.0),
+        )
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
