@@ -99,6 +99,8 @@ internal object RouteWiseWarningColors {
     val border = Color(0xFFF59E0B)
 }
 
+internal val RouteWiseMetroSchematicColor = Color(0xFFEF4444)
+
 internal val RouteWiseMonoSmall = TextStyle(
     fontFamily = Mono,
     fontWeight = FontWeight.SemiBold,

@@ -1,30 +1,21 @@
 package com.example.routewise.ui
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -234,12 +224,12 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     }
 
     val panelListState = rememberLazyListState()
-    val plannerPanelContent: @Composable (Modifier) -> Unit = { panelModifier ->
+    val plannerPanelContent: @Composable (Modifier, Boolean) -> Unit = { panelModifier, showMapPreview ->
         LazyColumn(
             state = panelListState,
             modifier = panelModifier.widthIn(max = 640.dp).fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.lg),
+            contentPadding = PaddingValues(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
         ) {
             item {
                 PlannerHeaderSection(
@@ -248,66 +238,70 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                     onBrowseSavedJourneys = onBrowseSavedJourneys,
                 )
             }
-            item {
-                Text(stringResource(R.string.metro_planner_title), style = MaterialTheme.typography.headlineMedium)
-            }
-            item {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                ) {
-                    Text(
-                        stringResource(R.string.metro_walk_mode),
-                        modifier = Modifier.padding(horizontal = RouteWiseSpacing.md, vertical = RouteWiseSpacing.sm),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+            if (showMapPreview && snapshot != null) {
+                item {
+                    PlannerMapPreview(
+                        origin = mapOrigin,
+                        destination = mapDestination,
+                        metroStations = selectedMetroStations,
+                        accessRoute = accessRoute,
+                        egressRoute = egressRoute,
                     )
                 }
             }
-            item {
-                Text(
-                    stringResource(R.string.map_picker_online_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
             if (snapshot != null) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md)) {
-                        PlannerEndpointPickerActions(
-                            originMapPoint = originMapPoint,
-                            destinationMapPoint = destinationMapPoint,
-                            originStationId = originStationId,
-                            destinationStationId = destinationStationId,
-                            onPickOriginMap = { mapPickTarget = MapPickTarget.ORIGIN },
-                            onPickDestinationMap = { mapPickTarget = MapPickTarget.DESTINATION },
-                            onPickOriginAddress = { addressPickTarget = MapPickTarget.ORIGIN },
-                            onPickDestinationAddress = { addressPickTarget = MapPickTarget.DESTINATION },
-                            onPickOriginStation = { stationPickTarget = MapPickTarget.ORIGIN },
-                            onPickDestinationStation = { stationPickTarget = MapPickTarget.DESTINATION },
-                        )
-                        MapPointSummary(
-                            point = originMapPoint,
-                            selectedStationName = originStationId?.let(snapshot.stations::get)?.let { stationName(it, english) },
-                            endpointLabel = stringResource(R.string.metro_origin),
-                        )
-                        MapPointSummary(
-                            point = destinationMapPoint,
-                            selectedStationName = destinationStationId?.let(snapshot.stations::get)?.let { stationName(it, english) },
-                            endpointLabel = stringResource(R.string.metro_destination),
-                        )
-                        PlannerDepartureSection(
-                            travelTime = travelTime,
-                            holiday = holiday,
-                            onTravelTimeChange = { travelTimeText = it },
-                            onHolidayChange = { holiday = it },
-                        )
-                        PlannerSearchActions(
-                            canSearch = mapOrigin != null && mapDestination != null && !isSearching,
-                            canSwap = mapOrigin != null || mapDestination != null,
-                            onSearch = plannerState::requestSearch,
-                            onSwap = plannerState::swapEndpoints,
-                        )
+                    PlannerEndpointPickerActions(
+                        originValue = originStationId?.let(snapshot.stations::get)?.let { stationName(it, english) }
+                            ?: originMapPoint?.let(::decodeMapCoordinate)?.let(::formatMapCoordinate),
+                        destinationValue = destinationStationId?.let(snapshot.stations::get)?.let { stationName(it, english) }
+                            ?: destinationMapPoint?.let(::decodeMapCoordinate)?.let(::formatMapCoordinate),
+                        canSwap = mapOrigin != null || mapDestination != null,
+                        onSwap = plannerState::swapEndpoints,
+                        onPickOriginMap = { mapPickTarget = MapPickTarget.ORIGIN },
+                        onPickDestinationMap = { mapPickTarget = MapPickTarget.DESTINATION },
+                        onPickOriginAddress = { addressPickTarget = MapPickTarget.ORIGIN },
+                        onPickDestinationAddress = { addressPickTarget = MapPickTarget.DESTINATION },
+                        onPickOriginStation = { stationPickTarget = MapPickTarget.ORIGIN },
+                        onPickDestinationStation = { stationPickTarget = MapPickTarget.DESTINATION },
+                    )
+                }
+                item {
+                    PlannerDepartureSection(
+                        travelTime = travelTime,
+                        holiday = holiday,
+                        onTravelTimeChange = { travelTimeText = it },
+                        onHolidayChange = { holiday = it },
+                    )
+                }
+                item {
+                    PlannerSearchActions(
+                        canSearch = mapOrigin != null && mapDestination != null && !isSearching,
+                        onSearch = plannerState::requestSearch,
+                    )
+                }
+                if (result == null) {
+                    item {
+                        RouteWiseCard {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(RouteWiseSpacing.lg),
+                                verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
+                            ) {
+                                Text(stringResource(R.string.metro_results_title), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    stringResource(
+                                        R.string.metro_results_caption,
+                                        MINUTES_PER_METRO_STOP,
+                                        MINUTES_PER_METRO_TRANSFER,
+                                        LOCATION_ROUTE_LIMIT,
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
                 if (isSearching) {
@@ -444,50 +438,29 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val content = pageContent) {
             RoutePageContent.Planner -> BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-            if (maxWidth >= 840.dp) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    JourneyRouteMap(
-                        origin = mapOrigin,
-                        destination = mapDestination,
-                        metroStations = selectedMetroStations,
-                        accessRoute = accessRoute,
-                        egressRoute = egressRoute,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                    Surface(
-                        modifier = Modifier.fillMaxHeight().widthIn(min = 360.dp, max = 480.dp),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        tonalElevation = 4.dp,
-                    ) {
-                        plannerPanelContent(Modifier.fillMaxSize())
+                if (maxWidth >= 840.dp) {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        JourneyRouteMap(
+                            origin = mapOrigin,
+                            destination = mapDestination,
+                            metroStations = selectedMetroStations,
+                            accessRoute = accessRoute,
+                            egressRoute = egressRoute,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                        Surface(
+                            modifier = Modifier.fillMaxHeight().widthIn(min = 360.dp, max = 480.dp),
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            tonalElevation = 4.dp,
+                        ) {
+                            plannerPanelContent(Modifier.fillMaxSize(), false)
+                        }
                     }
+                } else {
+                    plannerPanelContent(Modifier.fillMaxSize(), true)
                 }
-            } else {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    JourneyRouteMap(
-                        origin = mapOrigin,
-                        destination = mapDestination,
-                        metroStations = selectedMetroStations,
-                        accessRoute = accessRoute,
-                        egressRoute = egressRoute,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .fillMaxHeight(0.78f),
-                        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        tonalElevation = 4.dp,
-                    ) {
-                        plannerPanelContent(Modifier.fillMaxSize())
-                    }
-                }
-            }
             }
             is RoutePageContent.Compare -> {
                 if (snapshot != null) RouteResultsScreen(

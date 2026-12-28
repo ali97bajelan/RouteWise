@@ -60,10 +60,11 @@ internal fun JourneyRouteMap(
     accessRoute: WalkingRoute?,
     egressRoute: WalkingRoute?,
     modifier: Modifier = Modifier,
+    showPlanningLegend: Boolean = false,
 ) {
     val accessColor = MaterialTheme.colorScheme.primary.toArgb()
     val egressColor = MaterialTheme.colorScheme.secondary.toArgb()
-    val metroColor = MaterialTheme.colorScheme.tertiary.toArgb()
+    val metroColor = RouteWiseMetroSchematicColor.toArgb()
     val markerHaloColor = MaterialTheme.colorScheme.onSurface.toArgb()
     var mapState by remember { mutableStateOf<MapLibreMap?>(null) }
     var styleState by remember { mutableStateOf<Style?>(null) }
@@ -164,15 +165,21 @@ internal fun JourneyRouteMap(
             modifier = Modifier.padding(RouteWiseSpacing.md),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            if (origin != null && accessRoute == null) {
-                MapLegend(stringResource(R.string.map_route_origin), Color(accessColor))
+            if (showPlanningLegend) {
+                MapLegend(stringResource(R.string.map_access_legend), Color(accessColor))
+                MapLegend(stringResource(R.string.map_egress_legend), Color(egressColor))
+                MapLegend(stringResource(R.string.map_metro_schematic), Color(metroColor))
+            } else {
+                if (origin != null && accessRoute == null) {
+                    MapLegend(stringResource(R.string.map_route_origin), Color(accessColor))
+                }
+                if (destination != null && egressRoute == null) {
+                    MapLegend(stringResource(R.string.map_route_destination), Color(egressColor))
+                }
+                if (accessRoute != null) MapLegend(stringResource(R.string.map_access_legend), Color(accessColor))
+                if (egressRoute != null) MapLegend(stringResource(R.string.map_egress_legend), Color(egressColor))
+                if (metroStations.isNotEmpty()) MapLegend(stringResource(R.string.map_metro_schematic), Color(metroColor))
             }
-            if (destination != null && egressRoute == null) {
-                MapLegend(stringResource(R.string.map_route_destination), Color(egressColor))
-            }
-            if (accessRoute != null) MapLegend(stringResource(R.string.map_access_legend), Color(accessColor))
-            if (egressRoute != null) MapLegend(stringResource(R.string.map_egress_legend), Color(egressColor))
-            if (metroStations.isNotEmpty()) MapLegend(stringResource(R.string.map_metro_schematic), Color(metroColor))
         }
 
         RouteWiseMapOverlay(
