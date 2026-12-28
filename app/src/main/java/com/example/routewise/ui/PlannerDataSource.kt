@@ -14,6 +14,9 @@ import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.LocationJourneyPlanner
 import com.example.routewise.routing.MetroRouter
 import com.example.routewise.routing.WalkingProvider
+import com.example.routewise.routing.StationSelector
+import com.example.routewise.routing.LOCATION_CANDIDATE_LIMIT
+import com.example.routewise.routing.nearestEntrance
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +69,14 @@ internal class PlannerDataSource(private val context: Context) {
 }
 
 internal class PlannerSearchController(private val walkingProvider: WalkingProvider) {
+    suspend fun prefetchWalkingLeg(endpoint: Coordinate, stations: List<CandidateStation>, boarding: Boolean) {
+        val station = StationSelector(shortlistLimit = LOCATION_CANDIDATE_LIMIT)
+            .shortlist(endpoint, stations).firstOrNull() ?: return
+        val entrance = station.nearestEntrance(endpoint)?.coordinate ?: return
+        if (endpoint == entrance) return
+        if (boarding) walkingProvider.route(endpoint, entrance) else walkingProvider.route(entrance, endpoint)
+    }
+
     suspend fun search(
         router: MetroRouter,
         origin: Coordinate,

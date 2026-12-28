@@ -127,6 +127,9 @@ internal fun explainLocationOrder(
     }
 }
 
+internal fun CandidateStation.nearestEntrance(endpoint: Coordinate): StationAccess? =
+    entrances.minWithOrNull(compareBy({ haversineMeters(endpoint, it.coordinate) }, { it.id }))
+
 internal class LocationJourneyPlanner(
     private val walkingProvider: WalkingProvider,
     private val metroRoute: (String, String, Int) -> MetroRouter.Result,
@@ -241,9 +244,6 @@ internal class LocationJourneyPlanner(
 
     private fun atStation(coordinate: Coordinate): WalkingRouteResult =
         WalkingRouteResult.Success(WalkingRoute(WalkingLeg(0.0, 0.0), listOf(coordinate)))
-
-    private fun CandidateStation.nearestEntrance(endpoint: Coordinate): StationAccess? =
-        entrances.minWithOrNull(compareBy({ haversineMeters(endpoint, it.coordinate) }, { it.id }))
 
     private suspend fun walk(source: Coordinate, target: Coordinate): WalkingRouteResult {
         currentCoroutineContext().ensureActive()

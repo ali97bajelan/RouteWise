@@ -137,6 +137,16 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
 
     val mapOrigin = originMapPoint?.let(::decodeMapCoordinate)?.let { Coordinate(it.latitude, it.longitude) }
     val mapDestination = destinationMapPoint?.let(::decodeMapCoordinate)?.let { Coordinate(it.latitude, it.longitude) }
+    LaunchedEffect(network, mapOrigin, originStationId) {
+        if (network != null && mapOrigin != null && originStationId == null) {
+            searchController.prefetchWalkingLeg(mapOrigin, network.stations, boarding = true)
+        }
+    }
+    LaunchedEffect(network, mapDestination, destinationStationId) {
+        if (network != null && mapDestination != null && destinationStationId == null) {
+            searchController.prefetchWalkingLeg(mapDestination, network.stations, boarding = false)
+        }
+    }
     var plan by remember(
         snapshot,
         mapOrigin,
