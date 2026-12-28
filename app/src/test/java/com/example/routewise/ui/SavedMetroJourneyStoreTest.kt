@@ -8,6 +8,8 @@ import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.TehranMetroStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LocationJourney
+import com.example.routewise.routing.LocationJourneyOrder
+import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.MetroGraph
 import com.example.routewise.routing.MetroPath
@@ -17,6 +19,7 @@ import com.example.routewise.routing.StationPair
 import com.example.routewise.routing.WalkingLeg
 import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.WalkingRouteResult
+import com.example.routewise.routing.orderLocationJourneys
 import com.google.gson.Gson
 import java.io.File
 import java.io.IOException
@@ -27,6 +30,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -91,6 +95,57 @@ class SavedMetroJourneyStoreTest {
         assertEquals(null, partial.walkingSeconds)
         assertTrue(!Gson().toJson(saved).contains("35.1234567"))
         assertTrue(!Gson().toJson(saved).contains("51.1234567"))
+    }
+
+    @Test fun displacedSelectionFeedsMapDetailsAndSavedSummaryFromOneJourney() {
+        val pattern = ServicePattern("p", "line", "forward", listOf("a", "b"))
+        val edge = MetroEdge.Ride(MetroState("a", "p"), MetroState("b", "p"), null, 1)
+        val snapshot = TehranMetroSnapshot(
+            "test", "test", listOf(
+                TehranMetroStation("a", "مبدأ", "Origin", "operational", 35.0, 51.0),
+                TehranMetroStation("b", "مقصد", "Destination", "operational", 35.1, 51.1),
+            ).associateBy { it.id },
+            mapOf("line" to TehranMetroLine("line", "1", "خط", "Line", null)),
+            MetroGraph(listOf(pattern), listOf(edge)),
+        )
+        val access = WalkingRouteResult.Success(WalkingRoute(
+            WalkingLeg(90.0, 120.0), listOf(Coordinate(35.0, 50.99), Coordinate(35.0, 51.0)),
+        ))
+        val egress = WalkingRouteResult.Success(WalkingRoute(
+            WalkingLeg(150.0, 200.0), listOf(Coordinate(35.1, 51.1), Coordinate(35.1, 51.11)),
+        ))
+        val displaced = LocationJourney(StationPair("a", "b"), MetroPath(listOf(edge)), access, egress)
+        val visible = List(10) { index ->
+            LocationJourney(StationPair("other-$index", "destination-$index"), MetroPath(emptyList()), null, null)
+        }
+        val plan = LocationJourneyPlan(
+            journeys = visible,
+            hasTruncatedMetroSearch = false,
+            hasIncompleteWalking = false,
+            originCandidates = 2,
+            destinationCandidates = 2,
+            connectedOrigins = 2,
+            connectedDestinations = 2,
+            hasReducedShortlist = false,
+            allJourneys = visible + displaced,
+        )
+
+        val selected = requireNotNull(selectedPlannerJourney(
+            plan, displaced.metro, orderLocationJourneys(plan.journeys, LocationJourneyOrder.LEAST_WALKING),
+        ))
+        val map = RoutePage.MAP.content(plan, selected) as RoutePageContent.Details
+        val details = RoutePage.STEPS.content(plan, selected) as RoutePageContent.Details
+        val saved = snapshotMetroJourney(details.journey, snapshot)
+
+        assertSame(displaced, selected)
+        assertSame(selected, map.journey)
+        assertSame(selected, details.journey)
+        assertSame(access.route, map.journey.accessRoute)
+        assertSame(egress.route, map.journey.egressRoute)
+        assertEquals("a", saved.origin.id)
+        assertEquals("b", saved.destination.id)
+        assertEquals(listOf("a", "b"), saved.steps.single().stations.map { it.id })
+        assertEquals(SavedWalkingLegs(SavedWalkingLeg(90.0, 120.0), SavedWalkingLeg(150.0, 200.0)), saved.walkingLegs)
     }
 
     @Test fun savesReopensAndRemovesRoutes() = runBlocking {

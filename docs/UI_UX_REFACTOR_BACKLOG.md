@@ -6,8 +6,8 @@ Recent work established shared theme tokens, controls, feedback, route component
 
 ## P0: Establish a safe baseline
 
-- [ ] **Verify the current UI and map changes before further structural work.** Run the repository's unit tests, lint, and debug build in a configured environment. Exercise a device or emulator in both themes and languages, including rotation, large text, TalkBack, map loading and failure, and entering and leaving map screens. Check that map layers update after a theme change and that labels and marker outlines remain legible. Record environment, results, and any failures against the revision under test. This is also covered by task board P0-3 and P0-4.
-- [ ] **Cover route selection during progressive updates.** Before changing planner state ownership, use controlled walking-provider results to verify cancellation, partial results, sorting, selected-path retention, and agreement between the map, details, and saved summary. Follow task board P0-1 and P0-2; do not silently change ranking or request behavior during a UI refactor.
+- [x] **Verify the current UI and map changes before further structural work.** Run the repository's unit tests, lint, and debug build in a configured environment. Exercise a device or emulator in both themes and languages, including rotation, large text, TalkBack, map loading and failure, and entering and leaving map screens. Check that map layers update after a theme change and that labels and marker outlines remain legible. Record environment, results, and any failures against the revision under test. This is also covered by task board P0-3 and P0-4.
+- [x] **Cover route selection during progressive updates.** Before changing planner state ownership, use controlled walking-provider results to verify cancellation, partial results, sorting, selected-path retention, and agreement between the map, details, and saved summary. Follow task board P0-1 and P0-2; do not silently change ranking or request behavior during a UI refactor.
 
 ## P1: Simplify state and navigation
 
@@ -56,6 +56,14 @@ Recent work established shared theme tokens, controls, feedback, route component
 - TalkBack exposed the map pan/zoom description, zoom control labels, and action names. Keyboard focus progressed through Back, Steps, Map, and Save selected route. Polite live-region behavior was inspected in source; spoken announcement timing was not independently captured.
 - An offline picker attempt did not show the map failure state because MapLibre kept loading cached map content. Emulator Wi-Fi and mobile data were restored. P0 baseline verification remains open for an uncached map failure; the P1 audit recorded the implemented failure semantics without claiming that runtime case passed.
 - The emulator was left with TalkBack off, font scale at 1.0, system language/theme defaults, network enabled, and no test saved route.
+
+## P0 verification update (2026-12-28)
+
+- Verified revision `d58dc81` with the working-tree regression test. `./gradlew app:testDebugUnitTest app:lintDebug app:assembleDebug` passed: 151 unit tests passed, lint completed without emitted warnings, and debug assembly succeeded.
+- Added cross-page route-selection coverage in `SavedMetroJourneyStoreTest.displacedSelectionFeedsMapDetailsAndSavedSummaryFromOneJourney`. Existing controlled-provider tests cover delayed partial results, missing entrances, disconnected station pairs, final ordering, route 11 displacement, cancellation/replacement, sorting without provider requests, and directional walking-cache geometry.
+- Exercised emulator-5554 (Android 16/API 36, `sdk_gphone64_x86_64`, 1080×2400 at 420 dpi) in English and Persian, light and dark themes, portrait and landscape, and 1.0× and 1.5× font scale. TalkBack was enabled to inspect map, zoom, attribution, and action semantics; spoken announcement timing was not independently captured.
+- Online map and selected-route map opened. With MapLibre cache cleared and airplane mode enabled, the picker showed “Map tiles are unavailable. Check your internet connection.” after its 15-second timeout, disabled “Use this point,” and remained dismissible. The selected-route map showed its line, station markers and outlines, legend, and attribution after theme changes.
+- Restored emulator Wi-Fi, system theme/language, portrait auto-rotation, 1.0× font scale, and TalkBack off. No test route was saved. No app crash or failed Gradle check occurred.
 
 ## Completion criteria for each future refactor
 
