@@ -49,6 +49,7 @@ internal fun AddressSearchDialog(
     var status by remember { mutableStateOf<Int?>(null) }
     var searching by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
+    var mapReviewCoordinate by remember { mutableStateOf<MapCoordinate?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -121,8 +122,22 @@ internal fun AddressSearchDialog(
             }
         },
         confirmButton = {
-            RouteWisePrimaryButton(onClick = { selected?.let { onConfirm(it.coordinate) } }, enabled = selected != null) { Text(stringResource(R.string.address_confirm)) }
+            RouteWisePrimaryButton(
+                onClick = { mapReviewCoordinate = selected?.coordinate },
+                enabled = selected != null,
+            ) {
+                Text(stringResource(R.string.address_review_on_map))
+            }
         },
         dismissButton = { RouteWiseTextButton(onClick = onDismiss) { Text(stringResource(R.string.map_picker_cancel)) } },
     )
+
+    mapReviewCoordinate?.let { coordinate ->
+        MapPointPickerDialog(
+            title = stringResource(R.string.address_review_title),
+            initialCoordinate = coordinate,
+            onDismiss = { mapReviewCoordinate = null },
+            onConfirm = onConfirm,
+        )
+    }
 }

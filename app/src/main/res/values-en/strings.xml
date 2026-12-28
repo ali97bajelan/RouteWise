@@ -249,7 +249,8 @@
     <string name="address_no_results">No results found. Try another search or choose a point on the map.</string>
     <string name="address_unavailable">Address search is unavailable. Choose a point on the map instead.</string>
     <string name="address_use_map">Choose on map</string>
-    <string name="address_confirm">Use selected result</string>
+    <string name="address_review_title">Confirm location</string>
+    <string name="address_review_on_map">Review on map</string>
     <string name="compare_walking_missing_entrance">Some displayed options have no matched station entrance, so their walking estimates are unknown.</string>
     <string name="compare_walking_no_route">No mapped pedestrian route was found for some displayed options.</string>
     <string name="compare_walking_unavailable">The walking service is temporarily unavailable for some displayed options. Metro routes remain available.</string>
