@@ -261,7 +261,6 @@
     <string name="timetable_train_times">قطار: حرکت %1$s · رسیدن به ایستگاه %2$s</string>
     <string name="timetable_arrival">زمان تقریبی رسیدن: %1$s</string>
     <string name="timetable_walking_unknown">زمان رسیدن به مقصد نامشخص است: زمان پیاده‌روی در دسترس نیست.</string>
-    <string name="timetable_unavailable">زمان رسیدن برنامه‌ای برای این مسیر یا ساعت در دسترس نیست.</string>
     <string name="settings_title">تنظیمات</string>
     <string name="settings_language">زبان</string>
     <string name="settings_theme">پوسته</string>
@@ -279,7 +278,6 @@
     <string name="results_view_steps">مشاهده مراحل ←</string>
     <string name="results_steps">مراحل</string>
     <string name="results_map">نقشه</string>
-    <string name="results_wait_unknown">زمان انتظار نامشخص</string>
     <string name="results_total_walk">کل پیاده‌روی: %1$s · %2$d دقیقه</string>
     <string name="results_walk_leg">پیاده %1$s · %2$d دقیقه</string>
     <string name="results_transfer_at">تعویض در %1$s</string>

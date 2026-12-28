@@ -112,6 +112,5 @@ internal fun RouteTimetableSummary(scheduled: ScheduledTrip?, firstTrip: Schedul
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        RouteWiseWarningBadge(stringResource(R.string.timetable_unavailable))
     }
 }

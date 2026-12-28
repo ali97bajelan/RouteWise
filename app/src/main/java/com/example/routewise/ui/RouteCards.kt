@@ -74,9 +74,6 @@ internal fun SuggestedRouteCard(
             ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    if (scheduled == null) {
-                        RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
-                    }
                 }
                 RouteTimetableSummary(scheduled, firstTrip)
                 val distance = journey.walkingMeters?.let { walkingDistanceLabel(it) }

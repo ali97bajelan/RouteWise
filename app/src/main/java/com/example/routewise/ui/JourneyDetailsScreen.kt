@@ -83,7 +83,6 @@ internal fun JourneyDetailsScreen(
             val walk = journey.walkingMeters
             val seconds = journey.walkingSeconds
             Text(if (walk != null && seconds != null) stringResource(R.string.results_total_walk, walkingDistanceLabel(walk), ceil(seconds / 60.0).toInt()) else stringResource(R.string.metro_walking_unknown), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
         }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = RouteWiseSpacing.lg, end = RouteWiseSpacing.lg, top = RouteWiseSpacing.sm, bottom = RouteWiseSpacing.xl), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.lg)) {
             if (page == RoutePage.MAP) item {
@@ -112,8 +111,7 @@ internal fun JourneyDetailsScreen(
                                     Text(stringResource(R.string.detail_ride_toward, line.code, stationName(snapshot.stations.getValue(step.stationIds.last()), english)), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                                     Text(stringResource(R.string.detail_stops, step.stationIds.size - 1), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                                 }
-                                RouteWiseWarningBadge(stringResource(R.string.results_wait_unknown))
-                                Text(step.stationIds.joinToString(" · ") { stationName(snapshot.stations.getValue(it), english) }, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                                                    Text(step.stationIds.joinToString(" · ") { stationName(snapshot.stations.getValue(it), english) }, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                             }
                         }
                         is MetroRouteStep.Transfer -> JourneyTimelineItem("⇄", colors.primary, true, true) {
