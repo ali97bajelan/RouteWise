@@ -188,7 +188,6 @@
     <string name="map_picker_nearest_station">Nearest mapped metro station: %1$s</string>
     <string name="map_picker_distance">%1$d m away in a straight line</string>
     <string name="map_picker_coordinates">Selected point: %1$s</string>
-    <string name="map_picker_route_disclosure">RouteWise checks three nearby stations per point and uses each station’s closest mapped entrance by straight-line distance. Entrance access is unverified.</string>
     <string name="map_picker_online_note">Map tiles load online and include the viewed area in tile requests. Station matching happens on this device.</string>
     <string name="map_picker_use_point">Use this point</string>
     <string name="metro_walk_mode">Metro + walk</string>

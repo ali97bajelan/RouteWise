@@ -188,7 +188,6 @@
     <string name="map_picker_nearest_station">نزدیک‌ترین ایستگاه ثبت‌شدهٔ مترو: %1$s</string>
     <string name="map_picker_distance">%1$d متر فاصلهٔ مستقیم تا ایستگاه</string>
     <string name="map_picker_coordinates">نقطهٔ انتخاب‌شده: %1$s</string>
-    <string name="map_picker_route_disclosure">سه ایستگاه نزدیک هر نقطه بررسی می‌شوند و برای هر ایستگاه نزدیک‌ترین ورودی ثبت‌شده بر اساس فاصلهٔ مستقیم انتخاب می‌شود. دسترسی به ورودی‌ها تأیید نشده است.</string>
     <string name="map_picker_online_note">کاشی‌های نقشه آنلاین بارگیری می‌شوند و محدودهٔ نمایش را در درخواست‌ها دارند. تطبیق ایستگاه روی همین دستگاه انجام می‌شود.</string>
     <string name="map_picker_use_point">استفاده از این نقطه</string>
     <string name="walking_routes_title">مسیرهای پیاده‌روی</string>
