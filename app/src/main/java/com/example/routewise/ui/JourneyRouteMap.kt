@@ -25,8 +25,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.routewise.R
+import com.example.routewise.data.TehranMetroLine
+import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.TehranMetroStation
 import com.example.routewise.routing.Coordinate
+import com.example.routewise.routing.MetroRouteStep
 import com.example.routewise.routing.WalkingRoute
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -52,6 +55,29 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import java.util.Locale
 
+internal data class MetroMapLineSegment(
+    val line: TehranMetroLine,
+    val coordinates: List<Coordinate>,
+)
+
+private data class MetroMapOverlayIds(
+    val sourceId: String,
+    val lineLayerId: String,
+    val stationLayerId: String,
+)
+
+internal fun buildMetroMapLineSegments(
+    steps: List<MetroRouteStep>,
+    snapshot: TehranMetroSnapshot,
+): List<MetroMapLineSegment> =
+    steps.filterIsInstance<MetroRouteStep.Ride>().mapNotNull { ride ->
+        val line = snapshot.lines[ride.pattern.lineId] ?: return@mapNotNull null
+        val coordinates = ride.stationIds.mapNotNull { stationId ->
+            snapshot.stations[stationId]?.let { Coordinate(it.latitude, it.longitude) }
+        }
+        if (coordinates.size < 2) null else MetroMapLineSegment(line, coordinates)
+    }
+
 @Composable
 internal fun JourneyRouteMap(
     origin: Coordinate?,
@@ -61,13 +87,16 @@ internal fun JourneyRouteMap(
     egressRoute: WalkingRoute?,
     modifier: Modifier = Modifier,
     showPlanningLegend: Boolean = false,
+    metroLineSegments: List<MetroMapLineSegment> = emptyList(),
 ) {
     val accessColor = MaterialTheme.colorScheme.primary.toArgb()
     val egressColor = MaterialTheme.colorScheme.secondary.toArgb()
     val metroColor = RouteWiseMetroSchematicColor.toArgb()
+    val metroLineColors = metroLineSegments.map { metroLineColor(it.line).toArgb() }
     val markerHaloColor = MaterialTheme.colorScheme.onSurface.toArgb()
     var mapState by remember { mutableStateOf<MapLibreMap?>(null) }
     var styleState by remember { mutableStateOf<Style?>(null) }
+    var metroOverlayIds by remember { mutableStateOf(emptyList<MetroMapOverlayIds>()) }
     val mapView = rememberRouteWiseMapView()
 
     Box(modifier = modifier.clip(MaterialTheme.shapes.large)) {
@@ -78,21 +107,11 @@ internal fun JourneyRouteMap(
                     getMapAsync { map ->
                         map.setStyle("https://tiles.openfreemap.org/styles/liberty") { style ->
                             val empty = FeatureCollection.fromFeatures(emptyArray<Feature>())
-                            style.addSource(GeoJsonSource("metro-route-source", empty))
                             style.addSource(GeoJsonSource("access-route-source", empty))
                             style.addSource(GeoJsonSource("egress-route-source", empty))
-                            style.addSource(GeoJsonSource("metro-stations-source", empty))
                             style.addSource(GeoJsonSource("origin-marker-source", empty))
                             style.addSource(GeoJsonSource("destination-marker-source", empty))
 
-                            style.addLayer(
-                                LineLayer("metro-route-line", "metro-route-source").withProperties(
-                                    lineColor(metroColor.toHexColor()),
-                                    lineWidth(4f),
-                                    lineCap(Property.LINE_CAP_ROUND),
-                                    lineJoin(Property.LINE_JOIN_ROUND),
-                                ),
-                            )
                             style.addLayer(
                                 LineLayer("access-route-line", "access-route-source").withProperties(
                                     lineColor(accessColor.toHexColor()),
@@ -110,12 +129,6 @@ internal fun JourneyRouteMap(
                                 ),
                             )
                             style.addLayer(
-                                CircleLayer("metro-stations-halo", "metro-stations-source").withProperties(
-                                    circleColor(markerHaloColor.toHexColor()),
-                                    circleRadius(6.5f),
-                                ),
-                            )
-                            style.addLayer(
                                 CircleLayer("origin-marker-halo", "origin-marker-source").withProperties(
                                     circleColor(markerHaloColor.toHexColor()),
                                     circleRadius(11.5f),
@@ -125,14 +138,6 @@ internal fun JourneyRouteMap(
                                 CircleLayer("destination-marker-halo", "destination-marker-source").withProperties(
                                     circleColor(markerHaloColor.toHexColor()),
                                     circleRadius(11.5f),
-                                ),
-                            )
-                            style.addLayer(
-                                CircleLayer("metro-stations-layer", "metro-stations-source").withProperties(
-                                    circleColor(metroColor.toHexColor()),
-                                    circleRadius(4f),
-                                    circleStrokeColor(routeWiseOnAccent(Color(metroColor)).toArgb().toHexColor()),
-                                    circleStrokeWidth(1.5f),
                                 ),
                             )
                             style.addLayer(
@@ -168,7 +173,6 @@ internal fun JourneyRouteMap(
             if (showPlanningLegend) {
                 MapLegend(stringResource(R.string.map_access_legend), Color(accessColor))
                 MapLegend(stringResource(R.string.map_egress_legend), Color(egressColor))
-                MapLegend(stringResource(R.string.map_metro_schematic), Color(metroColor))
             } else {
                 if (origin != null && accessRoute == null) {
                     MapLegend(stringResource(R.string.map_route_origin), Color(accessColor))
@@ -178,7 +182,17 @@ internal fun JourneyRouteMap(
                 }
                 if (accessRoute != null) MapLegend(stringResource(R.string.map_access_legend), Color(accessColor))
                 if (egressRoute != null) MapLegend(stringResource(R.string.map_egress_legend), Color(egressColor))
-                if (metroStations.isNotEmpty()) MapLegend(stringResource(R.string.map_metro_schematic), Color(metroColor))
+            }
+            if (metroLineSegments.isEmpty()) {
+                if (showPlanningLegend && metroStations.isEmpty()) {
+                    MapLegend(stringResource(R.string.map_metro_schematic), Color(metroColor))
+                } else if (metroStations.isNotEmpty()) {
+                    MapLegend(stringResource(R.string.map_metro_schematic), Color(metroColor))
+                }
+            } else {
+                metroLineSegments.distinctBy { it.line.id }.forEach { segment ->
+                    MapLegend(segment.line.code, metroLineColor(segment.line))
+                }
             }
         }
 
@@ -193,18 +207,12 @@ internal fun JourneyRouteMap(
         }
     }
 
-    LaunchedEffect(styleState, accessColor, egressColor, metroColor, markerHaloColor) {
+    LaunchedEffect(styleState, accessColor, egressColor, markerHaloColor) {
         val style = styleState ?: return@LaunchedEffect
-        style.getLayer("metro-route-line")?.setProperties(lineColor(metroColor.toHexColor()))
         style.getLayer("access-route-line")?.setProperties(lineColor(accessColor.toHexColor()))
         style.getLayer("egress-route-line")?.setProperties(lineColor(egressColor.toHexColor()))
-        style.getLayer("metro-stations-halo")?.setProperties(circleColor(markerHaloColor.toHexColor()))
         style.getLayer("origin-marker-halo")?.setProperties(circleColor(markerHaloColor.toHexColor()))
         style.getLayer("destination-marker-halo")?.setProperties(circleColor(markerHaloColor.toHexColor()))
-        style.getLayer("metro-stations-layer")?.setProperties(
-            circleColor(metroColor.toHexColor()),
-            circleStrokeColor(routeWiseOnAccent(Color(metroColor)).toArgb().toHexColor()),
-        )
         style.getLayer("origin-marker-layer")?.setProperties(
             circleColor(accessColor.toHexColor()),
             circleStrokeColor(routeWiseOnAccent(Color(accessColor)).toArgb().toHexColor()),
@@ -215,17 +223,55 @@ internal fun JourneyRouteMap(
         )
     }
 
-    LaunchedEffect(styleState, mapState, origin, destination, metroStations, accessRoute, egressRoute) {
+    LaunchedEffect(
+        styleState,
+        mapState,
+        origin,
+        destination,
+        metroStations,
+        metroLineSegments,
+        metroLineColors,
+        accessRoute,
+        egressRoute,
+    ) {
         val style = styleState ?: return@LaunchedEffect
         val map = mapState ?: return@LaunchedEffect
-        style.source("metro-route-source").setGeoJson(
-            lineGeometry(metroStations.map { Coordinate(it.latitude, it.longitude) }),
-        )
+
+        metroOverlayIds.forEach { overlay ->
+            style.getLayer(overlay.stationLayerId)?.let { style.removeLayer(overlay.stationLayerId) }
+            style.getLayer(overlay.lineLayerId)?.let { style.removeLayer(overlay.lineLayerId) }
+            style.getSourceAs<GeoJsonSource>(overlay.sourceId)?.let { style.removeSource(it) }
+        }
+        metroOverlayIds = metroLineSegments.mapIndexedNotNull { index, segment ->
+            if (segment.coordinates.size < 2) return@mapIndexedNotNull null
+            val color = metroLineColors.getOrNull(index)?.toHexColor() ?: metroColor.toHexColor()
+            val sourceId = "metro-route-source-$index"
+            val lineLayerId = "metro-route-line-$index"
+            val stationLayerId = "metro-route-stations-$index"
+            style.addSource(GeoJsonSource(sourceId, lineAndStationsGeometry(segment.coordinates)))
+            style.addLayerBelow(
+                LineLayer(lineLayerId, sourceId).withProperties(
+                    lineColor(color),
+                    lineWidth(4f),
+                    lineCap(Property.LINE_CAP_ROUND),
+                    lineJoin(Property.LINE_JOIN_ROUND),
+                ),
+                "origin-marker-halo",
+            )
+            style.addLayerBelow(
+                CircleLayer(stationLayerId, sourceId).withProperties(
+                    circleColor(color),
+                    circleRadius(4f),
+                    circleStrokeColor(routeWiseOnAccent(Color(metroLineColors.getOrNull(index) ?: metroColor)).toArgb().toHexColor()),
+                    circleStrokeWidth(1.5f),
+                ),
+                "origin-marker-halo",
+            )
+            MetroMapOverlayIds(sourceId, lineLayerId, stationLayerId)
+        }
+
         style.source("access-route-source").setGeoJson(lineGeometry(accessRoute?.geometry.orEmpty()))
         style.source("egress-route-source").setGeoJson(lineGeometry(egressRoute?.geometry.orEmpty()))
-        style.source("metro-stations-source").setGeoJson(
-            featureCollection(metroStations.map { Point.fromLngLat(it.longitude, it.latitude) }),
-        )
         style.source("origin-marker-source").setGeoJson(pointGeometry(origin))
         style.source("destination-marker-source").setGeoJson(pointGeometry(destination))
 
@@ -280,8 +326,16 @@ private fun lineGeometry(coordinates: List<Coordinate>): FeatureCollection {
     return FeatureCollection.fromFeatures(arrayOf(Feature.fromGeometry(line)))
 }
 
-private fun featureCollection(points: List<Point>): FeatureCollection =
-    FeatureCollection.fromFeatures(points.map { point -> Feature.fromGeometry(point) }.toTypedArray())
+private fun lineAndStationsGeometry(coordinates: List<Coordinate>): FeatureCollection {
+    val line = LineString.fromLngLats(coordinates.map { Point.fromLngLat(it.longitude, it.latitude) })
+    val features = buildList {
+        add(Feature.fromGeometry(line))
+        coordinates.distinct().forEach { coordinate ->
+            add(Feature.fromGeometry(Point.fromLngLat(coordinate.longitude, coordinate.latitude)))
+        }
+    }
+    return FeatureCollection.fromFeatures(features.toTypedArray())
+}
 
 private fun pointGeometry(coordinate: Coordinate?): FeatureCollection {
     val point = coordinate ?: return FeatureCollection.fromFeatures(emptyArray<Feature>())

@@ -52,6 +52,7 @@ internal fun JourneyDetailsScreen(
     onSave: () -> Unit, saving: Boolean, saveMessage: Int?, updating: Boolean,
 ) {
     val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
+    val metroLineSegments = remember(steps, snapshot) { buildMetroMapLineSegments(steps, snapshot) }
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().safeDrawingPadding().background(colors.surface)) {
         Row(Modifier.fillMaxWidth().background(colors.surfaceContainerLow).padding(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.md), verticalAlignment = Alignment.CenterVertically) {
@@ -86,7 +87,15 @@ internal fun JourneyDetailsScreen(
         }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = RouteWiseSpacing.lg, end = RouteWiseSpacing.lg, top = RouteWiseSpacing.sm, bottom = RouteWiseSpacing.xl), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.lg)) {
             if (page == RoutePage.MAP) item {
-                JourneyRouteMap(origin, destination, stations, journey.accessRoute, journey.egressRoute, Modifier.fillMaxWidth().height(420.dp))
+                JourneyRouteMap(
+                    origin = origin,
+                    destination = destination,
+                    metroStations = stations,
+                    accessRoute = journey.accessRoute,
+                    egressRoute = journey.egressRoute,
+                    modifier = Modifier.fillMaxWidth().height(420.dp),
+                    metroLineSegments = metroLineSegments,
+                )
             }
             if (page == RoutePage.STEPS) {
                 if ((!updating || journey.access != null) && journey.access.shouldDisplayWalkingLeg()) item {

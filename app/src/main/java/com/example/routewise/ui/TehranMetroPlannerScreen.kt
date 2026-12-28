@@ -194,6 +194,13 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 .mapNotNull(snapshot.stations::get)
         }
     }
+    val selectedMetroLineSegments = remember(selectedPath, snapshot) {
+        if (selectedPath == null || snapshot == null) {
+            emptyList()
+        } else {
+            buildMetroMapLineSegments(buildRouteSteps(selectedPath, snapshot.graph), snapshot)
+        }
+    }
     val accessRoute = selectedJourney?.accessRoute
     val egressRoute = selectedJourney?.egressRoute
 
@@ -244,6 +251,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         origin = mapOrigin,
                         destination = mapDestination,
                         metroStations = selectedMetroStations,
+                        metroLineSegments = selectedMetroLineSegments,
                         accessRoute = accessRoute,
                         egressRoute = egressRoute,
                     )
@@ -444,6 +452,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             origin = mapOrigin,
                             destination = mapDestination,
                             metroStations = selectedMetroStations,
+                            metroLineSegments = selectedMetroLineSegments,
                             accessRoute = accessRoute,
                             egressRoute = egressRoute,
                             modifier = Modifier.weight(1f).fillMaxHeight(),

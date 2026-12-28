@@ -147,6 +147,7 @@ internal fun PlannerMapPreview(
     origin: Coordinate?,
     destination: Coordinate?,
     metroStations: List<TehranMetroStation>,
+    metroLineSegments: List<MetroMapLineSegment>,
     accessRoute: WalkingRoute?,
     egressRoute: WalkingRoute?,
 ) {
@@ -159,6 +160,7 @@ internal fun PlannerMapPreview(
                 accessRoute = accessRoute,
                 egressRoute = egressRoute,
                 showPlanningLegend = true,
+                metroLineSegments = metroLineSegments,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(176.dp),
