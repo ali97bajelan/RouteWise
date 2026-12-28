@@ -64,6 +64,7 @@ internal fun JourneyRouteMap(
     val accessColor = MaterialTheme.colorScheme.primary.toArgb()
     val egressColor = MaterialTheme.colorScheme.secondary.toArgb()
     val metroColor = MaterialTheme.colorScheme.tertiary.toArgb()
+    val markerHaloColor = MaterialTheme.colorScheme.onSurface.toArgb()
     var mapState by remember { mutableStateOf<MapLibreMap?>(null) }
     var styleState by remember { mutableStateOf<Style?>(null) }
     val mapView = rememberRouteWiseMapView()
@@ -105,6 +106,24 @@ internal fun JourneyRouteMap(
                                     lineWidth(5f),
                                     lineCap(Property.LINE_CAP_ROUND),
                                     lineJoin(Property.LINE_JOIN_ROUND),
+                                ),
+                            )
+                            style.addLayer(
+                                CircleLayer("metro-stations-halo", "metro-stations-source").withProperties(
+                                    circleColor(markerHaloColor.toHexColor()),
+                                    circleRadius(6.5f),
+                                ),
+                            )
+                            style.addLayer(
+                                CircleLayer("origin-marker-halo", "origin-marker-source").withProperties(
+                                    circleColor(markerHaloColor.toHexColor()),
+                                    circleRadius(11.5f),
+                                ),
+                            )
+                            style.addLayer(
+                                CircleLayer("destination-marker-halo", "destination-marker-source").withProperties(
+                                    circleColor(markerHaloColor.toHexColor()),
+                                    circleRadius(11.5f),
                                 ),
                             )
                             style.addLayer(
@@ -167,11 +186,14 @@ internal fun JourneyRouteMap(
         }
     }
 
-    LaunchedEffect(styleState, accessColor, egressColor, metroColor) {
+    LaunchedEffect(styleState, accessColor, egressColor, metroColor, markerHaloColor) {
         val style = styleState ?: return@LaunchedEffect
         style.getLayer("metro-route-line")?.setProperties(lineColor(metroColor.toHexColor()))
         style.getLayer("access-route-line")?.setProperties(lineColor(accessColor.toHexColor()))
         style.getLayer("egress-route-line")?.setProperties(lineColor(egressColor.toHexColor()))
+        style.getLayer("metro-stations-halo")?.setProperties(circleColor(markerHaloColor.toHexColor()))
+        style.getLayer("origin-marker-halo")?.setProperties(circleColor(markerHaloColor.toHexColor()))
+        style.getLayer("destination-marker-halo")?.setProperties(circleColor(markerHaloColor.toHexColor()))
         style.getLayer("metro-stations-layer")?.setProperties(
             circleColor(metroColor.toHexColor()),
             circleStrokeColor(routeWiseOnAccent(Color(metroColor)).toArgb().toHexColor()),

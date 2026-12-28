@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -130,7 +132,9 @@ internal fun MapPointPickerDialog(
                         ) {
                             Text(
                                 stringResource(R.string.map_picker_error),
-                                modifier = Modifier.padding(horizontal = RouteWiseSpacing.md, vertical = RouteWiseSpacing.sm),
+                                modifier = Modifier
+                                    .padding(horizontal = RouteWiseSpacing.md, vertical = RouteWiseSpacing.sm)
+                                    .semantics { liveRegion = LiveRegionMode.Polite },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                             )

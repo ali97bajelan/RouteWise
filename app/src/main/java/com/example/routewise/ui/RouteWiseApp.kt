@@ -32,6 +32,18 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.example.routewise.R
 
+internal enum class SecondaryScreen { PLANNER, STATIONS, SAVED_JOURNEYS }
+
+internal fun secondaryScreenFromSavedState(stations: Boolean, savedJourneys: Boolean): SecondaryScreen =
+    when {
+        stations -> SecondaryScreen.STATIONS
+        savedJourneys -> SecondaryScreen.SAVED_JOURNEYS
+        else -> SecondaryScreen.PLANNER
+    }
+
+internal fun secondaryScreenSavedFlags(screen: SecondaryScreen): Pair<Boolean, Boolean> =
+    (screen == SecondaryScreen.STATIONS) to (screen == SecondaryScreen.SAVED_JOURNEYS)
+
 @Composable
 fun RouteWiseApp() {
     val context = LocalContext.current
@@ -42,9 +54,16 @@ fun RouteWiseApp() {
     val direction = if (locale.language == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         RouteWiseTheme(dark = theme == "dark" || (theme == "system" && isSystemInDarkTheme())) {
+            // Keep the two legacy saveable slots so restored activity state remains readable.
             var showStationDirectory by rememberSaveable { mutableStateOf(false) }
             var showSavedJourneys by rememberSaveable { mutableStateOf(false) }
-            val showingSecondaryScreen = showStationDirectory || showSavedJourneys
+            val secondaryScreen = secondaryScreenFromSavedState(showStationDirectory, showSavedJourneys)
+            fun navigateTo(screen: SecondaryScreen) {
+                val (showStations, showSaved) = secondaryScreenSavedFlags(screen)
+                showStationDirectory = showStations
+                showSavedJourneys = showSaved
+            }
+            val showingSecondaryScreen = secondaryScreen != SecondaryScreen.PLANNER
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier.fillMaxSize().then(
@@ -52,23 +71,20 @@ fun RouteWiseApp() {
                     ),
                 ) {
                     TehranMetroPlannerScreen(
-                        onBrowseStations = { showStationDirectory = true },
-                        onBrowseSavedJourneys = { showSavedJourneys = true },
+                        onBrowseStations = { navigateTo(SecondaryScreen.STATIONS) },
+                        onBrowseSavedJourneys = { navigateTo(SecondaryScreen.SAVED_JOURNEYS) },
                         onSettings = { showSettings = true },
                     )
                 }
                 if (showingSecondaryScreen) {
-                    BackHandler {
-                        showStationDirectory = false
-                        showSavedJourneys = false
-                    }
+                    BackHandler { navigateTo(SecondaryScreen.PLANNER) }
                     Box(modifier = Modifier.fillMaxSize().pointerInput(Unit) {
                         awaitPointerEventScope { while (true) awaitPointerEvent() }
                     }) {
-                        if (showStationDirectory) {
-                            StationDirectoryScreen(onBack = { showStationDirectory = false })
-                        } else {
-                            SavedMetroJourneysScreen(onBack = { showSavedJourneys = false })
+                        when (secondaryScreen) {
+                            SecondaryScreen.STATIONS -> StationDirectoryScreen(onBack = { navigateTo(SecondaryScreen.PLANNER) })
+                            SecondaryScreen.SAVED_JOURNEYS -> SavedMetroJourneysScreen(onBack = { navigateTo(SecondaryScreen.PLANNER) })
+                            else -> Unit
                         }
                     }
                 }

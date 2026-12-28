@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -44,20 +45,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.routewise.R
 import com.example.routewise.data.MetroTimetable
-import com.example.routewise.data.TehranMetroSnapshot
-import com.example.routewise.data.TehranMetroSnapshotReader
-import com.example.routewise.data.matchedDirectoryStations
-import com.example.routewise.data.readMetroTimetable
-import com.example.routewise.data.readStationDirectory
-import com.example.routewise.data.routingStations
 import com.example.routewise.routing.CachedWalkingProvider
 import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LOCATION_ROUTE_LIMIT
-import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.LocationJourneyOrder
 import com.example.routewise.routing.LocationJourneyPlan
-import com.example.routewise.routing.LocationJourneyPlanner
 import com.example.routewise.routing.LocationOrderExplanation
 import com.example.routewise.routing.MINUTES_PER_METRO_STOP
 import com.example.routewise.routing.MINUTES_PER_METRO_TRANSFER
@@ -69,7 +62,6 @@ import com.example.routewise.routing.balancedLocationScores
 import com.example.routewise.routing.buildRouteSteps
 import com.example.routewise.routing.explainLocationOrder
 import com.example.routewise.routing.orderLocationJourneys
-import java.io.IOException
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -77,18 +69,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-private enum class MapPickTarget { ORIGIN, DESTINATION }
-
-private sealed interface MetroSnapshotUiState {
-    data object Loading : MetroSnapshotUiState
-    data class Ready(
-        val snapshot: TehranMetroSnapshot,
-        val stations: List<CandidateStation>,
-        val directoryStationIds: Map<String, String>,
-    ) : MetroSnapshotUiState
-    data object Failed : MetroSnapshotUiState
-}
 
 @Composable
 fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys: () -> Unit, onSettings: () -> Unit) {
@@ -98,70 +78,71 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     val network = loadState as? MetroSnapshotUiState.Ready
     val snapshot = network?.snapshot
     val loadFailed = loadState == MetroSnapshotUiState.Failed
-    var originMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
-    var destinationMapPoint by rememberSaveable { mutableStateOf<String?>(null) }
-    var originStationId by rememberSaveable { mutableStateOf<String?>(null) }
-    var destinationStationId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val originMapPointState = rememberSaveable { mutableStateOf<String?>(null) }
+    var originMapPoint by originMapPointState
+    val destinationMapPointState = rememberSaveable { mutableStateOf<String?>(null) }
+    var destinationMapPoint by destinationMapPointState
+    val originStationIdState = rememberSaveable { mutableStateOf<String?>(null) }
+    var originStationId by originStationIdState
+    val destinationStationIdState = rememberSaveable { mutableStateOf<String?>(null) }
+    var destinationStationId by destinationStationIdState
     var mapPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     var addressPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     var stationPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
-    var searchRequested by rememberSaveable { mutableStateOf(false) }
-    var walkingRequestToken by remember { mutableIntStateOf(0) }
-    var chosenPath by remember { mutableStateOf<MetroPath?>(null) }
-    var savedResultPage by rememberSaveable { mutableStateOf(RoutePage.EDIT.savedValue) }
-    val resultPage = RoutePage.fromSavedValue(savedResultPage)
-    var routeOrder by rememberSaveable { mutableStateOf(LocationJourneyOrder.ESTIMATED_EFFORT) }
+    val searchRequestedState = rememberSaveable { mutableStateOf(false) }
+    var searchRequested by searchRequestedState
+    val walkingRequestTokenState = remember { mutableIntStateOf(0) }
+    val chosenPathState = remember { mutableStateOf<MetroPath?>(null) }
+    val savedResultPageState = rememberSaveable { mutableStateOf(RoutePage.EDIT.savedValue) }
+    var savedResultPage by savedResultPageState
+    val routeOrderState = rememberSaveable { mutableStateOf(LocationJourneyOrder.ESTIMATED_EFFORT) }
+    var routeOrder by routeOrderState
     val walkingProvider = remember { CachedWalkingProvider(OsrmWalkingProvider()) }
     val router = remember(snapshot) { snapshot?.let { MetroRouter(it.graph) } }
     val savedJourneyStore = remember(context) { SavedMetroJourneyStore(context) }
     val saveScope = rememberCoroutineScope()
     var timetable by remember { mutableStateOf(MetroTimetable(emptyList())) }
-    var travelTimeText by rememberSaveable {
+    val travelTimeTextState = rememberSaveable {
         val now = LocalDateTime.now(ZoneId.of("Asia/Tehran"))
         mutableStateOf((if (now.second == 0 && now.nano == 0) now else now.plusMinutes(1)).withSecond(0).withNano(0).toString())
     }
+    var travelTimeText by travelTimeTextState
     val travelTime = LocalDateTime.parse(travelTimeText)
-    var holiday by rememberSaveable { mutableStateOf(false) }
+    val holidayState = rememberSaveable { mutableStateOf(false) }
+    var holiday by holidayState
 
-    LaunchedEffect(Unit) {
-        try {
-            loadState = withContext(Dispatchers.IO) {
-                val metro = TehranMetroSnapshotReader.read(context)
-                val directory = try {
-                    readStationDirectory(context)
-                } catch (_: IOException) {
-                    null
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: RuntimeException) {
-                    null
-                }
-                MetroSnapshotUiState.Ready(
-                    metro,
-                    metro.routingStations(directory),
-                    metro.matchedDirectoryStations(directory).mapValues { it.value.id },
-                )
-            }
+    val dataSource = remember(context) { PlannerDataSource(context.applicationContext) }
+    val searchController = remember(walkingProvider) { PlannerSearchController(walkingProvider) }
+    val plannerState = rememberPlannerUiState(
+        originMapPointState = originMapPointState,
+        destinationMapPointState = destinationMapPointState,
+        originStationIdState = originStationIdState,
+        destinationStationIdState = destinationStationIdState,
+        searchRequestedState = searchRequestedState,
+        walkingRequestTokenState = walkingRequestTokenState,
+        chosenPathState = chosenPathState,
+        savedResultPageState = savedResultPageState,
+        routeOrderState = routeOrderState,
+        travelTimeTextState = travelTimeTextState,
+        holidayState = holidayState,
+        saveScope = saveScope,
+        savedJourneyStore = savedJourneyStore,
+    )
+    val requestedResultPage = RoutePage.fromSavedValue(savedResultPage)
+
+    LaunchedEffect(dataSource) {
+        loadState = try {
+            dataSource.loadSnapshot()
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            loadState = MetroSnapshotUiState.Failed
+            MetroSnapshotUiState.Failed
         }
     }
 
-    LaunchedEffect(Unit) {
-        timetable = withContext(Dispatchers.IO) {
-            val schedules = listOf("line-1.json", "line-2.json", "line-3.json", "line-4.json", "line-5.json", "line-6.json", "line-7.json").flatMap { filename ->
-                try {
-                    context.assets.open("metro/timetables/$filename").use { readMetroTimetable(it).schedules }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    emptyList()
-                }
-            }
-            MetroTimetable(schedules)
-        }
+    LaunchedEffect(dataSource) {
+        timetable = dataSource.loadTimetable()
     }
 
     val mapOrigin = originMapPoint?.let(::decodeMapCoordinate)?.let { Coordinate(it.latitude, it.longitude) }
@@ -173,15 +154,12 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
         originStationId,
         destinationStationId,
         searchRequested,
-        walkingRequestToken,
+        plannerState.walkingRequestToken,
     ) {
         mutableStateOf<LocationJourneyPlan?>(null)
     }
     val result = plan
     LaunchedEffect(result != null) { if (result != null) savedResultPage = RoutePage.COMPARE.savedValue }
-    BackHandler(enabled = resultPage != RoutePage.EDIT) {
-        savedResultPage = if (resultPage == RoutePage.COMPARE) RoutePage.EDIT.savedValue else RoutePage.COMPARE.savedValue
-    }
     val isSearching = searchRequested && (result == null || result.updating)
     val orderedJourneys = remember(result, routeOrder) {
         result?.let { orderLocationJourneys(it.journeys, routeOrder) }.orEmpty()
@@ -189,28 +167,27 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     val balancedScores = remember(orderedJourneys, routeOrder) {
         if (routeOrder == LocationJourneyOrder.BALANCED) balancedLocationScores(orderedJourneys) else emptyList()
     }
-    val selectedJourney = result?.allJourneys?.firstOrNull { it.metro == chosenPath } ?: orderedJourneys.firstOrNull()
-    var savingJourney by remember { mutableStateOf(false) }
-    var saveMessage by remember(selectedJourney?.metro) { mutableStateOf<Int?>(null) }
-    val saveJourney: (LocationJourney, TehranMetroSnapshot) -> Unit = { journey, selectedSnapshot ->
-        savingJourney = true
-        saveMessage = null
-        saveScope.launch {
-            try {
-                savedJourneyStore.save(snapshotMetroJourney(journey, selectedSnapshot))
-                saveMessage = R.string.saved_metro_saved
-            } catch (_: SavedMetroJourneyLimitException) {
-                saveMessage = R.string.saved_metro_limit
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                saveMessage = R.string.saved_metro_error
-            } finally {
-                savingJourney = false
-            }
+    val selectedJourney = plannerState.selectedJourney(result, orderedJourneys)
+    val selectedPath = selectedJourney?.metro
+    val pageContent = requestedResultPage.content(result, selectedJourney)
+    val resultPage = when (pageContent) {
+        RoutePageContent.Planner -> RoutePage.EDIT
+        is RoutePageContent.Compare -> RoutePage.COMPARE
+        is RoutePageContent.Details -> pageContent.page
+    }
+    BackHandler(enabled = resultPage != RoutePage.EDIT) {
+        savedResultPage = if (resultPage == RoutePage.COMPARE) RoutePage.EDIT.savedValue else RoutePage.COMPARE.savedValue
+    }
+    LaunchedEffect(requestedResultPage, result != null, selectedPath) {
+        if (result == null && requestedResultPage != RoutePage.EDIT) {
+            savedResultPage = RoutePage.EDIT.savedValue
+        } else if (result != null && requestedResultPage in setOf(RoutePage.STEPS, RoutePage.MAP) && selectedJourney == null) {
+            savedResultPage = RoutePage.COMPARE.savedValue
         }
     }
-    val selectedPath = selectedJourney?.metro
+    LaunchedEffect(selectedPath) { plannerState.onSelectedPathChanged(selectedPath) }
+    val savingJourney = plannerState.savingJourney
+    val saveMessage = plannerState.saveMessageFor(selectedPath)
 
     val selectedMetroStations = remember(selectedPath, snapshot) {
         if (selectedPath == null || snapshot == null) {
@@ -237,22 +214,22 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
         originStationId,
         destinationStationId,
         searchRequested,
-        walkingRequestToken,
+        plannerState.walkingRequestToken,
     ) {
         if (!searchRequested || router == null || network == null || mapOrigin == null || mapDestination == null) {
             return@LaunchedEffect
         }
         plan = withContext(Dispatchers.Default) {
-            LocationJourneyPlanner(walkingProvider) { from, to, limit -> router.rankedRoutes(from, to, limit) }
-                .plan(
-                    mapOrigin,
-                    mapDestination,
-                    network.stations,
-                    originStationId,
-                    destinationStationId,
-                ) { partial ->
-                    withContext(Dispatchers.Main.immediate) { plan = partial }
-                }
+            searchController.search(
+                router = router,
+                origin = mapOrigin,
+                destination = mapDestination,
+                stations = network.stations,
+                originStationId = originStationId,
+                destinationStationId = destinationStationId,
+            ) { partial ->
+                withContext(Dispatchers.Main.immediate) { plan = partial }
+            }
         }
     }
 
@@ -265,27 +242,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.lg),
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("ROUTEWISE", style = MaterialTheme.typography.titleLarge)
-                        Text(stringResource(R.string.metro_planner_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        RouteWiseTextButton(onClick = onSettings) {
-                            Text(stringResource(R.string.settings_title))
-                        }
-                        RouteWiseTextButton(onClick = onBrowseStations) {
-                            Text(stringResource(R.string.metro_browse_directory))
-                        }
-                        RouteWiseTextButton(onClick = onBrowseSavedJourneys) {
-                            Text(stringResource(R.string.saved_metro_title))
-                        }
-                    }
-                }
+                PlannerHeaderSection(
+                    onSettings = onSettings,
+                    onBrowseStations = onBrowseStations,
+                    onBrowseSavedJourneys = onBrowseSavedJourneys,
+                )
             }
             item {
                 Text(stringResource(R.string.metro_planner_title), style = MaterialTheme.typography.headlineMedium)
@@ -313,67 +274,18 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             if (snapshot != null) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm),
-                        ) {
-                            RouteWiseTextButton(
-                                onClick = { mapPickTarget = MapPickTarget.ORIGIN },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(
-                                    stringResource(
-                                        if (originMapPoint == null) R.string.map_pick_origin else R.string.map_update_origin,
-                                    ),
-                                )
-                            }
-                            RouteWiseTextButton(
-                                onClick = { mapPickTarget = MapPickTarget.DESTINATION },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(
-                                    stringResource(
-                                        if (destinationMapPoint == null) R.string.map_pick_destination else R.string.map_update_destination,
-                                    ),
-                                )
-                            }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm),
-                        ) {
-                            RouteWiseTextButton(onClick = { addressPickTarget = MapPickTarget.ORIGIN }, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.address_pick_origin))
-                            }
-                            RouteWiseTextButton(onClick = { addressPickTarget = MapPickTarget.DESTINATION }, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.address_pick_destination))
-                            }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm),
-                        ) {
-                            RouteWiseTextButton(
-                                onClick = { stationPickTarget = MapPickTarget.ORIGIN },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(
-                                    stringResource(
-                                        if (originStationId == null) R.string.station_pick_origin else R.string.station_update_origin,
-                                    ),
-                                )
-                            }
-                            RouteWiseTextButton(
-                                onClick = { stationPickTarget = MapPickTarget.DESTINATION },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(
-                                    stringResource(
-                                        if (destinationStationId == null) R.string.station_pick_destination else R.string.station_update_destination,
-                                    ),
-                                )
-                            }
-                        }
+                        PlannerEndpointPickerActions(
+                            originMapPoint = originMapPoint,
+                            destinationMapPoint = destinationMapPoint,
+                            originStationId = originStationId,
+                            destinationStationId = destinationStationId,
+                            onPickOriginMap = { mapPickTarget = MapPickTarget.ORIGIN },
+                            onPickDestinationMap = { mapPickTarget = MapPickTarget.DESTINATION },
+                            onPickOriginAddress = { addressPickTarget = MapPickTarget.ORIGIN },
+                            onPickDestinationAddress = { addressPickTarget = MapPickTarget.DESTINATION },
+                            onPickOriginStation = { stationPickTarget = MapPickTarget.ORIGIN },
+                            onPickDestinationStation = { stationPickTarget = MapPickTarget.DESTINATION },
+                        )
                         MapPointSummary(
                             point = originMapPoint,
                             selectedStationName = originStationId?.let(snapshot.stations::get)?.let { stationName(it, english) },
@@ -384,62 +296,24 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             selectedStationName = destinationStationId?.let(snapshot.stations::get)?.let { stationName(it, english) },
                             endpointLabel = stringResource(R.string.metro_destination),
                         )
-                        Text(stringResource(R.string.timetable_departure), style = MaterialTheme.typography.titleMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
-                            RouteWiseTextButton(onClick = {
-                                DatePickerDialog(context, { _, year, month, day ->
-                                    travelTimeText = travelTime.toLocalTime().atDate(java.time.LocalDate.of(year, month + 1, day)).toString()
-                                }, travelTime.year, travelTime.monthValue - 1, travelTime.dayOfMonth).show()
-                            }) {
-                                Text(travelTime.toLocalDate().toString())
-                            }
-                            RouteWiseTextButton(onClick = {
-                                TimePickerDialog(context, { _, hour, minute ->
-                                    travelTimeText = travelTime.toLocalDate().atTime(hour, minute).toString()
-                                }, travelTime.hour, travelTime.minute, true).show()
-                            }) {
-                                Text(travelTime.format(DateTimeFormatter.ofPattern("HH:mm")))
-                            }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = holiday, onCheckedChange = { holiday = it })
-                            Text(stringResource(R.string.timetable_holiday), style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Text(stringResource(R.string.timetable_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                            RouteWisePrimaryButton(
-                                onClick = {
-                                    chosenPath = null
-                                    searchRequested = true
-                                    walkingRequestToken++
-                                },
-                                enabled = mapOrigin != null && mapDestination != null && !isSearching,
-                                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                            ) {
-                                Text(stringResource(R.string.metro_find_routes))
-                            }
-                            RouteWiseTextButton(
-                                onClick = {
-                                    val oldOrigin = originMapPoint
-                                    originMapPoint = destinationMapPoint
-                                    destinationMapPoint = oldOrigin
-                                    val oldOriginStation = originStationId
-                                    originStationId = destinationStationId
-                                    destinationStationId = oldOriginStation
-                                    searchRequested = false
-                                    chosenPath = null
-                                },
-                                enabled = mapOrigin != null || mapDestination != null,
-                            ) {
-                                Text(stringResource(R.string.metro_swap))
-                            }
-                        }
+                        PlannerDepartureSection(
+                            travelTime = travelTime,
+                            holiday = holiday,
+                            onTravelTimeChange = { travelTimeText = it },
+                            onHolidayChange = { holiday = it },
+                        )
+                        PlannerSearchActions(
+                            canSearch = mapOrigin != null && mapDestination != null && !isSearching,
+                            canSwap = mapOrigin != null || mapDestination != null,
+                            onSearch = plannerState::requestSearch,
+                            onSwap = plannerState::swapEndpoints,
+                        )
                     }
                 }
                 if (isSearching) {
                     item {
                         RouteWiseProgress(stringResource(R.string.metro_routes_loading)) {
-                            RouteWiseTextButton(onClick = { searchRequested = false }) {
+                            RouteWiseTextButton(onClick = { plannerState.cancelSearch() }) {
                                 Text(stringResource(R.string.metro_cancel_search))
                             }
                         }
@@ -464,10 +338,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                             }
                             if (result.journeys.isNotEmpty()) {
                                 Text(stringResource(R.string.metro_sort_options), style = MaterialTheme.typography.titleMedium)
-                                RouteOrderSelector(routeOrder) { order ->
-                                    routeOrder = order
-                                    chosenPath = null
-                                }
+                                RouteOrderSelector(routeOrder, plannerState::selectOrder)
                                 if (routeOrder == LocationJourneyOrder.BALANCED) {
                                     Text(stringResource(R.string.metro_balanced_explanation), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(stringResource(R.string.metro_balanced_score_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -508,9 +379,27 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         }
                         item {
                             SaveJourneyAction(
-                                onSave = { saveJourney(selectedJourney, snapshot) },
+                                onSave = { plannerState.saveJourney(selectedJourney, snapshot) },
                                 saving = savingJourney,
                                 message = saveMessage,
+                            )
+                        }
+                    }
+                    selectedJourney?.takeIf { selected -> orderedJourneys.none { it.metro == selected.metro } }?.let { selected ->
+                        item {
+                            MetroRouteCard(
+                                index = 0,
+                                journey = selected,
+                                routeLabel = stringResource(R.string.metro_selected_route),
+                                showBalancedScore = routeOrder == LocationJourneyOrder.BALANCED,
+                                balancedScore = null,
+                                snapshot = snapshot,
+                                english = english,
+                                timetable = timetable,
+                                travelTime = travelTime,
+                                holiday = holiday,
+                                selected = true,
+                                onSelect = { plannerState.selectJourney(selected) },
                             )
                         }
                     }
@@ -537,7 +426,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                                 travelTime = travelTime,
                                 holiday = holiday,
                                 selected = journey.metro == selectedPath,
-                                onSelect = { chosenPath = journey.metro },
+                                onSelect = { plannerState.selectJourney(journey) },
                             )
                         }
                     }
@@ -553,19 +442,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        if (resultPage != RoutePage.EDIT && result != null && snapshot != null) {
-            RouteResultsScreen(
-                journeys = orderedJourneys, selected = selectedJourney, updating = result.updating, page = resultPage,
-                snapshot = snapshot, english = english, order = routeOrder,
-                onOrder = { routeOrder = it; chosenPath = null },
-                onSelect = { chosenPath = it.metro; savedResultPage = RoutePage.STEPS.savedValue },
-                onPage = { savedResultPage = it.savedValue }, origin = mapOrigin, destination = mapDestination,
-                stations = selectedMetroStations, timetable = timetable, travelTime = travelTime, holiday = holiday,
-                onSave = { selectedJourney?.let { saveJourney(it, snapshot) } },
-                saving = savingJourney, saveMessage = saveMessage,
-                plan = result,
-            )
-        } else BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+        when (val content = pageContent) {
+            RoutePageContent.Planner -> BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             if (maxWidth >= 840.dp) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     JourneyRouteMap(
@@ -610,20 +488,39 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                     }
                 }
             }
+            }
+            is RoutePageContent.Compare -> {
+                if (snapshot != null) RouteResultsScreen(
+                    content = content,
+                    journeys = orderedJourneys,
+                    snapshot = snapshot,
+                    english = english,
+                    order = routeOrder,
+                    onOrder = plannerState::selectOrder,
+                    onSelect = { plannerState.selectJourney(it); savedResultPage = RoutePage.STEPS.savedValue },
+                    onPage = { savedResultPage = it.savedValue },
+                    timetable = timetable,
+                    travelTime = travelTime,
+                    holiday = holiday,
+                )
+            }
+            is RoutePageContent.Details -> {
+                if (snapshot != null) JourneyDetailsScreen(
+                    journey = content.journey,
+                    page = content.page,
+                    snapshot = snapshot,
+                    english = english,
+                    onPage = { savedResultPage = it.savedValue },
+                    origin = mapOrigin,
+                    destination = mapDestination,
+                    stations = selectedMetroStations,
+                    onSave = { plannerState.saveJourney(content.journey, snapshot) },
+                    saving = savingJourney,
+                    saveMessage = saveMessage,
+                    updating = content.plan.updating,
+                )
+            }
         }
-    }
-
-    fun updateEndpoint(target: MapPickTarget, coordinate: MapCoordinate, stationId: String? = null) {
-        val encoded = coordinate.encodeMapCoordinate()
-        if (target == MapPickTarget.ORIGIN) {
-            originMapPoint = encoded
-            originStationId = stationId
-        } else {
-            destinationMapPoint = encoded
-            destinationStationId = stationId
-        }
-        searchRequested = false
-        chosenPath = null
     }
 
     addressPickTarget?.let { target ->
@@ -632,7 +529,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             onDismiss = { addressPickTarget = null },
             onMap = { addressPickTarget = null; mapPickTarget = target },
             onConfirm = { coordinate ->
-                updateEndpoint(target, coordinate)
+                plannerState.updateEndpoint(target, coordinate)
                 addressPickTarget = null
             },
         )
@@ -654,7 +551,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 val encoded = coordinate.encodeMapCoordinate()
                 val selectedStationId = if (isOrigin) originStationId else destinationStationId
                 if (encoded != savedCoordinate || selectedStationId != null) {
-                    updateEndpoint(activeMapTarget, coordinate)
+                    plannerState.updateEndpoint(activeMapTarget, coordinate)
                 }
                 mapPickTarget = null
             },
@@ -673,7 +570,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             english = english,
             onDismiss = { stationPickTarget = null },
             onSelect = { station ->
-                updateEndpoint(activeStationTarget, MapCoordinate(station.latitude, station.longitude), station.id)
+                plannerState.updateEndpoint(activeStationTarget, MapCoordinate(station.latitude, station.longitude), station.id)
                 stationPickTarget = null
             },
         )

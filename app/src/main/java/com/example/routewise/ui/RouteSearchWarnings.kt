@@ -2,6 +2,10 @@
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.example.routewise.R
@@ -13,7 +17,10 @@ internal fun LocationJourneyPlan.hasSearchWarnings(includeWalking: Boolean = fal
 
 @Composable
 internal fun RouteSearchWarnings(plan: LocationJourneyPlan, includeWalking: Boolean = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
+    Column(
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
+    ) {
         if (plan.hasTruncatedMetroSearch) {
             RouteWiseWarningNotice(stringResource(R.string.metro_search_incomplete))
         }

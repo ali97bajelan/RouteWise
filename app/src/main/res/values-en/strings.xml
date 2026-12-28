@@ -133,6 +133,7 @@
     <string name="metro_data_attribution">Contains information from Tehran Metro Data, available under ODbL.</string>
     <string name="metro_source_data">View source data</string>
     <string name="metro_source_license">ODbL terms</string>
+    <string name="metro_selected_route">Selected route</string>
     <string name="metro_route_option">Option %1$d</string>
     <string name="metro_route_counts">%1$d stops · %2$d transfers</string>
     <string name="metro_walking_time">Estimated walking: %1$d min</string>

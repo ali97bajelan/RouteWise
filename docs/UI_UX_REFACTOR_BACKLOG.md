@@ -40,6 +40,14 @@ Recent work established shared theme tokens, controls, feedback, route component
 - The planner, top-level navigation, route-page fallbacks, responsive layouts, contrast, typography, focus and announcements remain open. Static inspection cannot establish the required behavior, rendered contrast, or accessibility results. In particular, task-board P0-1 and P0-2 remain prerequisites for planner state changes.
 - No app, Gradle tests, lint, build, emulator, or device checks were run in this review. All backlog checkboxes remain open until their full acceptance criteria are met.
 
+## P1 implementation update (2026-12-28)
+
+- Planner state transitions now live in `PlannerUiState`; snapshot and timetable loading and route searches use `PlannerDataSource` and `PlannerSearchController`. Endpoint, departure, and search controls are separate Compose sections and wrap at narrow widths. Existing `rememberSaveable` call sites and route-page saved strings remain in place.
+- Secondary navigation resolves to one explicit screen while retaining the two prior saved-state slots. Route page resolution now produces planner, compare, or selected-details content; missing results or selections resolve to planner or compare. A displaced selected route remains available in details, map, save actions, and as a labeled card outside the visible result list.
+- Search warnings and walking uncertainty are announced as grouped polite live regions. Map picker failures now announce politely, walking direction arrows follow RTL, and map markers use a theme-aware halo in addition to the route-color outline.
+- Updated the displacement test assertion: an explicitly selected destination station correctly has a zero-length egress leg. Added page fallback, displaced selection, and legacy navigation-state tests.
+- `./gradlew testDebugUnitTest` and `./gradlew lintDebug assembleDebug` pass. On-device review could not run: the emulator has 375 MB available and Android rejected the internal install for insufficient space. Theme, large-text, TalkBack, rotation, and map-tile contrast checks remain unverified, so P1 checkboxes stay open until their full acceptance criteria are met.
+
 ## Completion criteria for each future refactor
 
 1. State the behavior being preserved and the specific inconsistency or duplication being addressed.

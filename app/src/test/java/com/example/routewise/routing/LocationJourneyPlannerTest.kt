@@ -462,7 +462,8 @@ class LocationJourneyPlannerTest {
         assertTrue(result.journeys.none { it.metro == chosen })
         val retained = result.allJourneys.single { it.metro == chosen }
         assertEquals(600.0, retained.accessRoute!!.leg.durationSeconds, 0.0)
-        assertEquals(60.0, retained.egressRoute!!.leg.durationSeconds, 0.0)
+        // A manually selected destination is already at the platform, so egress is zero.
+        assertEquals(0.0, retained.egressRoute!!.leg.durationSeconds, 0.0)
         assertEquals(11, result.allJourneys.size)
     }
 

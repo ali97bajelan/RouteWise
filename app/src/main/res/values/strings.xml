@@ -133,6 +133,7 @@
     <string name="metro_data_attribution">این برنامه شامل اطلاعات Tehran Metro Data است؛ داده‌ها با مجوز ODbL منتشر شده‌اند.</string>
     <string name="metro_source_data">مشاهدهٔ داده‌ها</string>
     <string name="metro_source_license">شرایط مجوز ODbL</string>
+    <string name="metro_selected_route">مسیر انتخاب‌شده</string>
     <string name="metro_route_option">گزینهٔ %1$d</string>
     <string name="metro_route_counts">%1$d توقف · %2$d تعویض</string>
     <string name="metro_walking_time">زمان برآوردی پیاده‌روی: %1$d دقیقه</string>

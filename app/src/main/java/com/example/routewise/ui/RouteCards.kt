@@ -144,6 +144,7 @@ private fun CompactWalkingChip(route: WalkingRoute) {
 internal fun MetroRouteCard(
     index: Int,
     journey: LocationJourney,
+    routeLabel: String? = null,
     showBalancedScore: Boolean,
     balancedScore: Double?,
     snapshot: TehranMetroSnapshot,
@@ -175,7 +176,7 @@ internal fun MetroRouteCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
-                Text(stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
+                Text(routeLabel ?: stringResource(R.string.metro_route_option, index), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.route_stations, from, to), style = MaterialTheme.typography.bodyMedium)
                 val accessSeconds = journey.accessRoute?.leg?.durationSeconds
                 val egressSeconds = journey.egressRoute?.leg?.durationSeconds
@@ -272,7 +273,9 @@ internal fun MetroRouteCard(
                                 style = MaterialTheme.typography.labelLarge,
                             )
                             Text(
-                                step.stationIds.joinToString("  →  ") {
+                                step.stationIds.joinToString(
+                                    if (LocalLayoutDirection.current == LayoutDirection.Rtl) "  ←  " else "  →  ",
+                                ) {
                                     stationName(snapshot.stations.getValue(it), english)
                                 },
                                 style = MaterialTheme.typography.bodySmall,

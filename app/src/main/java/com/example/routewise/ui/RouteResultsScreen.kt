@@ -17,14 +17,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.example.routewise.R
 import com.example.routewise.data.MetroTimetable
 import com.example.routewise.data.TehranMetroSnapshot
-import com.example.routewise.data.TehranMetroStation
-import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.LocationJourneyOrder
-import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.WalkingAvailability
 import com.example.routewise.routing.buildRouteSteps
 import com.example.routewise.routing.walkingAvailability
@@ -32,44 +32,49 @@ import java.time.LocalDateTime
 
 @Composable
 internal fun RouteResultsScreen(
-    journeys: List<LocationJourney>, selected: LocationJourney?, updating: Boolean, page: RoutePage,
-    snapshot: TehranMetroSnapshot, english: Boolean, order: LocationJourneyOrder,
-    onOrder: (LocationJourneyOrder) -> Unit, onSelect: (LocationJourney) -> Unit, onPage: (RoutePage) -> Unit,
-    origin: Coordinate?, destination: Coordinate?, stations: List<TehranMetroStation>,
-    timetable: MetroTimetable?, travelTime: LocalDateTime, holiday: Boolean,
-    onSave: () -> Unit, saving: Boolean, saveMessage: Int?, plan: LocationJourneyPlan,
+    content: RoutePageContent.Compare,
+    journeys: List<LocationJourney>,
+    snapshot: TehranMetroSnapshot,
+    english: Boolean,
+    order: LocationJourneyOrder,
+    onOrder: (LocationJourneyOrder) -> Unit,
+    onSelect: (LocationJourney) -> Unit,
+    onPage: (RoutePage) -> Unit,
+    timetable: MetroTimetable?,
+    travelTime: LocalDateTime,
+    holiday: Boolean,
 ) {
-    if (page != RoutePage.COMPARE && selected != null) {
-        JourneyDetailsScreen(selected, page, snapshot, english, onPage, origin, destination, stations, onSave, saving, saveMessage, updating)
-        return
-    }
     LazyColumn(
         modifier = Modifier.fillMaxSize().safeDrawingPadding(),
         contentPadding = PaddingValues(RouteWiseSpacing.lg), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
     ) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RouteWiseTextButton(onClick = { onPage(if (page == RoutePage.COMPARE) RoutePage.EDIT else RoutePage.COMPARE) }) {
+                RouteWiseTextButton(onClick = { onPage(RoutePage.EDIT) }) {
                     Text(stringResource(R.string.results_back))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(if (page == RoutePage.COMPARE) R.string.results_compare else R.string.results_journey), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.results_compare), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.results_options, journeys.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (page == RoutePage.COMPARE) RouteWiseTextButton(onClick = { onPage(RoutePage.EDIT) }) { Text(stringResource(R.string.results_edit)) }
+                RouteWiseTextButton(onClick = { onPage(RoutePage.EDIT) }) { Text(stringResource(R.string.results_edit)) }
             }
         }
-        if (page == RoutePage.COMPARE) {
-            item {
-                RouteWiseWarningNotice(stringResource(R.string.results_notice))
+        item {
+            RouteWiseWarningNotice(stringResource(R.string.results_notice))
+        }
+        if (content.plan.updating) item { RouteSearchProgress() }
+        else {
+            if (content.plan.hasSearchWarnings()) item {
+                RouteSearchWarnings(content.plan)
             }
-            if (updating) item { RouteSearchProgress() }
-            else {
-                if (plan.hasSearchWarnings()) item {
-                    RouteSearchWarnings(plan)
-                }
-                walkingAvailability(journeys).forEach { reason ->
-                    item {
+            val walkingWarnings = walkingAvailability(journeys)
+            if (walkingWarnings.isNotEmpty()) item {
+                Column(
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
+                ) {
+                    walkingWarnings.forEach { reason ->
                         val message = when (reason) {
                             WalkingAvailability.MISSING_ENTRANCE -> R.string.compare_walking_missing_entrance
                             WalkingAvailability.NO_ROUTE -> R.string.compare_walking_no_route
@@ -80,18 +85,36 @@ internal fun RouteResultsScreen(
                     }
                 }
             }
+        }
+        item {
+            RouteOrderSelector(order, onOrder)
+        }
+        if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
+        content.selected?.takeIf { selected -> journeys.none { it.metro == selected.metro } }?.let { selected ->
             item {
-                RouteOrderSelector(order, onOrder)
+                MetroRouteCard(
+                    index = 0,
+                    journey = selected,
+                    routeLabel = stringResource(R.string.metro_selected_route),
+                    showBalancedScore = false,
+                    balancedScore = null,
+                    snapshot = snapshot,
+                    english = english,
+                    timetable = timetable,
+                    travelTime = travelTime,
+                    holiday = holiday,
+                    selected = true,
+                    onSelect = { onSelect(selected) },
+                )
             }
-            if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
-            itemsIndexed(journeys) { index, journey ->
-                val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
-                if (index == 0 && journeys.size > 1) {
-                    Text(stringResource(R.string.metro_top_choice), Modifier.padding(bottom = RouteWiseSpacing.xs),
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                }
-                SuggestedRouteCard(journey, steps, snapshot, english, timetable, travelTime, holiday) { onSelect(journey) }
+        }
+        itemsIndexed(journeys) { index, journey ->
+            val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
+            if (index == 0 && journeys.size > 1) {
+                Text(stringResource(R.string.metro_top_choice), Modifier.padding(bottom = RouteWiseSpacing.xs),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             }
+            SuggestedRouteCard(journey, steps, snapshot, english, timetable, travelTime, holiday) { onSelect(journey) }
         }
     }
 }
@@ -100,4 +123,3 @@ internal fun RouteResultsScreen(
 internal fun RouteSearchProgress(modifier: Modifier = Modifier) {
     RouteWiseProgress(stringResource(R.string.metro_refining), modifier)
 }
-
