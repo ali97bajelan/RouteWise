@@ -1,12 +1,13 @@
 package com.example.routewise.routing
 
+import com.google.gson.annotations.SerializedName
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-data class Coordinate(val latitude: Double, val longitude: Double) {
+data class Coordinate(@field:SerializedName("latitude") val latitude: Double, @field:SerializedName("longitude") val longitude: Double) {
     init {
         require(latitude.isFinite() && latitude in -90.0..90.0)
         require(longitude.isFinite() && longitude in -180.0..180.0)

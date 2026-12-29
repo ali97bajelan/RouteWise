@@ -38,7 +38,8 @@ import com.example.routewise.BuildConfig
 import com.example.routewise.routing.ValhallaWalkingProvider
 import com.example.routewise.routing.ValhallaWalkingProviderConfig
 import com.example.routewise.data.MetroTimetable
-import com.example.routewise.routing.CachedWalkingProvider
+import com.example.routewise.routing.PersistentWalkingProvider
+import com.example.routewise.routing.WalkingPathCache
 import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LOCATION_ROUTE_LIMIT
@@ -116,12 +117,12 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                     maxRetries = 0,
                 ),
             )
-            if (baseUri.host.equals("valhalla1.openstreetmap.de", ignoreCase = true)) provider
-            else CachedWalkingProvider(provider)
+            provider
         } else {
-            CachedWalkingProvider(OsrmWalkingProvider())
+            OsrmWalkingProvider()
         }
-        PrefetchedWalkingProvider(delegate)
+        val providerId = if (useValhalla) BuildConfig.VALHALLA_BASE_URL else "https://routing.openstreetmap.de/routed-foot"
+        PrefetchedWalkingProvider(PersistentWalkingProvider(delegate, WalkingPathCache.get(context), providerId))
     }
     val router = remember(snapshot) { snapshot?.let { MetroRouter(it.graph) } }
     val savedJourneyStore = remember(context) { SavedMetroJourneyStore(context) }

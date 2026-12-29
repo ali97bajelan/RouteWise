@@ -57,13 +57,14 @@ fun RouteWiseApp() {
             // Keep the two legacy saveable slots so restored activity state remains readable.
             var showStationDirectory by rememberSaveable { mutableStateOf(false) }
             var showSavedJourneys by rememberSaveable { mutableStateOf(false) }
+            var showWalkingCache by rememberSaveable { mutableStateOf(false) }
             val secondaryScreen = secondaryScreenFromSavedState(showStationDirectory, showSavedJourneys)
             fun navigateTo(screen: SecondaryScreen) {
                 val (showStations, showSaved) = secondaryScreenSavedFlags(screen)
                 showStationDirectory = showStations
                 showSavedJourneys = showSaved
             }
-            val showingSecondaryScreen = secondaryScreen != SecondaryScreen.PLANNER
+            val showingSecondaryScreen = showWalkingCache || secondaryScreen != SecondaryScreen.PLANNER
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier.fillMaxSize().then(
@@ -77,11 +78,13 @@ fun RouteWiseApp() {
                     )
                 }
                 if (showingSecondaryScreen) {
-                    BackHandler { navigateTo(SecondaryScreen.PLANNER) }
+                    BackHandler { if (showWalkingCache) showWalkingCache = false else navigateTo(SecondaryScreen.PLANNER) }
                     Box(modifier = Modifier.fillMaxSize().pointerInput(Unit) {
                         awaitPointerEventScope { while (true) awaitPointerEvent() }
                     }) {
-                        when (secondaryScreen) {
+                        if (showWalkingCache) {
+                            WalkingCacheScreen(onBack = { showWalkingCache = false })
+                        } else when (secondaryScreen) {
                             SecondaryScreen.STATIONS -> StationDirectoryScreen(onBack = { navigateTo(SecondaryScreen.PLANNER) })
                             SecondaryScreen.SAVED_JOURNEYS -> SavedMetroJourneysScreen(onBack = { navigateTo(SecondaryScreen.PLANNER) })
                             else -> Unit
@@ -99,6 +102,7 @@ fun RouteWiseApp() {
                     },
                     onLanguage = { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(it)) },
                     onDismiss = { showSettings = false },
+                    onWalkingCache = { showSettings = false; showWalkingCache = true },
                 )
             }
         }
@@ -106,7 +110,7 @@ fun RouteWiseApp() {
 }
 
 @Composable
-private fun SettingsDialog(theme: String, language: String, onTheme: (String) -> Unit, onLanguage: (String) -> Unit, onDismiss: () -> Unit) {
+private fun SettingsDialog(theme: String, language: String, onTheme: (String) -> Unit, onLanguage: (String) -> Unit, onDismiss: () -> Unit, onWalkingCache: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_title)) },
@@ -121,6 +125,8 @@ private fun SettingsDialog(theme: String, language: String, onTheme: (String) ->
                 SettingOption(stringResource(R.string.settings_system), theme == "system") { onTheme("system") }
                 SettingOption(stringResource(R.string.settings_light), theme == "light") { onTheme("light") }
                 SettingOption(stringResource(R.string.settings_dark), theme == "dark") { onTheme("dark") }
+                Spacer(Modifier.height(16.dp))
+                RouteWiseTextButton(onClick = onWalkingCache) { Text(stringResource(R.string.walking_cache_title)) }
             }
         },
         confirmButton = { RouteWiseTextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_done)) } },

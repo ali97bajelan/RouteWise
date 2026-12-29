@@ -287,4 +287,18 @@
     <string name="walking_matrix_disclosure">After you select a point, its coordinates and nearby station entrances are sent to the configured Valhalla service.</string>
     <string name="walking_valhalla_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · Routing by Valhalla</string>
     <string name="walking_valhalla_demo_disclosure">After you select a point, its coordinates and nearby station entrances are sent to the public Valhalla demo, which may log requests.</string>
+    <string name="walking_cache_title">Walking path cache</string>
+    <string name="walking_cache_description">Paths expire after 30 days and are removed when the cache is next accessed. The oldest paths are removed at the 1,000-path limit. Locations stay on this device and are excluded from backup.</string>
+    <string name="walking_cache_total">%1$d paths · %2$s in files</string>
+    <string name="walking_cache_error">Could not access the walking path cache.</string>
+    <string name="walking_cache_clear">Delete all paths</string>
+    <string name="walking_cache_clear_confirm">Delete all cached walking paths from this device?</string>
+    <string name="walking_cache_loading">Loading cached paths…</string>
+    <string name="walking_cache_empty">No cached walking paths.</string>
+    <string name="walking_cache_from">From: %1$s</string>
+    <string name="walking_cache_to">To: %1$s</string>
+    <string name="walking_cache_measure">%1$d m · about %2$d min</string>
+    <string name="walking_cache_saved">Saved %1$s · %2$s</string>
+    <string name="walking_cache_delete">Delete path</string>
+    <string name="walking_cache_delete_description">Delete walking path from %1$s to %2$s</string>
 </resources>

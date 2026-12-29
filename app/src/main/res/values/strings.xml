@@ -287,4 +287,18 @@
     <string name="walking_matrix_disclosure">پس از انتخاب هر نقطه، مختصات آن و ورودی ایستگاه‌های نزدیک به سرویس تنظیم‌شدهٔ Valhalla ارسال می‌شوند.</string>
     <string name="walking_valhalla_attribution">© OpenFreeMap · © OpenMapTiles · © مشارکت‌کنندگان OpenStreetMap · مسیریابی با Valhalla</string>
     <string name="walking_valhalla_demo_disclosure">پس از انتخاب هر نقطه، مختصات آن و ورودی ایستگاه‌های نزدیک به سرویس عمومی آزمایشی Valhalla ارسال می‌شوند. ممکن است درخواست‌ها ثبت شوند.</string>
+    <string name="walking_cache_title">حافظهٔ مسیرهای پیاده‌روی</string>
+    <string name="walking_cache_description">مسیرها پس از ۳۰ روز منقضی و هنگام دسترسی بعدی به حافظه حذف می‌شوند. با رسیدن به سقف ۱۰۰۰ مسیر، قدیمی‌ترین مسیرها حذف می‌شوند. مکان‌ها در این دستگاه می‌مانند و پشتیبان‌گیری نمی‌شوند.</string>
+    <string name="walking_cache_total">%1$d مسیر · %2$s حجم فایل‌ها</string>
+    <string name="walking_cache_error">دسترسی به حافظهٔ مسیرهای پیاده‌روی ممکن نشد.</string>
+    <string name="walking_cache_clear">حذف همهٔ مسیرها</string>
+    <string name="walking_cache_clear_confirm">همهٔ مسیرهای پیاده‌روی ذخیره‌شده از این دستگاه حذف شوند؟</string>
+    <string name="walking_cache_loading">در حال بارگذاری مسیرها…</string>
+    <string name="walking_cache_empty">مسیر پیاده‌روی ذخیره‌شده‌ای وجود ندارد.</string>
+    <string name="walking_cache_from">از: %1$s</string>
+    <string name="walking_cache_to">به: %1$s</string>
+    <string name="walking_cache_measure">%1$d متر · حدود %2$d دقیقه</string>
+    <string name="walking_cache_saved">ذخیره: %1$s · %2$s</string>
+    <string name="walking_cache_delete">حذف مسیر</string>
+    <string name="walking_cache_delete_description">حذف مسیر پیاده‌روی از %1$s به %2$s</string>
 </resources>
