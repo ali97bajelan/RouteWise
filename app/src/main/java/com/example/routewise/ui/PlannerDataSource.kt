@@ -16,7 +16,7 @@ import com.example.routewise.routing.MetroRouter
 import com.example.routewise.routing.WalkingProvider
 import com.example.routewise.routing.StationSelector
 import com.example.routewise.routing.LOCATION_CANDIDATE_LIMIT
-import com.example.routewise.routing.nearestEntrance
+import com.example.routewise.routing.directionalWalkingMatrix
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -69,12 +69,15 @@ internal class PlannerDataSource(private val context: Context) {
 }
 
 internal class PlannerSearchController(private val walkingProvider: WalkingProvider, private val useMatrices: Boolean = false) {
-    suspend fun prefetchWalkingLeg(endpoint: Coordinate, stations: List<CandidateStation>, boarding: Boolean) {
-        val station = StationSelector(shortlistLimit = LOCATION_CANDIDATE_LIMIT)
-            .shortlist(endpoint, stations).firstOrNull() ?: return
-        val entrance = station.nearestEntrance(endpoint)?.coordinate ?: return
-        if (endpoint == entrance) return
-        if (boarding) walkingProvider.route(endpoint, entrance) else walkingProvider.route(entrance, endpoint)
+    suspend fun prefetchWalkingEstimates(endpoint: Coordinate, stations: List<CandidateStation>, boarding: Boolean) {
+        withContext(Dispatchers.Default) {
+            val shortlist = StationSelector(shortlistLimit = LOCATION_CANDIDATE_LIMIT).shortlist(endpoint, stations)
+            directionalWalkingMatrix(
+                walkingProvider, endpoint, endpoint,
+                origins = if (boarding) shortlist else emptyList(),
+                destinations = if (boarding) emptyList() else shortlist,
+            )
+        }
     }
 
     suspend fun search(

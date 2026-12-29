@@ -191,7 +191,7 @@
     <string name="map_picker_online_note">کاشی‌های نقشه آنلاین بارگیری می‌شوند و محدودهٔ نمایش را در درخواست‌ها دارند. تطبیق ایستگاه روی همین دستگاه انجام می‌شود.</string>
     <string name="map_picker_use_point">استفاده از این نقطه</string>
     <string name="walking_routes_title">مسیرهای پیاده‌روی</string>
-    <string name="walking_routes_disclosure">با انتخاب گزینهٔ پیداکردن مسیرهای مترو، مختصات دو نقطه برای محاسبهٔ پیاده‌روی به سرویس عمومی OSRM فرستاده می‌شود. درخواست‌ها ممکن است ثبت شوند.</string>
+    <string name="walking_routes_disclosure">پس از انتخاب هر نقطه، مختصات آن و ورودی ایستگاه‌های نزدیک برای محاسبهٔ پیاده‌روی به سرویس عمومی OSRM ارسال می‌شود. ممکن است درخواست‌ها ثبت شوند.</string>
     <string name="walking_select_points">برای محاسبهٔ پیاده‌روی ابتدا و انتهای سفر را روی نقشه انتخاب کنید.</string>
     <string name="walking_routes_loading">در حال محاسبهٔ مسیرهای پیاده‌روی…</string>
     <string name="walking_leg_chip">پیاده · %1$s</string>
@@ -284,7 +284,7 @@
     <string name="metro_refining">در حال بررسی زمان پیاده‌روی و مقایسهٔ مسیرها…</string>
     <string name="metro_top_choice">مسیر اول بر اساس ترتیب انتخابی</string>
     <string name="walking_matrix_caveat">زمان و مسافت پیاده‌روی تخمینی است. نقاط اتصال تا دریافت جزئیات مسیر بررسی نمی‌شوند.</string>
-    <string name="walking_matrix_disclosure">برای یافتن مسیر، نقاط انتخابی و ورودی ایستگاه‌ها به سرویس تنظیم‌شدهٔ Valhalla ارسال می‌شوند.</string>
+    <string name="walking_matrix_disclosure">پس از انتخاب هر نقطه، مختصات آن و ورودی ایستگاه‌های نزدیک به سرویس تنظیم‌شدهٔ Valhalla ارسال می‌شوند.</string>
     <string name="walking_valhalla_attribution">© OpenFreeMap · © OpenMapTiles · © مشارکت‌کنندگان OpenStreetMap · مسیریابی با Valhalla</string>
-    <string name="walking_valhalla_demo_disclosure">برای یافتن مسیر، نقاط انتخابی و ورودی ایستگاه‌ها به سرویس عمومی آزمایشی Valhalla ارسال می‌شوند. ممکن است درخواست‌ها ثبت شوند.</string>
+    <string name="walking_valhalla_demo_disclosure">پس از انتخاب هر نقطه، مختصات آن و ورودی ایستگاه‌های نزدیک به سرویس عمومی آزمایشی Valhalla ارسال می‌شوند. ممکن است درخواست‌ها ثبت شوند.</string>
 </resources>

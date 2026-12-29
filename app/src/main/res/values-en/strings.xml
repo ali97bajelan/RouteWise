@@ -198,7 +198,7 @@
     <string name="map_metro_schematic">Metro · schematic</string>
     <string name="map_route_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap</string>
     <string name="walking_routes_title">Walking routes</string>
-    <string name="walking_routes_disclosure">When you find metro routes, both points are sent to the public OSRM walking demo to calculate the walking legs. The demo may log requests.</string>
+    <string name="walking_routes_disclosure">After you select a point, its coordinates and nearby station entrances are sent to the public OSRM walking demo. The demo may log requests.</string>
     <string name="walking_select_points">Choose start and destination points on the map to calculate their walking legs.</string>
     <string name="walking_routes_loading">Calculating walking routes…</string>
     <string name="walking_leg_chip">Walk · %1$s</string>
@@ -284,7 +284,7 @@
     <string name="metro_refining">Checking walking times and comparing routes…</string>
     <string name="metro_top_choice">Top route for this sort order</string>
     <string name="walking_matrix_caveat">Walking times and distances are estimates. Snapped points are not verified until route details load.</string>
-    <string name="walking_matrix_disclosure">Finding routes sends the selected points and station entrances to the configured Valhalla service.</string>
+    <string name="walking_matrix_disclosure">After you select a point, its coordinates and nearby station entrances are sent to the configured Valhalla service.</string>
     <string name="walking_valhalla_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · Routing by Valhalla</string>
-    <string name="walking_valhalla_demo_disclosure">Finding routes sends the selected points and station entrances to the public Valhalla demo, which may log requests.</string>
+    <string name="walking_valhalla_demo_disclosure">After you select a point, its coordinates and nearby station entrances are sent to the public Valhalla demo, which may log requests.</string>
 </resources>

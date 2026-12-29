@@ -1,5 +1,10 @@
 package com.example.routewise.routing
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
 /**
  * Matrix results retain the entrance and snap assessment so callers can distinguish an estimate
  * from a route with validated geometry.
@@ -45,6 +50,37 @@ internal suspend fun directionalWalkingMatrix(
         access = collect(origins, origin, boarding = true),
         egress = collect(destinations, destination, boarding = false),
     )
+}
+
+/**
+ * Keeps the two most recent successful directional matrices briefly, so a search can await or
+ * reuse the estimates requested when its endpoints were selected. Failed results are retried.
+ */
+internal class PrefetchedWalkingProvider(
+    private val delegate: WalkingProvider,
+    private val clock: ProviderClock = SystemProviderClock,
+) : WalkingProvider by delegate {
+    private data class Key(val sources: List<Coordinate>, val targets: List<Coordinate>)
+    private data class Entry(val result: WalkingMatrixResult.Success, val expiresAt: Long)
+    private val mutex = Mutex()
+    private val entries = LinkedHashMap<Key, Entry>(2, 0.75f, true)
+
+    override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>): WalkingMatrixResult =
+        mutex.withLock {
+            val key = Key(sources.toList(), targets.toList())
+            entries.entries.removeAll { it.value.expiresAt <= clock.nowMillis() }
+            entries[key]?.let { return@withLock it.result }
+            val result = delegate.matrix(key.sources, key.targets)
+            currentCoroutineContext().ensureActive()
+            if (result is WalkingMatrixResult.Success &&
+                result.rows.size == key.sources.size &&
+                result.rows.all { row -> row.size == key.targets.size && row.none { it is WalkingEstimate.Failure } }
+            ) {
+                entries[key] = Entry(result, clock.nowMillis() + 5 * 60_000L)
+                while (entries.size > 2) entries.remove(entries.keys.first())
+            }
+            result
+        }
 }
 
 internal data class WalkingEndpoints(val source: Coordinate, val target: Coordinate)

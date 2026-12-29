@@ -228,8 +228,8 @@ internal class LocationJourneyPlanner(
             val ends = destinations.filter { station -> connected.any { it.pair.destinationId == station.id } }
             val matrix = directionalWalkingMatrix(
                 walkingProvider, origin, destination,
-                starts.filter { it.id != originStationId },
-                ends.filter { it.id != destinationStationId },
+                origins.filter { it.id != originStationId },
+                destinations.filter { it.id != destinationStationId },
             )
             fun matrixRoute(leg: MatrixWalkingLeg?): WalkingRouteResult? = when (val value = leg?.result) {
                 null -> null

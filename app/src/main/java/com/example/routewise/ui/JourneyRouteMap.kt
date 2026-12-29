@@ -1,5 +1,6 @@
 package com.example.routewise.ui
 
+import android.view.MotionEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -123,6 +124,16 @@ internal fun JourneyRouteMap(
             modifier = Modifier.fillMaxSize(),
             factory = {
                 mapView.apply {
+                    // MapLibre handles clicks; this listener only coordinates with the scrolling parent.
+                    @Suppress("ClickableViewAccessibility")
+                    setOnTouchListener { view, event ->
+                        when (event.actionMasked) {
+                            MotionEvent.ACTION_DOWN -> view.parent?.requestDisallowInterceptTouchEvent(true)
+                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                                view.parent?.requestDisallowInterceptTouchEvent(false)
+                        }
+                        false
+                    }
                     getMapAsync { map ->
                         map.setStyle("https://tiles.openfreemap.org/styles/liberty") { style ->
                             val empty = FeatureCollection.fromFeatures(emptyArray<Feature>())

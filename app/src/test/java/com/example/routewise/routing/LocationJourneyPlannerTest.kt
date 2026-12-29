@@ -1,5 +1,6 @@
 package com.example.routewise.routing
 
+import com.example.routewise.ui.PlannerSearchController
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
@@ -13,6 +14,35 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocationJourneyPlannerTest {
+    @Test fun endpointPrefetchFindsThreeStationsAndSearchReusesBothMatrices() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.2)
+        val starts = (1..4).map { station("start$it", origin.copy(longitude = 51.0 + it * 0.001)) }
+        val ends = (1..4).map { station("end$it", destination.copy(longitude = 51.2 - it * 0.001)) }
+        val calls = mutableListOf<Pair<List<Coordinate>, List<Coordinate>>>()
+        val delegate = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult = error("Unexpected route")
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>): WalkingMatrixResult {
+                calls += sources to targets
+                return WalkingMatrixResult.Success(sources.map {
+                    targets.map { WalkingEstimate.Reachable(WalkingLeg(60.0, 100.0)) }
+                })
+            }
+        }
+        val provider = PrefetchedWalkingProvider(delegate)
+        val controller = PlannerSearchController(provider, useMatrices = true)
+        controller.prefetchWalkingEstimates(origin, starts + ends, boarding = true)
+        controller.prefetchWalkingEstimates(destination, starts + ends, boarding = false)
+        assertEquals(listOf(origin) to starts.take(3).map { it.coordinate }, calls[0])
+        assertEquals(ends.take(3).map { it.coordinate } to listOf(destination), calls[1])
+        val planner = LocationJourneyPlanner(provider, useMatrices = true) { from, to, _ ->
+            MetroRouter.Result(if (from == "start1" && to == "end1") listOf(path(from, to, 1)) else emptyList(), false)
+        }
+        val result = planner.plan(origin, destination, starts + ends)
+        assertEquals(2, calls.size)
+        assertEquals(120.0, result.journeys.single().walkingSeconds!!, 0.0)
+    }
+
     @Test fun matrixModeUsesTwoDirectionalRequestsAndRetainsUnverifiedEstimates() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = Coordinate(35.0, 51.2)
