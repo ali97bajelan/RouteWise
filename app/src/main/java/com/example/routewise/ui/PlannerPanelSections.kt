@@ -308,8 +308,8 @@ private fun PlannerEndpointField(
             PlannerEndpointAction(stringResource(R.string.planner_map), onPickMap, Modifier.weight(1f))
             PlannerEndpointAction(stringResource(R.string.planner_address), onPickAddress, Modifier.weight(1f))
             PlannerEndpointAction(stringResource(R.string.planner_station), onPickStation, Modifier.weight(1f))
+            PlannerEndpointAction(stringResource(R.string.saved_places_button), onSaved, Modifier.weight(1f))
         }
-        RouteWiseTextButton(onClick = onSaved) { Text(stringResource(R.string.saved_places_title)) }
     }
 }
 

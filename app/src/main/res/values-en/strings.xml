@@ -308,4 +308,5 @@
     <string name="saved_places_error">Could not update saved places. Try again.</string>
     <string name="saved_place_remove">Remove</string>
     <string name="saved_places_close">Close</string>
+    <string name="saved_places_button">Saved</string>
 </resources>
