@@ -1,0 +1,66 @@
+package com.example.routewise.routing
+
+/**
+ * Matrix results retain the entrance and snap assessment so callers can distinguish an estimate
+ * from a route with validated geometry.
+ */
+internal data class MatrixWalkingLeg(
+    val entrance: StationAccess,
+    val result: WalkingEstimate,
+)
+
+internal data class DirectionalWalkingMatrix(
+    val access: Map<String, MatrixWalkingLeg>,
+    val egress: Map<String, MatrixWalkingLeg>,
+)
+
+/** Requests at most one matrix in each direction. Stations without entrances are omitted. */
+internal suspend fun directionalWalkingMatrix(
+    provider: WalkingProvider,
+    origin: Coordinate,
+    destination: Coordinate,
+    origins: List<CandidateStation>,
+    destinations: List<CandidateStation>,
+): DirectionalWalkingMatrix {
+    suspend fun collect(stations: List<CandidateStation>, endpoint: Coordinate, boarding: Boolean): Map<String, MatrixWalkingLeg> {
+        val accesses = stations.mapNotNull { station ->
+            station.nearestEntrance(endpoint)?.let { station.id to it }
+        }
+        if (accesses.isEmpty()) return emptyMap()
+        val sources = if (boarding) listOf(endpoint) else accesses.map { it.second.coordinate }
+        val targets = if (boarding) accesses.map { it.second.coordinate } else listOf(endpoint)
+        val matrix = provider.matrix(sources, targets)
+        val rows = (matrix as? WalkingMatrixResult.Success)?.rows
+        val valid = rows != null && rows.size == sources.size && rows.all { it.size == targets.size }
+        return accesses.mapIndexed { index, (stationId, entrance) ->
+            val result = if (valid) {
+                if (boarding) rows!![0][index] else rows[index][0]
+            } else {
+                WalkingEstimate.Failure((matrix as? WalkingMatrixResult.Failure)?.error ?: WalkingError.InvalidResponse)
+            }
+            stationId to MatrixWalkingLeg(entrance, result)
+        }.toMap()
+    }
+    return DirectionalWalkingMatrix(
+        access = collect(origins, origin, boarding = true),
+        egress = collect(destinations, destination, boarding = false),
+    )
+}
+
+internal data class WalkingEndpoints(val source: Coordinate, val target: Coordinate)
+
+/** Fetch the distinct legs of at most three options, preserving direction. */
+internal suspend fun loadWalkingDetails(
+    provider: WalkingProvider,
+    options: List<List<WalkingEndpoints>>,
+): Map<WalkingEndpoints, WalkingRouteResult> {
+    val results = linkedMapOf<WalkingEndpoints, WalkingRouteResult>()
+    for (leg in options.take(3).flatten().distinct()) {
+        results[leg] = if (leg.source == leg.target) {
+            WalkingRouteResult.Success(WalkingRoute(WalkingLeg(0.0, 0.0), listOf(leg.source)))
+        } else {
+            provider.route(leg.source, leg.target)
+        }
+    }
+    return results
+}
