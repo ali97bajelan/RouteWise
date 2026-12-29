@@ -82,7 +82,89 @@ class OsrmWalkingProviderTest {
         assertEquals(WalkingHttpMethod.GET, transport.requests.single().method)
         provider.route(source, target)
         assertEquals(listOf(1_000L), clock.sleeps)
-        assertEquals(WalkingMatrixResult.Failure(WalkingError.Unsupported), provider.matrix(listOf(source), listOf(target)))
+    }
+
+    @Test fun matrixPreservesDirectionAndEvaluatesSnapEvidence() = runBlocking {
+        val clock = FakeClock()
+        val body = """{"code":"Ok","durations":[[10.5,null],[30.0,40.0]],"distances":[[12.5,null],[32.0,42.0]],"sources":[{"location":[51.0,35.0]},{"location":[51.001,35.0]}],"destinations":[{"location":[51.001,35.0]},{"location":[51.0,35.0]}]}"""
+        val transport = FakeTransport { WalkingHttpResponse(200, emptyMap(), body) }
+        val provider = OsrmWalkingProvider(transport, clock)
+        val result = provider.matrix(listOf(source, target), listOf(target, source)) as WalkingMatrixResult.Success
+        val first = result.rows[0][0] as WalkingEstimate.Reachable
+        assertEquals(10.5, first.leg.durationSeconds, 0.0)
+        assertEquals(12.5, first.leg.distanceMeters, 0.0)
+        assertEquals(TimingEvidence.ESTIMATE, first.leg.timingProvenance?.evidence)
+        val snap = first.snapAssessment as SnapAssessment.Assessed
+        assertEquals(0.0, snap.sourceGapMeters, 0.01)
+        assertEquals(0.0, snap.targetGapMeters, 0.01)
+        assertEquals(WalkingEstimate.NoRoute, result.rows[0][1])
+        assertEquals(30.0, (result.rows[1][0] as WalkingEstimate.Reachable).leg.durationSeconds, 0.0)
+        val request = transport.requests.single()
+        assertEquals(WalkingHttpMethod.GET, request.method)
+        assertTrue(request.url.contains("/table/v1/foot/51.0,35.0;51.001,35.0;51.001,35.0;51.0,35.0"))
+        assertTrue(request.url.contains("sources=0;1&destinations=2;3&annotations=duration,distance"))
+    }
+
+    @Test fun matrixRejectsBadResponsesAndReportsUnavailableSnaps() = runBlocking {
+        suspend fun result(body: String, status: Int = 200) = OsrmWalkingProvider(
+            FakeTransport { WalkingHttpResponse(status, emptyMap(), body) }, FakeClock(),
+        ).matrix(listOf(source), listOf(target))
+        val validMatrix = """{"code":"Ok","durations":[[42.0]],"distances":[[90.0]],"sources":[{"location":[51.0,35.0]}],"destinations":[{"location":[51.001,35.0]}]}"""
+        val missing = result(validMatrix.replace("[51.001,35.0]", "[]")) as WalkingMatrixResult.Success
+        assertEquals(SnapAssessment.MissingGeometry, (missing.rows.single().single() as WalkingEstimate.Reachable).snapAssessment)
+        val distant = result(validMatrix.replace("[51.001,35.0]", "[51.01,35.0]")) as WalkingMatrixResult.Success
+        assertEquals(WalkingEstimate.Failure(WalkingError.SnapLimitExceeded), distant.rows.single().single())
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.InvalidResponse), result(validMatrix.replace("[[90.0]]", "[[null]]")))
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.InvalidResponse), result(validMatrix.replace("[[42.0]]", "[[-1.0]]")))
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.InvalidResponse), result(validMatrix.replace("[[42.0]]", "[[]]")))
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.Unauthorized), result("", 403))
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.RateLimited), result("", 429))
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.Unsupported), result("", 404))
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.Unavailable), result("", 503))
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.SnapEvidenceMissing), result("""{"code":"NoSegment"}""", 400))
+        assertEquals(WalkingMatrixResult.Success(listOf(listOf(WalkingEstimate.NoRoute))), result("""{"code":"NoTable"}""", 400))
+    }
+
+    @Test fun matrixSharesRoutePacingAndRejectsEmptyInputs() = runBlocking {
+        val clock = FakeClock()
+        var requests = 0
+        val matrix = """{"code":"Ok","durations":[[42.0]],"distances":[[90.0]]}"""
+        val transport = FakeTransport {
+            requests++
+            WalkingHttpResponse(200, emptyMap(), if (requests == 1) valid else matrix)
+        }
+        val provider = OsrmWalkingProvider(transport, clock)
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.InvalidRequest), provider.matrix(emptyList(), listOf(target)))
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.InvalidRequest), provider.matrix(List(100) { source }, listOf(target)))
+        assertTrue(provider.route(source, target) is WalkingRouteResult.Success)
+        assertTrue(provider.matrix(listOf(source), listOf(target)) is WalkingMatrixResult.Success)
+        assertEquals(2, requests)
+        assertEquals(listOf(1_000L), clock.sleeps)
+    }
+
+    @Test fun matrixWaitsForInFlightRouteBeforeStarting() = runBlocking {
+        val clock = FakeClock()
+        val releaseRoute = CompletableDeferred<Unit>()
+        var calls = 0
+        val matrixBody = """{"code":"Ok","durations":[[42.0]],"distances":[[90.0]]}"""
+        val transport = FakeTransport {
+            calls++
+            if (calls == 1) {
+                releaseRoute.await()
+                WalkingHttpResponse(200, emptyMap(), valid)
+            } else {
+                WalkingHttpResponse(200, emptyMap(), matrixBody)
+            }
+        }
+        val provider = OsrmWalkingProvider(transport, clock)
+        val route = async(start = CoroutineStart.UNDISPATCHED) { provider.route(source, target) }
+        val matrix = async(start = CoroutineStart.UNDISPATCHED) { provider.matrix(listOf(source), listOf(target)) }
+        assertEquals(1, transport.requests.size)
+        releaseRoute.complete(Unit)
+        assertTrue(route.await() is WalkingRouteResult.Success)
+        assertTrue(matrix.await() is WalkingMatrixResult.Success)
+        assertEquals(2, transport.requests.size)
+        assertEquals(listOf(1_000L), clock.sleeps)
     }
 
     @Test fun cancellingQueuedRequestKeepsTheNextRequestSerializedAndPaced() = runBlocking {
@@ -135,5 +217,7 @@ class OsrmWalkingProviderTest {
         assertEquals(WalkingRouteResult.Failure(WalkingError.NetworkFailure), failure.route(source, target))
         val cancelled = OsrmWalkingProvider(FakeTransport { throw CancellationException("cancelled") }, FakeClock())
         assertTrue(runCatching { cancelled.route(source, target) }.exceptionOrNull() is CancellationException)
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.NetworkFailure), failure.matrix(listOf(source), listOf(target)))
+        assertTrue(runCatching { cancelled.matrix(listOf(source), listOf(target)) }.exceptionOrNull() is CancellationException)
     }
 }

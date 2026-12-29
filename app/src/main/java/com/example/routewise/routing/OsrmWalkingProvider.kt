@@ -25,24 +25,7 @@ class OsrmWalkingProvider(
 
     override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult {
         val response = try {
-            requestMutex.withLock {
-                rateLimiter.acquire()
-                withTimeout(REQUEST_TIMEOUT_MILLIS) {
-                    transport.execute(
-                        WalkingHttpRequest(
-                            url = routeUrl(source, target),
-                            headers = mapOf(
-                                "Accept" to "application/json",
-                                "User-Agent" to USER_AGENT,
-                            ),
-                            body = "",
-                            timeoutMillis = REQUEST_TIMEOUT_MILLIS.toInt(),
-                            maxResponseBytes = MAX_RESPONSE_BYTES,
-                            method = WalkingHttpMethod.GET,
-                        ),
-                    )
-                }
-            }
+            execute(routeUrl(source, target))
         } catch (error: TimeoutCancellationException) {
             return WalkingRouteResult.Failure(WalkingError.TimedOut)
         } catch (error: CancellationException) {
@@ -87,7 +70,136 @@ class OsrmWalkingProvider(
     override suspend fun matrix(
         sources: List<Coordinate>,
         targets: List<Coordinate>,
-    ): WalkingMatrixResult = WalkingMatrixResult.Failure(WalkingError.Unsupported)
+    ): WalkingMatrixResult {
+        if (sources.isEmpty() || targets.isEmpty() ||
+            sources.size.toLong() + targets.size > MAX_MATRIX_COORDINATES ||
+            sources.size.toLong() * targets.size > MAX_MATRIX_CELLS
+        ) return WalkingMatrixResult.Failure(WalkingError.InvalidRequest)
+
+        val response = try {
+            execute(matrixUrl(sources, targets))
+        } catch (error: TimeoutCancellationException) {
+            return WalkingMatrixResult.Failure(WalkingError.TimedOut)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: WalkingResponseTooLargeException) {
+            return WalkingMatrixResult.Failure(WalkingError.ResponseTooLarge)
+        } catch (error: SocketTimeoutException) {
+            return WalkingMatrixResult.Failure(WalkingError.TimedOut)
+        } catch (error: IOException) {
+            return WalkingMatrixResult.Failure(WalkingError.NetworkFailure)
+        } catch (error: Exception) {
+            return WalkingMatrixResult.Failure(WalkingError.NetworkFailure)
+        }
+
+        if (response.statusCode !in 200..299) {
+            val error = when (response.statusCode) {
+                401, 403 -> WalkingError.Unauthorized
+                408 -> WalkingError.TimedOut
+                429 -> WalkingError.RateLimited
+                404, 405, 501 -> WalkingError.Unsupported
+                in 500..599 -> WalkingError.Unavailable
+                else -> null
+            }
+            if (error != null) return WalkingMatrixResult.Failure(error)
+        }
+
+        return try {
+            val root = JsonParser.parseString(response.body).asJsonObject
+            when (root.get("code")?.asString) {
+                "Ok" -> if (response.statusCode in 200..299) parseMatrix(root, sources, targets)
+                    else WalkingMatrixResult.Failure(WalkingError.InvalidResponse)
+                "NoTable" -> WalkingMatrixResult.Success(sources.map { targets.map { WalkingEstimate.NoRoute } })
+                "NoSegment" -> WalkingMatrixResult.Failure(WalkingError.SnapEvidenceMissing)
+                "NotImplemented" -> WalkingMatrixResult.Failure(WalkingError.Unsupported)
+                else -> WalkingMatrixResult.Failure(WalkingError.InvalidResponse)
+            }
+        } catch (error: RuntimeException) {
+            WalkingMatrixResult.Failure(WalkingError.InvalidResponse)
+        }
+    }
+
+    private suspend fun execute(url: String): WalkingHttpResponse = requestMutex.withLock {
+        rateLimiter.acquire()
+        withTimeout(REQUEST_TIMEOUT_MILLIS) {
+            transport.execute(
+                WalkingHttpRequest(
+                    url = url,
+                    headers = mapOf("Accept" to "application/json", "User-Agent" to USER_AGENT),
+                    body = "",
+                    timeoutMillis = REQUEST_TIMEOUT_MILLIS.toInt(),
+                    maxResponseBytes = MAX_RESPONSE_BYTES,
+                    method = WalkingHttpMethod.GET,
+                ),
+            )
+        }
+    }
+
+    private fun parseMatrix(
+        root: com.google.gson.JsonObject,
+        sources: List<Coordinate>,
+        targets: List<Coordinate>,
+    ): WalkingMatrixResult {
+        val durations = root.getAsJsonArray("durations") ?: return WalkingMatrixResult.Failure(WalkingError.InvalidResponse)
+        val distances = root.getAsJsonArray("distances") ?: return WalkingMatrixResult.Failure(WalkingError.InvalidResponse)
+        if (durations.size() != sources.size || distances.size() != sources.size) {
+            return WalkingMatrixResult.Failure(WalkingError.InvalidResponse)
+        }
+
+        fun snapped(name: String, expected: Int): List<Coordinate?> {
+            val array = root.getAsJsonArray(name) ?: return List(expected) { null }
+            require(array.size() == expected)
+            return array.map { element ->
+                if (element.isJsonNull) null else {
+                    val location = element.asJsonObject.getAsJsonArray("location")
+                    if (location == null || location.isEmpty) null else {
+                        require(location.size() == 2 && location.all { it.isJsonPrimitive && it.asJsonPrimitive.isNumber })
+                        Coordinate(location[1].asDouble, location[0].asDouble)
+                    }
+                }
+            }
+        }
+        val snappedSources = snapped("sources", sources.size)
+        val snappedTargets = snapped("destinations", targets.size)
+        val provenance = walkingProvenance()
+        val rows = sources.indices.map { row ->
+            val times = durations[row].asJsonArray
+            val lengths = distances[row].asJsonArray
+            require(times.size() == targets.size && lengths.size() == targets.size)
+            targets.indices.map { column ->
+                val time = times[column]
+                val distance = lengths[column]
+                when {
+                    time.isJsonNull && distance.isJsonNull -> WalkingEstimate.NoRoute
+                    time.isJsonNull || distance.isJsonNull -> throw IllegalArgumentException("Inconsistent matrix cell")
+                    else -> {
+                        require(time.isJsonPrimitive && time.asJsonPrimitive.isNumber &&
+                            distance.isJsonPrimitive && distance.asJsonPrimitive.isNumber)
+                        val seconds = time.asDouble
+                        val meters = distance.asDouble
+                        require(seconds.isFinite() && seconds >= 0 && meters.isFinite() && meters >= 0)
+                        val start = snappedSources[row]
+                        val end = snappedTargets[column]
+                        val snap = if (start == null || end == null) SnapAssessment.MissingGeometry
+                            else assessRouteSnap(sources[row], targets[column], listOf(start, end), MAX_ENDPOINT_SNAP_GAP_METERS)
+                        if (snap is SnapAssessment.Assessed && snap.exceedsLimit) {
+                            WalkingEstimate.Failure(WalkingError.SnapLimitExceeded)
+                        } else {
+                            WalkingEstimate.Reachable(WalkingLeg(seconds, meters, provenance), snap)
+                        }
+                    }
+                }
+            }
+        }
+        return WalkingMatrixResult.Success(rows)
+    }
+
+    private fun matrixUrl(sources: List<Coordinate>, targets: List<Coordinate>): String {
+        val coordinates = (sources + targets).joinToString(";") { "${it.longitude},${it.latitude}" }
+        val sourceIndices = sources.indices.joinToString(";")
+        val targetIndices = targets.indices.joinToString(";") { (it + sources.size).toString() }
+        return "$BASE_URL/table/v1/foot/$coordinates?sources=$sourceIndices&destinations=$targetIndices&annotations=duration,distance"
+    }
 
     private fun parseSuccessfulRoute(
         root: com.google.gson.JsonObject,
@@ -128,17 +240,7 @@ class OsrmWalkingProvider(
         }
         if (snap.exceedsLimit) return WalkingRouteResult.Failure(WalkingError.SnapLimitExceeded)
 
-        val provenance = TimingProvenance(
-            evidence = TimingEvidence.ESTIMATE,
-            sources = listOf(
-                TimingSourceReference(
-                    id = "OSRM FOSSGIS public foot demo",
-                    url = BASE_URL,
-                ),
-            ),
-            explanation = "Public OSM pedestrian-network estimate; station access, snapped connectors, conditions, and observed walking time are unverified.",
-            recordedAt = Instant.now(),
-        )
+        val provenance = walkingProvenance()
         return WalkingRouteResult.Success(
             WalkingRoute(
                 leg = WalkingLeg(durationSeconds, distanceMeters, provenance),
@@ -146,6 +248,13 @@ class OsrmWalkingProvider(
             ),
         )
     }
+
+    private fun walkingProvenance() = TimingProvenance(
+        evidence = TimingEvidence.ESTIMATE,
+        sources = listOf(TimingSourceReference(id = "OSRM FOSSGIS public foot demo", url = BASE_URL)),
+        explanation = "Public OSM pedestrian-network estimate; station access, snapped connectors, conditions, and observed walking time are unverified.",
+        recordedAt = Instant.now(),
+    )
 
     private fun parseNoRoute(body: String): WalkingRouteResult.NoRoute? = try {
         val code = JsonParser.parseString(body).asJsonObject.get("code")?.asString
@@ -164,6 +273,8 @@ class OsrmWalkingProvider(
         const val USER_AGENT = "RouteWise/1.0 (Android)"
         const val REQUEST_TIMEOUT_MILLIS = 12_000L
         const val MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+        const val MAX_MATRIX_COORDINATES = 100
+        const val MAX_MATRIX_CELLS = 10_000
         const val MINIMUM_REQUEST_INTERVAL_MILLIS = 1_000L
         const val MAX_ENDPOINT_SNAP_GAP_METERS = 75.0
     }
