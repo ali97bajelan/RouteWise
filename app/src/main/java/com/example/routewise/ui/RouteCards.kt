@@ -34,6 +34,9 @@ import com.example.routewise.data.MetroTimetable
 import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.findFirstTrip
 import com.example.routewise.data.findTrip
+import com.example.routewise.data.platformReadyAt
+import com.example.routewise.data.destinationArrivalAt
+import com.example.routewise.data.stationAccessMinutes
 import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.MetroRouteStep
 import com.example.routewise.routing.WalkingRoute
@@ -56,7 +59,7 @@ internal fun SuggestedRouteCard(
 ) {
     val rides = steps.filterIsInstance<MetroRouteStep.Ride>()
     val transfers = steps.filterIsInstance<MetroRouteStep.Transfer>()
-    val readyAt = journey.accessRoute?.leg?.durationSeconds?.let { travelTime.plusSeconds(ceil(it).toLong()) }
+    val readyAt = platformReadyAt(travelTime, journey.accessRoute?.leg?.durationSeconds, journey.pair.originId)
     val scheduled = readyAt?.takeIf { it.toLocalDate() == travelTime.toLocalDate() }
         ?.let { timetable?.findTrip(journey.metro, it, holiday) }
     val firstTrip = readyAt?.takeIf { journey.metro.transfers > 0 && it.toLocalDate() == travelTime.toLocalDate() }
@@ -75,7 +78,7 @@ internal fun SuggestedRouteCard(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 }
-                RouteTimetableSummary(scheduled, firstTrip, journey.metro.transfers)
+                RouteTimetableSummary(scheduled, firstTrip, journey.metro.transfers, stationAccessMinutes(journey.pair.originId), stationAccessMinutes(journey.pair.destinationId))
                 val distance = journey.walkingMeters?.let { walkingDistanceLabel(it) }
                 val minutes = journey.walkingSeconds?.let { ceil(it / 60.0).toInt() }
                 Text(
@@ -177,7 +180,7 @@ internal fun MetroRouteCard(
                 Text(stringResource(R.string.route_stations, from, to), style = MaterialTheme.typography.bodyMedium)
                 val accessSeconds = journey.accessRoute?.leg?.durationSeconds
                 val egressSeconds = journey.egressRoute?.leg?.durationSeconds
-                val readyAt = accessSeconds?.let { travelTime.plusSeconds(ceil(it).toLong()) }
+                val readyAt = platformReadyAt(travelTime, accessSeconds, journey.pair.originId)
                 val scheduled = if (readyAt != null && readyAt.toLocalDate() == travelTime.toLocalDate()) {
                     timetable?.findTrip(path, readyAt, holiday)
                 } else null
@@ -185,10 +188,10 @@ internal fun MetroRouteCard(
                     readyAt?.takeIf { path.transfers > 0 && it.toLocalDate() == travelTime.toLocalDate() }
                         ?.let { timetable?.findFirstTrip(path, it, holiday) }
                 } else null
-                RouteTimetableSummary(scheduled, firstTrip, journey.metro.transfers)
+                RouteTimetableSummary(scheduled, firstTrip, journey.metro.transfers, stationAccessMinutes(journey.pair.originId), stationAccessMinutes(journey.pair.destinationId))
                 if (scheduled != null) {
                     if (egressSeconds != null) {
-                        val arrival = scheduled.alightAt.plusSeconds(ceil(egressSeconds).toLong()).let {
+                        val arrival = destinationArrivalAt(scheduled.alightAt, egressSeconds, journey.pair.destinationId)!!.let {
                             if (it.second == 0 && it.nano == 0) it else it.plusMinutes(1).withSecond(0).withNano(0)
                         }
                         Text(stringResource(R.string.timetable_arrival, arrival.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))), style = MaterialTheme.typography.titleMedium)

@@ -87,6 +87,21 @@ class MetroTimetableTest {
         assertNull(schedules.findTrip(MetroPath(listOf(first, MetroEdge.Transfer(first.to, second.from, null, 1), second)), LocalDateTime.parse("2026-12-31T23:58:00"), false))
     }
 
+    @Test fun stationAccessUsesOverridesInBothDirectionsAndDefaults() {
+        assertEquals(5L, stationAccessMinutes("tehran:station:tajrish"))
+        assertEquals(4L, stationAccessMinutes("tehran:station:teatr-e-shahr"))
+        assertEquals(4L, stationAccessMinutes("tehran:station:meydan-e-hazrat-vali-asr"))
+        assertEquals(2L, stationAccessMinutes("tehran:station:other"))
+        val time = LocalDateTime.parse("2026-12-26T05:24:00")
+        val ready = requireNotNull(platformReadyAt(time, 60.0, "tehran:station:tajrish"))
+        assertEquals(LocalDateTime.parse("2026-12-26T05:30:00"), ready)
+        assertEquals(LocalDateTime.parse("2026-12-26T05:45:00"), timetable.findTrip(ketabToDadman, ready.plusSeconds(1), false)?.boardAt)
+        assertEquals(LocalDateTime.parse("2026-12-26T05:30:01"), destinationArrivalAt(time, 61.0, "tehran:station:tajrish"))
+        assertEquals(LocalDateTime.parse("2026-12-26T05:27:00"), destinationArrivalAt(time, 60.0, "tehran:station:other"))
+        assertNull(platformReadyAt(time, null, "tehran:station:tajrish"))
+        assertNull(destinationArrivalAt(time, null, "tehran:station:tajrish"))
+    }
+
     @Test fun holidayOverridesWeekdayAndFridayUsesHoliday() {
         val saturday = LocalDateTime.parse("2026-12-26T05:30:00")
         assertEquals(LocalDateTime.parse("2026-12-26T06:00:00"), timetable.findTrip(ketabToDadman, saturday, true)?.boardAt)

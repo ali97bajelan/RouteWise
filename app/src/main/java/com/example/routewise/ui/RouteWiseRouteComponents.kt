@@ -98,7 +98,7 @@ internal fun metroLineColor(line: TehranMetroLine): Color {
 }
 
 @Composable
-internal fun RouteTimetableSummary(scheduled: ScheduledTrip?, firstTrip: ScheduledTrip?, transfers: Int) {
+internal fun RouteTimetableSummary(scheduled: ScheduledTrip?, firstTrip: ScheduledTrip?, transfers: Int, entryMinutes: Long, exitMinutes: Long) {
     val format = remember { DateTimeFormatter.ofPattern("HH:mm") }
     if (scheduled != null) {
         Text(
@@ -115,5 +115,8 @@ internal fun RouteTimetableSummary(scheduled: ScheduledTrip?, firstTrip: Schedul
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+    }
+    if (scheduled != null || firstTrip != null) {
+        Text(stringResource(R.string.timetable_station_access_estimate, entryMinutes, exitMinutes), style = MaterialTheme.typography.bodySmall)
     }
 }

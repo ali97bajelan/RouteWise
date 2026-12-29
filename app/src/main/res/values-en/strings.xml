@@ -256,6 +256,7 @@
     <string name="timetable_notice">Line 6 and 7 timetables are based on supplied schedules. Select public holiday when applicable. Times are scheduled, not live, and may change.</string>
     <string name="timetable_train_times">Train: %1$s departure · %2$s station arrival</string>
     <string name="timetable_transfer_estimate">Connections assume 4 minutes per transfer; actual transfer times may vary.</string>
+    <string name="timetable_station_access_estimate">Estimated station access: %1$d min to platform · %2$d min to exit.</string>
     <string name="timetable_arrival">Estimated arrival: %1$s</string>
     <string name="timetable_walking_unknown">Final arrival unavailable: walking time unknown.</string>
     <string name="settings_title">Settings</string>

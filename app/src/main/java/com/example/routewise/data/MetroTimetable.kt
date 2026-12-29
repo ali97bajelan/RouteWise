@@ -8,6 +8,7 @@ import java.io.InputStream
 import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDateTime
+import kotlin.math.ceil
 
 internal data class TimetableSchedule(val routeId: String, val dayType: String, val stations: List<String>, val trips: List<List<Int>>)
 internal data class MetroTimetable(val schedules: List<TimetableSchedule>)
@@ -49,6 +50,20 @@ private fun decodeMetroTimetable(root: JsonElement): MetroTimetable {
     }
     return MetroTimetable(schedules)
 }
+
+// Estimated time between the station entrance and platform, in either direction.
+private val stationAccessMinutes = mapOf(
+    "tehran:station:tajrish" to 5L,
+    "tehran:station:teatr-e-shahr" to 4L,
+    "tehran:station:meydan-e-hazrat-vali-asr" to 4L,
+)
+internal fun stationAccessMinutes(stationId: String): Long = stationAccessMinutes[stationId] ?: 2L
+
+internal fun platformReadyAt(departure: LocalDateTime, walkingSeconds: Double?, stationId: String): LocalDateTime? =
+    walkingSeconds?.let { departure.plusSeconds(ceil(it).toLong()).plusMinutes(stationAccessMinutes(stationId)) }
+
+internal fun destinationArrivalAt(alightAt: LocalDateTime, walkingSeconds: Double?, stationId: String): LocalDateTime? =
+    walkingSeconds?.let { alightAt.plusMinutes(stationAccessMinutes(stationId)).plusSeconds(ceil(it).toLong()) }
 
 internal const val ESTIMATED_TRANSFER_MINUTES = 4L
 
