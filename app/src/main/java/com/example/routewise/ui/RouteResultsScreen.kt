@@ -60,9 +60,6 @@ internal fun RouteResultsScreen(
                 RouteWiseTextButton(onClick = { onPage(RoutePage.EDIT) }) { Text(stringResource(R.string.results_edit)) }
             }
         }
-        item {
-            RouteWiseWarningNotice(stringResource(R.string.results_notice))
-        }
         if (content.plan.updating) item { RouteSearchProgress() }
         else {
             if (content.plan.hasSearchWarnings()) item {
