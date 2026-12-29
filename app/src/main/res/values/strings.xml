@@ -255,6 +255,7 @@
     <string name="timetable_first_train_times">قطار اول: حرکت %1$s · رسیدن به ایستگاه تعویض %2$s</string>
     <string name="timetable_notice">زمان‌بندی خطوط ۶ و ۷ بر اساس برنامه‌های ارائه‌شده است. در روز تعطیل رسمی گزینه را انتخاب کنید. زمان‌ها برنامه‌ای هستند و ممکن است تغییر کنند.</string>
     <string name="timetable_train_times">قطار: حرکت %1$s · رسیدن به ایستگاه %2$s</string>
+    <string name="timetable_transfer_estimate">برای هر تعویض خط ۴ دقیقه در نظر گرفته شده است؛ زمان واقعی ممکن است متفاوت باشد.</string>
     <string name="timetable_arrival">زمان تقریبی رسیدن: %1$s</string>
     <string name="timetable_walking_unknown">زمان رسیدن به مقصد نامشخص است: زمان پیاده‌روی در دسترس نیست.</string>
     <string name="settings_title">تنظیمات</string>

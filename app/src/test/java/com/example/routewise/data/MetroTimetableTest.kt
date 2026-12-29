@@ -61,6 +61,32 @@ class MetroTimetableTest {
         assertEquals(LocalDateTime.parse("2026-12-26T05:45:00"), timetable.findFirstTrip(path, ready, false)?.boardAt)
     }
 
+    @Test fun connectionRequiresFourMinutesAndWaitsForNextTrain() {
+        val first = ride("a", "b", "r1:active-0:forward")
+        val second = ride("b", "c", "r2:active-0:forward")
+        val transfer = MetroEdge.Transfer(first.to, second.from, null, 1)
+        val connection = MetroPath(listOf(first, transfer, second))
+        val schedules = MetroTimetable(listOf(
+            TimetableSchedule("r1", "WEEKDAY", listOf(first.from.stationId, first.to.stationId), listOf(listOf(36000, 36600))),
+            TimetableSchedule("r2", "WEEKDAY", listOf(second.from.stationId, second.to.stationId), listOf(listOf(36839, 37400), listOf(36840, 37500))),
+        ))
+        val result = requireNotNull(schedules.findTrip(connection, LocalDateTime.parse("2026-12-26T09:59:00"), false))
+        assertEquals(LocalDateTime.parse("2026-12-26T10:00:00"), result.boardAt)
+        assertEquals(LocalDateTime.parse("2026-12-26T10:25:00"), result.alightAt)
+        assertNull(schedules.copy(schedules = schedules.schedules.dropLast(1)).findTrip(connection, LocalDateTime.parse("2026-12-26T09:59:00"), false))
+        assertNull(schedules.findTrip(MetroPath(listOf(first, transfer)), LocalDateTime.parse("2026-12-26T09:59:00"), false))
+    }
+
+    @Test fun connectionAfterMidnightIsNotAssumed() {
+        val first = ride("a", "b", "r1:active-0:forward")
+        val second = ride("b", "c", "r2:active-0:forward")
+        val schedules = MetroTimetable(listOf(
+            TimetableSchedule("r1", "THURSDAY", listOf(first.from.stationId, first.to.stationId), listOf(listOf(86280, 86340))),
+            TimetableSchedule("r2", "HOLIDAY", listOf(second.from.stationId, second.to.stationId), listOf(listOf(60, 600))),
+        ))
+        assertNull(schedules.findTrip(MetroPath(listOf(first, MetroEdge.Transfer(first.to, second.from, null, 1), second)), LocalDateTime.parse("2026-12-31T23:58:00"), false))
+    }
+
     @Test fun holidayOverridesWeekdayAndFridayUsesHoliday() {
         val saturday = LocalDateTime.parse("2026-12-26T05:30:00")
         assertEquals(LocalDateTime.parse("2026-12-26T06:00:00"), timetable.findTrip(ketabToDadman, saturday, true)?.boardAt)

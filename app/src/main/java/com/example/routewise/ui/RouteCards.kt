@@ -75,7 +75,7 @@ internal fun SuggestedRouteCard(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 }
-                RouteTimetableSummary(scheduled, firstTrip)
+                RouteTimetableSummary(scheduled, firstTrip, journey.metro.transfers)
                 val distance = journey.walkingMeters?.let { walkingDistanceLabel(it) }
                 val minutes = journey.walkingSeconds?.let { ceil(it / 60.0).toInt() }
                 Text(
@@ -185,7 +185,7 @@ internal fun MetroRouteCard(
                     readyAt?.takeIf { path.transfers > 0 && it.toLocalDate() == travelTime.toLocalDate() }
                         ?.let { timetable?.findFirstTrip(path, it, holiday) }
                 } else null
-                RouteTimetableSummary(scheduled, firstTrip)
+                RouteTimetableSummary(scheduled, firstTrip, journey.metro.transfers)
                 if (scheduled != null) {
                     if (egressSeconds != null) {
                         val arrival = scheduled.alightAt.plusSeconds(ceil(egressSeconds).toLong()).let {

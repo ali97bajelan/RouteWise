@@ -50,14 +50,45 @@ private fun decodeMetroTimetable(root: JsonElement): MetroTimetable {
     return MetroTimetable(schedules)
 }
 
-/** Returns the first uninterrupted ride; later connections require known transfer times. */
+internal const val ESTIMATED_TRANSFER_MINUTES = 4L
+
+/** Returns the first uninterrupted ride even when later connections are unavailable. */
 internal fun MetroTimetable.findFirstTrip(path: MetroPath, readyAt: LocalDateTime, holiday: Boolean): ScheduledTrip? {
     val firstRide = path.edges.takeWhile { it is MetroEdge.Ride }
     return findTrip(MetroPath(firstRide), readyAt, holiday)
 }
 
-/** Only whole, uninterrupted rides covered by a timetable can have a scheduled arrival. */
+/** Finds a same-day connection using an estimated four minutes for each transfer. */
 internal fun MetroTimetable.findTrip(path: MetroPath, readyAt: LocalDateTime, holiday: Boolean): ScheduledTrip? {
+    val edges = path.edges
+    if (edges.isEmpty() || edges.first() !is MetroEdge.Ride || edges.last() !is MetroEdge.Ride ||
+        edges.zipWithNext().any { (a, b) -> a.to != b.from || (a is MetroEdge.Transfer && b is MetroEdge.Transfer) }) return null
+    var nextReady = readyAt
+    var firstBoard: LocalDateTime? = null
+    var lastArrival: LocalDateTime? = null
+    val rides = mutableListOf<MetroEdge>()
+    fun finishRide(): Boolean {
+        if (rides.isEmpty() || nextReady.toLocalDate() != readyAt.toLocalDate()) return false
+        val trip = findUninterruptedTrip(MetroPath(rides.toList()), nextReady, holiday) ?: return false
+        if (firstBoard == null) firstBoard = trip.boardAt
+        lastArrival = trip.alightAt
+        rides.clear()
+        return true
+    }
+    for (edge in edges) {
+        when (edge) {
+            is MetroEdge.Ride -> rides += edge
+            is MetroEdge.Transfer -> {
+                if (!finishRide()) return null
+                nextReady = lastArrival!!.plusMinutes(ESTIMATED_TRANSFER_MINUTES)
+            }
+        }
+    }
+    if (!finishRide()) return null
+    return ScheduledTrip(firstBoard!!, lastArrival!!)
+}
+
+private fun MetroTimetable.findUninterruptedTrip(path: MetroPath, readyAt: LocalDateTime, holiday: Boolean): ScheduledTrip? {
     if (path.edges.isEmpty() || path.edges.any { it !is MetroEdge.Ride }) return null
     val rides = path.edges.map { it as MetroEdge.Ride }
     if (rides.any { it.from.patternId != rides.first().from.patternId } ||
