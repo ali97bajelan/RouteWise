@@ -193,14 +193,14 @@ internal fun JourneyRouteMap(
                 MapLegend(stringResource(R.string.map_access_legend), Color(accessColor))
                 MapLegend(stringResource(R.string.map_egress_legend), Color(egressColor))
             } else {
-                if (origin != null && accessRoute == null) {
+                if (origin != null && accessRoute?.geometry.orEmpty().size < 2) {
                     MapLegend(stringResource(R.string.map_route_origin), Color(accessColor))
                 }
-                if (destination != null && egressRoute == null) {
+                if (destination != null && egressRoute?.geometry.orEmpty().size < 2) {
                     MapLegend(stringResource(R.string.map_route_destination), Color(egressColor))
                 }
-                if (accessRoute != null) MapLegend(stringResource(R.string.map_access_legend), Color(accessColor))
-                if (egressRoute != null) MapLegend(stringResource(R.string.map_egress_legend), Color(egressColor))
+                if (accessRoute?.geometry.orEmpty().size >= 2) MapLegend(stringResource(R.string.map_access_legend), Color(accessColor))
+                if (egressRoute?.geometry.orEmpty().size >= 2) MapLegend(stringResource(R.string.map_egress_legend), Color(egressColor))
             }
             if (metroLineSegments.isEmpty()) {
                 if (showPlanningLegend && metroStations.isEmpty()) {

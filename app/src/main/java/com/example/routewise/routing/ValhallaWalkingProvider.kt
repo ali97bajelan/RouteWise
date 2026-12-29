@@ -64,7 +64,6 @@ data class ValhallaWalkingProviderConfig(
     val maxCacheEntries: Int = 256,
     val maxMatrixCells: Int = 100,
     val maxResponseBytes: Int = 4 * 1024 * 1024,
-    val publicDemoUseNotified: Boolean = false,
 ) {
     init {
         require(baseUri.isAbsolute && baseUri.host != null && baseUri.userInfo == null)
@@ -76,9 +75,8 @@ data class ValhallaWalkingProviderConfig(
         require(maxConcurrentRequests > 0 && maxRetries in 0..3)
         require(cacheTtlMillis >= 0 && maxCacheEntries > 0 && maxMatrixCells > 0 && maxResponseBytes > 0)
         if (baseUri.host.equals("valhalla1.openstreetmap.de", ignoreCase = true)) {
-            require(publicDemoUseNotified) { "Notify the Valhalla maintainers before end-user app use of the public demo." }
-            require(requestIntervalMillis > 0 && maxConcurrentRequests == 1 && maxRetries == 0 && cacheTtlMillis == 0L) {
-                "Public demo requests require a configured interval, one in-flight request, no retries, and no cache."
+            require(requestIntervalMillis >= 1_000 && maxConcurrentRequests == 1 && maxRetries == 0 && cacheTtlMillis == 0L) {
+                "Public demo requests require at least one second between starts, one in-flight request, no retries, and no cache."
             }
         }
     }
@@ -130,8 +128,8 @@ class ValhallaWalkingProvider(
         var attempt = 0
         while (true) {
             val response = try {
-                rateLimiter.acquire()
                 permits.withPermit {
+                    rateLimiter.acquire()
                     withTimeout(config.requestTimeoutMillis) {
                         transport.execute(
                             WalkingHttpRequest(

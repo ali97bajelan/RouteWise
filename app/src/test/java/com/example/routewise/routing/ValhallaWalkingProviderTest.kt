@@ -3,6 +3,9 @@ package com.example.routewise.routing
 import com.google.gson.JsonParser
 import java.net.URI
 import java.net.URLDecoder
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -145,7 +148,46 @@ class ValhallaWalkingProviderTest {
         assertEquals(3, transport.requests.size)
     }
 
-    @Test fun publicDemoRequiresNotificationAndExplicitLowLoadPolicy() {
+    @Test fun queuedRequestsArePacedAfterThePreviousRequestFinishes() = runBlocking {
+        val clock = FakeClock()
+        val releaseFirst = CompletableDeferred<Unit>()
+        val starts = mutableListOf<Long>()
+        val transport = object : WalkingHttpTransport {
+            override suspend fun execute(request: WalkingHttpRequest): WalkingHttpResponse {
+                starts += clock.now
+                if (starts.size == 1) releaseFirst.await()
+                return response()
+            }
+        }
+        val provider = ValhallaWalkingProvider(
+            config(requestInterval = 1_000).copy(maxConcurrentRequests = 1),
+            transport,
+            clock,
+        )
+        val first = async(start = CoroutineStart.UNDISPATCHED) { provider.route(same, same) }
+        val second = async(start = CoroutineStart.UNDISPATCHED) { provider.route(same, same) }
+        val third = async(start = CoroutineStart.UNDISPATCHED) { provider.route(same, same) }
+        assertEquals(listOf(0L), starts)
+        clock.now = 5_000
+        releaseFirst.complete(Unit)
+        first.await()
+        second.await()
+        third.await()
+        assertEquals(listOf(0L, 5_000L, 6_000L), starts)
+    }
+
+    @Test fun rateLimitResponseIsReturnedWithoutRetries() = runBlocking {
+        val transport = FakeTransport(ArrayDeque(listOf(
+            response(429, "{}"),
+            response(429, "{}"),
+        )))
+        val provider = ValhallaWalkingProvider(config(maxRetries = 0), transport)
+        assertEquals(WalkingRouteResult.Failure(WalkingError.RateLimited), provider.route(source, target))
+        assertEquals(WalkingMatrixResult.Failure(WalkingError.RateLimited), provider.matrix(listOf(source), listOf(target)))
+        assertEquals(2, transport.requests.size)
+    }
+
+    @Test fun publicDemoRequiresExplicitLowLoadPolicy() {
         val publicUri = URI("https://valhalla1.openstreetmap.de")
         assertTrue(runCatching { config(baseUri = publicUri) }.exceptionOrNull() is IllegalArgumentException)
         val accepted = ValhallaWalkingProviderConfig(
@@ -158,8 +200,8 @@ class ValhallaWalkingProviderTest {
             maxConcurrentRequests = 1,
             maxRetries = 0,
             cacheTtlMillis = 0,
-            publicDemoUseNotified = true,
         )
         assertEquals(publicUri, accepted.baseUri)
+        assertTrue(runCatching { accepted.copy(requestIntervalMillis = 999) }.exceptionOrNull() is IllegalArgumentException)
     }
 }

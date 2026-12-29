@@ -85,6 +85,9 @@ internal fun JourneyDetailsScreen(
             }
         }
         if (updating) RouteSearchProgress(Modifier.padding(horizontal = RouteWiseSpacing.lg))
+        if (journey.accessRoute?.isMatrixEstimate == true || journey.egressRoute?.isMatrixEstimate == true) {
+            RouteWiseWarningNotice(stringResource(R.string.walking_matrix_caveat), Modifier.padding(horizontal = RouteWiseSpacing.lg))
+        }
         Row(Modifier.fillMaxWidth().padding(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
             val walk = journey.walkingMeters
             val seconds = journey.walkingSeconds

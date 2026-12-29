@@ -15,6 +15,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        val valhallaUrl = providers.gradleProperty("valhallaBaseUrl").orElse("https://valhalla1.openstreetmap.de").get()
+        buildConfigField("String", "VALHALLA_BASE_URL", "\"" + valhallaUrl.replace("\\", "\\\\").replace("\"", "\\\"") + "\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -31,6 +33,7 @@ android {
     sourceSets.getByName("test").resources.srcDir("src/main/assets")
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

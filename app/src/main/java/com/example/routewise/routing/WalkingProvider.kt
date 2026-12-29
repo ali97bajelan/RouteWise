@@ -27,7 +27,7 @@ sealed interface WalkingEstimate {
     data class Failure(val error: WalkingError) : WalkingEstimate
 }
 
-data class WalkingRoute(val leg: WalkingLeg, val geometry: List<Coordinate>)
+data class WalkingRoute(val leg: WalkingLeg, val geometry: List<Coordinate>, val isMatrixEstimate: Boolean = false)
 
 sealed interface WalkingRouteResult {
     data class Success(val route: WalkingRoute) : WalkingRouteResult

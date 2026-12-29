@@ -13,6 +13,82 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocationJourneyPlannerTest {
+    @Test fun matrixModeUsesTwoDirectionalRequestsAndRetainsUnverifiedEstimates() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.2)
+        val starts = (1..3).map { station("start$it", origin.copy(longitude = 51.0 + it * 0.001)) }
+        val ends = (1..3).map { station("end$it", destination.copy(longitude = 51.2 - it * 0.001)) }
+        val calls = mutableListOf<Pair<List<Coordinate>, List<Coordinate>>>()
+        val provider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
+                error("Geometry must not be fetched during comparison")
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>): WalkingMatrixResult {
+                calls += sources to targets
+                return WalkingMatrixResult.Success(sources.map {
+                    targets.map { WalkingEstimate.Reachable(WalkingLeg(60.0, 100.0)) }
+                })
+            }
+        }
+        val planner = LocationJourneyPlanner(provider, useMatrices = true) { from, to, _ ->
+            MetroRouter.Result(listOf(path(from, to, 1)), false)
+        }
+        val result = planner.plan(origin, destination, starts + ends)
+        assertEquals(2, calls.size)
+        assertEquals(listOf(origin) to starts.map { it.coordinate }, calls[0])
+        assertEquals(ends.map { it.coordinate } to listOf(destination), calls[1])
+        assertEquals(9, result.journeys.size)
+        assertTrue(result.journeys.all { it.accessRoute?.isMatrixEstimate == true && it.egressRoute?.isMatrixEstimate == true })
+        assertEquals(120.0, result.journeys.first().walkingSeconds!!, 0.0)
+    }
+
+    @Test fun matrixRejectsExcessiveEndpointSnapping() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.2)
+        val from = station("from", origin.copy(longitude = 51.001))
+        val to = station("to", destination.copy(longitude = 51.199))
+        val provider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
+                error("Unexpected geometry request")
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Success(sources.map {
+                    targets.map { WalkingEstimate.Reachable(
+                        WalkingLeg(10.0, 20.0), SnapAssessment.Assessed(100.0, 0.0, false),
+                    ) }
+                })
+        }
+        val planner = LocationJourneyPlanner(provider, useMatrices = true) { start, end, _ ->
+            MetroRouter.Result(if (start == "from" && end == "to") listOf(path(start, end, 1)) else emptyList(), false)
+        }
+        val result = planner.plan(origin, destination, listOf(from, to))
+        assertEquals(WalkingRouteResult.Failure(WalkingError.SnapLimitExceeded), result.journeys.single().access)
+        assertEquals(WalkingRouteResult.Failure(WalkingError.SnapLimitExceeded), result.journeys.single().egress)
+    }
+
+    @Test fun matrixFailureRemainsVisibleAndExplicitStationNeedsNoMatrix() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.2)
+        val from = station("from", origin)
+        val to = station("to", destination.copy(longitude = 51.199))
+        var matrices = 0
+        val provider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
+                error("Unexpected geometry request")
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>): WalkingMatrixResult {
+                matrices++
+                assertEquals(listOf(destination), targets)
+                return WalkingMatrixResult.Failure(WalkingError.NetworkFailure)
+            }
+        }
+        val planner = LocationJourneyPlanner(provider, useMatrices = true) { start, end, _ ->
+            MetroRouter.Result(if (start == "from" && end == "to") listOf(path(start, end, 1)) else emptyList(), false)
+        }
+        val result = planner.plan(origin, destination, listOf(from, to), originStationId = "from")
+        assertEquals(1, matrices)
+        assertEquals(0.0, result.journeys.single().accessRoute!!.leg.durationSeconds, 0.0)
+        assertEquals(WalkingRouteResult.Failure(WalkingError.NetworkFailure), result.journeys.single().egress)
+        assertTrue(result.hasIncompleteWalking)
+    }
+
     @Test fun offlineRoutesRemainComparableAndReportDistinctWalkingGaps() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = Coordinate(35.0, 51.2)

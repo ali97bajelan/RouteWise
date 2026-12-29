@@ -1,6 +1,6 @@
 # RouteWise
 
-RouteWise provides offline metro-topology routing for Tehran using a bundled community network snapshot. The planner uses a persistent map with a responsive route panel and selectable alternatives. Choose a start and destination on the map to compare metro routes across the three nearest routable stations to each point. The first connected station pair appears while the remaining metro paths and walking estimates are calculated. Options are reranked as walking results arrive. Successful walking routes are reused in memory for up to 15 minutes on the planner screen for the same exact coordinates and direction. Initial route ranking adds estimated walking time, two minutes per metro stop and eight minutes per transfer. The planner shows up to 10 options, which can be reordered by estimated effort, walking time, transfer count, or a balanced score without another request. Reordering compares only those selected options. Routes with missing walking estimates follow the scored routes for estimated effort, walking time, and balanced order. Metro paths are drawn schematically from station points. It does not provide live metro service information or verified station access.
+RouteWise provides offline metro-topology routing for Tehran using a bundled community network snapshot. The planner uses a persistent map with a responsive route panel and selectable alternatives. Choose a start and destination on the map to compare metro routes across the three nearest routable stations to each point. The first connected station pair appears while the remaining metro paths and walking estimates are calculated. Options are reranked as walking results arrive. Walking details for shared legs are reused within the current search. Initial route ranking adds estimated walking time, two minutes per metro stop and eight minutes per transfer. The planner shows up to 10 options, which can be reordered by estimated effort, walking time, transfer count, or a balanced score without another request. Reordering compares only those selected options. Routes with missing walking estimates follow the scored routes for estimated effort, walking time, and balanced order. Metro paths are drawn schematically from station points. It does not provide live metro service information or verified station access.
 
 ## Design brief
 
@@ -26,18 +26,32 @@ Explore accessible typography, contrast, touch targets and clear non-color cues 
 - The planner bundles a community snapshot with 151 station records, 7 lines, 9 ordered route records and 163 segments. Metto Data reports dataset version `2026.10.22`, generated at `2026-09-11T14:35:21.093Z`. The app uses only source-marked operational stops and segments. These labels are not operator-verified.
 - Line changes are inferred where distinct route records reuse the same station ID; actual transfer times are unknown. There are no live departures or closure updates.
 - Bundled, user-supplied schedules cover eligible rides and same-day connections on lines 6 and 7. Select a departure date and time in Tehran time and manually mark public holidays. For a matching route, the app can show scheduled boarding and alighting times and, when both walking estimates are available, an estimated final arrival. Station access assumes five minutes at Tajrish, four at Teatr-e Shahr and Meydan-e Hazrat Vali Asr, and two elsewhere, in each direction. Connections assume four minutes per transfer and wait for a scheduled train; actual transfer times may differ. It does not search the following day. Times are not live, and source dates and redistribution terms are uncertain; see the [Line 6](docs/data/metro-timetables/line-6/README.md) and [Line 7](docs/data/metro-timetables/line-7/README.md) notes. Route ranking still uses proxy metro costs rather than these schedules.
-- After a map-selected route search, exact selected coordinates are sent to the public OSRM foot demo for access/egress estimates. The app shows attribution, estimated time/distance, and returned GeoJSON geometry. The public demo has no production SLA; availability from Iran and app-use permission remain unverified. For each station, walking legs use the mapped entrance closest to the relevant trip endpoint by straight-line distance. Walking estimates are unavailable when no entrance can be matched. Snap connectors and current pedestrian access remain unverified.
+- After a map-selected route search, exact selected coordinates are sent to a walking service: all builds default to the public Valhalla demo unless configured otherwise. The app shows attribution, estimated time/distance, and returned walking geometry. Public demos have no production SLA; availability from Iran and app-use permission remain unverified. For each station, walking legs use the mapped entrance closest to the relevant trip endpoint by straight-line distance. Walking estimates are unavailable when no entrance can be matched. Snap connectors and current pedestrian access remain unverified.
 - The planner matches entries from the 2026-12-23 OpenStreetMap station and entrance directory to the metro snapshot by normalized names and aliases. It accepts unique matches with a mapped entrance within 200 m of the snapshot station point. The planner also uses the supplied Bustan-e Laleh entrance coordinates, which are linked directly to that station.
 - This is a real-data metro topology MVP, not a production-ready or complete journey planner. Current service, topology completeness, transfer usability, station access, and dataset freshness still need operator or ground-truth validation. See [the metro dataset provenance](docs/data/tehran-metro-community-snapshot/README.md) and [feasibility study](docs/FEASIBILITY.md).
 
 ## Handoff decisions
 
-Next product work should validate the community metro snapshot against current operator information, review unmatched metro and OpenStreetMap station identities, verify the OSRM demo’s permitted app use and availability from Iran, and ground-check walking access and geometry. Keep unsupported times and access information unknown until verified.
+Next product work should validate the community metro snapshot against current operator information, review unmatched metro and OpenStreetMap station identities, review the Valhalla demo’s app-use guidance and availability from Iran, and ground-check walking access and geometry. Keep unsupported times and access information unknown until verified.
 
 ## Project notes
 
 The project has one Android module (`:app`), uses Kotlin for its routing logic, and targets Android API 28 and above. Open the project in Android Studio and sync Gradle, or run `./gradlew :app:assembleDebug :app:testDebugUnitTest` to build and test. Routing logic is under `app/src/main/java/com/example/routewise/routing/`; snapshot and timetable loaders are under `app/src/main/java/com/example/routewise/data/`, and Compose screens are under `app/src/main/java/com/example/routewise/ui/`. Unit tests are under `app/src/test/`.
 
+
+### Valhalla walking matrices
+
+Set the Gradle property `valhallaBaseUrl` to the HTTPS base URL of a Valhalla service you are authorized to use, then sync or build, for example:
+
+```sh
+./gradlew :app:assembleDebug -PvalhallaBaseUrl=https://your-valhalla-server.example
+```
+
+For Android Studio, put `valhallaBaseUrl=https://your-valhalla-server.example` in your Gradle user properties (`~/.gradle/gradle.properties`) and sync the project.
+
+The configured endpoint must support pedestrian `sources_to_targets` and `route` requests, cover Tehran, and permit the app's traffic. The build embeds this URL in the app; do not put credentials in it. No Valhalla server is bundled. All builds default to the public Valhalla demo. Its maintainers ask developers to notify them when publishing an end-user app that uses it; this has not been recorded here.
+
+With Valhalla configured, comparison uses up to two directional matrices. Opening a journey fetches the distinct walking legs needed for the first three options and the selected option; up to two route requests may be needed per option. Matrix estimates have no walking geometry and can lack snap evidence; detail requests validate their endpoints before drawing routes. Each screen-scoped provider allows one request at a time, at least one second between request starts, and reports HTTP 429 without automatic retries. This is not an app-wide or cross-device limit.
 
 ## Metro network data
 

@@ -68,7 +68,7 @@ internal class PlannerDataSource(private val context: Context) {
     }
 }
 
-internal class PlannerSearchController(private val walkingProvider: WalkingProvider) {
+internal class PlannerSearchController(private val walkingProvider: WalkingProvider, private val useMatrices: Boolean = false) {
     suspend fun prefetchWalkingLeg(endpoint: Coordinate, stations: List<CandidateStation>, boarding: Boolean) {
         val station = StationSelector(shortlistLimit = LOCATION_CANDIDATE_LIMIT)
             .shortlist(endpoint, stations).firstOrNull() ?: return
@@ -85,7 +85,7 @@ internal class PlannerSearchController(private val walkingProvider: WalkingProvi
         originStationId: String?,
         destinationStationId: String?,
         onProgress: suspend (LocationJourneyPlan) -> Unit,
-    ): LocationJourneyPlan = LocationJourneyPlanner(walkingProvider) { from, to, limit ->
+    ): LocationJourneyPlan = LocationJourneyPlanner(walkingProvider, useMatrices) { from, to, limit ->
         router.rankedRoutes(from, to, limit)
     }.plan(origin, destination, stations, originStationId, destinationStationId, onProgress)
 }

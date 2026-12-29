@@ -56,7 +56,7 @@ internal fun WalkingRoutesSummary(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                stringResource(R.string.walking_attribution),
+                stringResource(if (com.example.routewise.BuildConfig.VALHALLA_BASE_URL.isNotBlank()) R.string.walking_valhalla_attribution else R.string.walking_attribution),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

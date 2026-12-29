@@ -132,6 +132,7 @@ internal fun CandidateStation.nearestEntrance(endpoint: Coordinate): StationAcce
 
 internal class LocationJourneyPlanner(
     private val walkingProvider: WalkingProvider,
+    private val useMatrices: Boolean = false,
     private val metroRoute: (String, String, Int) -> MetroRouter.Result,
 ) {
     private val selector = StationSelector(shortlistLimit = LOCATION_CANDIDATE_LIMIT)
@@ -220,6 +221,38 @@ internal class LocationJourneyPlanner(
         val remaining = candidates.drop(pairs.size)
         val metro = async(Dispatchers.Default) { remaining.map { evaluate(it) } }
         onProgress(snapshot(true))
+        if (useMatrices) {
+            pairs += metro.await()
+            val connected = pairs.filter { it.result.paths.isNotEmpty() }
+            val starts = origins.filter { station -> connected.any { it.pair.originId == station.id } }
+            val ends = destinations.filter { station -> connected.any { it.pair.destinationId == station.id } }
+            val matrix = directionalWalkingMatrix(
+                walkingProvider, origin, destination,
+                starts.filter { it.id != originStationId },
+                ends.filter { it.id != destinationStationId },
+            )
+            fun matrixRoute(leg: MatrixWalkingLeg?): WalkingRouteResult? = when (val value = leg?.result) {
+                null -> null
+                WalkingEstimate.NoRoute -> WalkingRouteResult.NoRoute
+                is WalkingEstimate.Failure -> WalkingRouteResult.Failure(value.error)
+                is WalkingEstimate.Reachable -> {
+                    val snap = value.snapAssessment
+                    if (snap is SnapAssessment.Assessed &&
+                        (snap.exceedsLimit || snap.sourceGapMeters > 75.0 || snap.targetGapMeters > 75.0)
+                    ) WalkingRouteResult.Failure(WalkingError.SnapLimitExceeded)
+                    else WalkingRouteResult.Success(WalkingRoute(value.leg, emptyList(), isMatrixEstimate = true))
+                }
+            }
+            starts.forEach { station ->
+                access[station.id] = if (station.id == originStationId) atStation(station.coordinate)
+                    else matrixRoute(matrix.access[station.id])
+            }
+            ends.forEach { station ->
+                egress[station.id] = if (station.id == destinationStationId) atStation(station.coordinate)
+                    else matrixRoute(matrix.egress[station.id])
+            }
+            return@coroutineScope snapshot(false)
+        }
         resolve(origins.first { it.id == first.originId }, boarding = true)
         onProgress(snapshot(true))
         resolve(destinations.first { it.id == first.destinationId }, boarding = false)

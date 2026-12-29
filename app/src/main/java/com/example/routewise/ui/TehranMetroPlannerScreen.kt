@@ -34,11 +34,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.routewise.R
+import com.example.routewise.BuildConfig
+import com.example.routewise.routing.ValhallaWalkingProvider
+import com.example.routewise.routing.ValhallaWalkingProviderConfig
 import com.example.routewise.data.MetroTimetable
 import com.example.routewise.routing.CachedWalkingProvider
 import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LOCATION_ROUTE_LIMIT
+import com.example.routewise.routing.LocationJourney
+import com.example.routewise.routing.WalkingEndpoints
+import com.example.routewise.routing.WalkingRouteResult
+import com.example.routewise.routing.loadWalkingDetails
+import com.example.routewise.routing.nearestEntrance
 import com.example.routewise.routing.LocationJourneyOrder
 import com.example.routewise.routing.LocationJourneyPlan
 import com.example.routewise.routing.LocationOrderExplanation
@@ -52,6 +60,7 @@ import com.example.routewise.routing.balancedLocationScores
 import com.example.routewise.routing.buildRouteSteps
 import com.example.routewise.routing.explainLocationOrder
 import com.example.routewise.routing.orderLocationJourneys
+import java.net.URI
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -88,7 +97,29 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     var savedResultPage by savedResultPageState
     val routeOrderState = rememberSaveable { mutableStateOf(LocationJourneyOrder.ESTIMATED_EFFORT) }
     var routeOrder by routeOrderState
-    val walkingProvider = remember { CachedWalkingProvider(OsrmWalkingProvider()) }
+    val useMatrices = BuildConfig.VALHALLA_BASE_URL.isNotBlank()
+    val usesPublicDemo = useMatrices && URI(BuildConfig.VALHALLA_BASE_URL).host.equals("valhalla1.openstreetmap.de", ignoreCase = true)
+    val walkingProvider = remember {
+        if (useMatrices) {
+            val baseUri = URI(BuildConfig.VALHALLA_BASE_URL)
+            val provider = ValhallaWalkingProvider(
+                ValhallaWalkingProviderConfig(
+                    baseUri = baseUri,
+                    clientId = "routewise-android",
+                    userAgent = "RouteWise/1.0 (Android)",
+                    requestIntervalMillis = 1_000,
+                    maxEndpointSnapGapMeters = 75.0,
+                    sourceId = "Valhalla walking service",
+                    maxConcurrentRequests = 1,
+                    maxRetries = 0,
+                ),
+            )
+            if (baseUri.host.equals("valhalla1.openstreetmap.de", ignoreCase = true)) provider
+            else CachedWalkingProvider(provider)
+        } else {
+            CachedWalkingProvider(OsrmWalkingProvider())
+        }
+    }
     val router = remember(snapshot) { snapshot?.let { MetroRouter(it.graph) } }
     val savedJourneyStore = remember(context) { SavedMetroJourneyStore(context) }
     val saveScope = rememberCoroutineScope()
@@ -103,7 +134,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     var holiday by holidayState
 
     val dataSource = remember(context) { PlannerDataSource(context.applicationContext) }
-    val searchController = remember(walkingProvider) { PlannerSearchController(walkingProvider) }
+    val searchController = remember(walkingProvider) { PlannerSearchController(walkingProvider, useMatrices) }
     val plannerState = rememberPlannerUiState(
         originMapPointState = originMapPointState,
         destinationMapPointState = destinationMapPointState,
@@ -138,12 +169,12 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     val mapOrigin = originMapPoint?.let(::decodeMapCoordinate)?.let { Coordinate(it.latitude, it.longitude) }
     val mapDestination = destinationMapPoint?.let(::decodeMapCoordinate)?.let { Coordinate(it.latitude, it.longitude) }
     LaunchedEffect(network, mapOrigin, originStationId) {
-        if (network != null && mapOrigin != null && originStationId == null) {
+        if (!useMatrices && network != null && mapOrigin != null && originStationId == null) {
             searchController.prefetchWalkingLeg(mapOrigin, network.stations, boarding = true)
         }
     }
     LaunchedEffect(network, mapDestination, destinationStationId) {
-        if (network != null && mapDestination != null && destinationStationId == null) {
+        if (!useMatrices && network != null && mapDestination != null && destinationStationId == null) {
             searchController.prefetchWalkingLeg(mapDestination, network.stations, boarding = false)
         }
     }
@@ -211,8 +242,38 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             buildMetroMapLineSegments(buildRouteSteps(selectedPath, snapshot.graph), snapshot)
         }
     }
-    val accessRoute = selectedJourney?.accessRoute
-    val egressRoute = selectedJourney?.egressRoute
+    var detailWalks by remember(snapshot, mapOrigin, mapDestination, originStationId, destinationStationId, plannerState.walkingRequestToken) {
+        mutableStateOf<Map<WalkingEndpoints, WalkingRouteResult>>(emptyMap())
+    }
+    fun detailEndpoint(journey: LocationJourney, boarding: Boolean): WalkingEndpoints? {
+        val endpoint = if (boarding) mapOrigin else mapDestination
+        val stationId = if (boarding) journey.pair.originId else journey.pair.destinationId
+        val leg = if (boarding) journey.accessRoute else journey.egressRoute
+        if (endpoint == null || leg?.isMatrixEstimate != true) return null
+        val entrance = network?.stations?.firstOrNull { it.id == stationId }?.nearestEntrance(endpoint) ?: return null
+        return if (boarding) WalkingEndpoints(endpoint, entrance.coordinate) else WalkingEndpoints(entrance.coordinate, endpoint)
+    }
+    val detailsOpen = pageContent is RoutePageContent.Details
+    LaunchedEffect(detailsOpen, selectedJourney?.pair, orderedJourneys, useMatrices) {
+        if (useMatrices && detailsOpen && selectedJourney != null) {
+            val options = listOf(selectedJourney) + orderedJourneys.take(3)
+            for (journey in options) {
+                val legs = listOfNotNull(detailEndpoint(journey, true), detailEndpoint(journey, false))
+                    .filterNot { it in detailWalks }
+                if (legs.isNotEmpty()) {
+                    detailWalks = detailWalks + loadWalkingDetails(walkingProvider, listOf(legs))
+                }
+            }
+        }
+    }
+    val detailedJourney = selectedJourney?.let { journey ->
+        journey.copy(
+            access = detailEndpoint(journey, true)?.let(detailWalks::get) ?: journey.access,
+            egress = detailEndpoint(journey, false)?.let(detailWalks::get) ?: journey.egress,
+        )
+    }
+    val accessRoute = detailedJourney?.accessRoute
+    val egressRoute = detailedJourney?.egressRoute
 
     LaunchedEffect(
         network,
@@ -291,6 +352,9 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         onTravelTimeChange = { travelTimeText = it },
                         onHolidayChange = { holiday = it },
                     )
+                }
+                if (useMatrices) item {
+                    Text(stringResource(if (usesPublicDemo) R.string.walking_valhalla_demo_disclosure else R.string.walking_matrix_disclosure), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 item {
                     PlannerSearchActions(
@@ -498,7 +562,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             }
             is RoutePageContent.Details -> {
                 if (snapshot != null) JourneyDetailsScreen(
-                    journey = content.journey,
+                    journey = detailedJourney ?: content.journey,
                     page = content.page,
                     snapshot = snapshot,
                     english = english,
@@ -509,7 +573,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                     routingStations = network.stations,
                     originStationId = originStationId,
                     destinationStationId = destinationStationId,
-                    onSave = { plannerState.saveJourney(content.journey, snapshot) },
+                    onSave = { plannerState.saveJourney(detailedJourney ?: content.journey, snapshot) },
                     saving = savingJourney,
                     saveMessage = saveMessage,
                     updating = content.plan.updating,
