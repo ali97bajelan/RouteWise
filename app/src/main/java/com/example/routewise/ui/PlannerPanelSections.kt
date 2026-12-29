@@ -208,6 +208,8 @@ internal fun PlannerEndpointPickerActions(
     onPickDestinationAddress: () -> Unit,
     onPickOriginStation: () -> Unit,
     onPickDestinationStation: () -> Unit,
+    onSavedOrigin: () -> Unit,
+    onSavedDestination: () -> Unit,
 ) {
     RouteWiseCard {
         Column(
@@ -223,6 +225,7 @@ internal fun PlannerEndpointPickerActions(
                 onPickMap = onPickOriginMap,
                 onPickAddress = onPickOriginAddress,
                 onPickStation = onPickOriginStation,
+                onSaved = onSavedOrigin,
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -245,6 +248,7 @@ internal fun PlannerEndpointPickerActions(
                 onPickMap = onPickDestinationMap,
                 onPickAddress = onPickDestinationAddress,
                 onPickStation = onPickDestinationStation,
+                onSaved = onSavedDestination,
             )
         }
     }
@@ -258,6 +262,7 @@ private fun PlannerEndpointField(
     onPickMap: () -> Unit,
     onPickAddress: () -> Unit,
     onPickStation: () -> Unit,
+    onSaved: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
         Text(
@@ -304,6 +309,7 @@ private fun PlannerEndpointField(
             PlannerEndpointAction(stringResource(R.string.planner_address), onPickAddress, Modifier.weight(1f))
             PlannerEndpointAction(stringResource(R.string.planner_station), onPickStation, Modifier.weight(1f))
         }
+        RouteWiseTextButton(onClick = onSaved) { Text(stringResource(R.string.saved_places_title)) }
     }
 }
 

@@ -300,4 +300,12 @@
     <string name="walking_cache_saved">ذخیره: %1$s · %2$s</string>
     <string name="walking_cache_delete">حذف مسیر</string>
     <string name="walking_cache_delete_description">حذف مسیر پیاده‌روی از %1$s به %2$s</string>
+    <string name="saved_places_title">مکان‌های ذخیره‌شده</string>
+    <string name="saved_place_name">نام مکان</string>
+    <string name="saved_place_save">ذخیره مکان فعلی</string>
+    <string name="saved_place_select_first">ابتدا یک مکان انتخاب کنید.</string>
+    <string name="saved_places_empty">هنوز مکانی ذخیره نشده است.</string>
+    <string name="saved_places_error">به‌روزرسانی مکان‌ها ممکن نشد. دوباره تلاش کنید.</string>
+    <string name="saved_place_remove">حذف</string>
+    <string name="saved_places_close">بستن</string>
 </resources>

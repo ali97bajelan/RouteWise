@@ -300,4 +300,12 @@
     <string name="walking_cache_saved">Saved %1$s · %2$s</string>
     <string name="walking_cache_delete">Delete path</string>
     <string name="walking_cache_delete_description">Delete walking path from %1$s to %2$s</string>
+    <string name="saved_places_title">Saved places</string>
+    <string name="saved_place_name">Place name</string>
+    <string name="saved_place_save">Save current location</string>
+    <string name="saved_place_select_first">Choose a location first to save it.</string>
+    <string name="saved_places_empty">No saved places yet.</string>
+    <string name="saved_places_error">Could not update saved places. Try again.</string>
+    <string name="saved_place_remove">Remove</string>
+    <string name="saved_places_close">Close</string>
 </resources>

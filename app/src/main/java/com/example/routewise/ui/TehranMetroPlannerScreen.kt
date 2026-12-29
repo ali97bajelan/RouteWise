@@ -83,6 +83,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     var destinationStationId by destinationStationIdState
     var mapPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     var addressPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
+    var savedPlaceTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     var stationPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     val searchRequestedState = rememberSaveable { mutableStateOf(false) }
     var searchRequested by searchRequestedState
@@ -345,6 +346,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         onPickDestinationAddress = { addressPickTarget = MapPickTarget.DESTINATION },
                         onPickOriginStation = { stationPickTarget = MapPickTarget.ORIGIN },
                         onPickDestinationStation = { stationPickTarget = MapPickTarget.DESTINATION },
+                        onSavedOrigin = { savedPlaceTarget = MapPickTarget.ORIGIN },
+                        onSavedDestination = { savedPlaceTarget = MapPickTarget.DESTINATION },
                     )
                 }
                 item {
@@ -443,6 +446,15 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 )
             }
         }
+    }
+
+    savedPlaceTarget?.let { target ->
+        val point = if (target == MapPickTarget.ORIGIN) originMapPoint else destinationMapPoint
+        SavedPlacesDialog(
+            current = point?.let(::decodeMapCoordinate),
+            onDismiss = { savedPlaceTarget = null },
+            onSelect = { coordinate -> plannerState.updateEndpoint(target, coordinate); savedPlaceTarget = null },
+        )
     }
 
     addressPickTarget?.let { target ->
