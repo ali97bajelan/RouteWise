@@ -210,6 +210,10 @@ internal fun PlannerEndpointPickerActions(
     onPickDestinationStation: () -> Unit,
     onSavedOrigin: () -> Unit,
     onSavedDestination: () -> Unit,
+    promptSaveOrigin: Boolean,
+    promptSaveDestination: Boolean,
+    onDismissSaveOrigin: () -> Unit,
+    onDismissSaveDestination: () -> Unit,
 ) {
     RouteWiseCard {
         Column(
@@ -226,6 +230,8 @@ internal fun PlannerEndpointPickerActions(
                 onPickAddress = onPickOriginAddress,
                 onPickStation = onPickOriginStation,
                 onSaved = onSavedOrigin,
+                promptSave = promptSaveOrigin,
+                onDismissSave = onDismissSaveOrigin,
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -249,6 +255,8 @@ internal fun PlannerEndpointPickerActions(
                 onPickAddress = onPickDestinationAddress,
                 onPickStation = onPickDestinationStation,
                 onSaved = onSavedDestination,
+                promptSave = promptSaveDestination,
+                onDismissSave = onDismissSaveDestination,
             )
         }
     }
@@ -263,6 +271,8 @@ private fun PlannerEndpointField(
     onPickAddress: () -> Unit,
     onPickStation: () -> Unit,
     onSaved: () -> Unit,
+    promptSave: Boolean,
+    onDismissSave: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
         Text(
@@ -299,6 +309,19 @@ private fun PlannerEndpointField(
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 )
+            }
+        }
+        if (promptSave) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RouteWiseFilterChip(
+                    selected = false,
+                    onClick = onSaved,
+                    label = { Text(stringResource(R.string.saved_place_prompt)) },
+                )
+                val dismissLabel = stringResource(R.string.saved_place_prompt_dismiss)
+                IconButton(onClick = onDismissSave, modifier = Modifier.size(RouteWiseMinimumTouchTarget).semantics { contentDescription = dismissLabel }) {
+                    Text("×", modifier = Modifier.clearAndSetSemantics { }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         Row(

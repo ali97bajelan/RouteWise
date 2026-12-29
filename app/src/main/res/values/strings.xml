@@ -315,4 +315,6 @@
     <string name="saved_place_success">مکان ذخیره شد.</string>
     <string name="saved_place_list_heading">انتخاب مکان ذخیره‌شده</string>
     <string name="saved_place_remove_named">حذف %1$s</string>
+    <string name="saved_place_prompt">این مکان ذخیره شود؟</string>
+    <string name="saved_place_prompt_dismiss">بستن پیشنهاد ذخیره</string>
 </resources>

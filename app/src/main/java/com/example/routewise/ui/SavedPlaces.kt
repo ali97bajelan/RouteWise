@@ -55,7 +55,7 @@ internal class SavedPlacesStore(private val store: DataStore<Preferences>) {
 }
 
 @Composable
-internal fun SavedPlacesDialog(current: MapCoordinate?, currentLabel: String?, onDismiss: () -> Unit, onSelect: (MapCoordinate) -> Unit) {
+internal fun SavedPlacesDialog(current: MapCoordinate?, currentLabel: String?, onDismiss: () -> Unit, onSelect: (MapCoordinate) -> Unit, onSaved: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val store = remember(context) { SavedPlacesStore(context) }
     val places by store.places.collectAsState(initial = emptyList())
@@ -82,7 +82,7 @@ internal fun SavedPlacesDialog(current: MapCoordinate?, currentLabel: String?, o
                     RouteWisePrimaryButton(modifier = Modifier.fillMaxWidth(), onClick = {
                         busy = true
                         scope.launch {
-                            try { store.save(name.trim(), current); name = ""; error = false; saved = true }
+                            try { store.save(name.trim(), current); name = ""; error = false; saved = true; onSaved() }
                             catch (e: CancellationException) { throw e }
                             catch (_: IOException) { error = true }
                             finally { busy = false }

@@ -315,4 +315,6 @@
     <string name="saved_place_success">Location saved.</string>
     <string name="saved_place_list_heading">Choose a saved place</string>
     <string name="saved_place_remove_named">Remove %1$s</string>
+    <string name="saved_place_prompt">Save this location?</string>
+    <string name="saved_place_prompt_dismiss">Dismiss save suggestion</string>
 </resources>
