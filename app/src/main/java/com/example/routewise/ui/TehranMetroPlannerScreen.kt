@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -50,17 +48,12 @@ import com.example.routewise.routing.loadWalkingDetails
 import com.example.routewise.routing.nearestEntrance
 import com.example.routewise.routing.LocationJourneyOrder
 import com.example.routewise.routing.LocationJourneyPlan
-import com.example.routewise.routing.LocationOrderExplanation
-import com.example.routewise.routing.MINUTES_PER_METRO_STOP
-import com.example.routewise.routing.MINUTES_PER_METRO_TRANSFER
 import com.example.routewise.routing.MetroPath
 import com.example.routewise.routing.MetroRouteStep
 import com.example.routewise.routing.MetroRouter
 import com.example.routewise.routing.OsrmWalkingProvider
 import com.example.routewise.routing.PrefetchedWalkingProvider
-import com.example.routewise.routing.balancedLocationScores
 import com.example.routewise.routing.buildRouteSteps
-import com.example.routewise.routing.explainLocationOrder
 import com.example.routewise.routing.orderLocationJourneys
 import java.net.URI
 import java.time.LocalDateTime
@@ -198,9 +191,6 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     val isSearching = searchRequested && (result == null || result.updating)
     val orderedJourneys = remember(result, routeOrder) {
         result?.let { orderLocationJourneys(it.journeys, routeOrder) }.orEmpty()
-    }
-    val balancedScores = remember(orderedJourneys, routeOrder) {
-        if (routeOrder == LocationJourneyOrder.BALANCED) balancedLocationScores(orderedJourneys) else emptyList()
     }
     val selectedJourney = plannerState.selectedJourney(result, orderedJourneys)
     val selectedPath = selectedJourney?.metro
@@ -371,148 +361,12 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         onSearch = plannerState::requestSearch,
                     )
                 }
-                if (result == null) {
-                    item {
-                        RouteWiseCard {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(RouteWiseSpacing.lg),
-                                verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
-                            ) {
-                                Text(stringResource(R.string.metro_results_title), style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    stringResource(
-                                        R.string.metro_results_caption,
-                                        MINUTES_PER_METRO_STOP,
-                                        MINUTES_PER_METRO_TRANSFER,
-                                        LOCATION_ROUTE_LIMIT,
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                }
                 if (isSearching) {
                     item {
                         RouteWiseProgress(stringResource(R.string.metro_routes_loading)) {
                             RouteWiseTextButton(onClick = { plannerState.cancelSearch() }) {
                                 Text(stringResource(R.string.metro_cancel_search))
                             }
-                        }
-                    }
-                }
-                if (result != null && !result.updating) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
-                            Text(stringResource(R.string.metro_results_title), style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                stringResource(
-                                    R.string.metro_results_caption,
-                                    MINUTES_PER_METRO_STOP,
-                                    MINUTES_PER_METRO_TRANSFER,
-                                    LOCATION_ROUTE_LIMIT,
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (result.hasSearchWarnings(includeWalking = true)) {
-                                RouteSearchWarnings(result, includeWalking = true)
-                            }
-                            if (result.journeys.isNotEmpty()) {
-                                Text(stringResource(R.string.metro_sort_options), style = MaterialTheme.typography.titleMedium)
-                                RouteOrderSelector(routeOrder, plannerState::selectOrder)
-                                if (routeOrder == LocationJourneyOrder.BALANCED) {
-                                    Text(stringResource(R.string.metro_balanced_explanation), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(stringResource(R.string.metro_balanced_score_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                val explanation = explainLocationOrder(orderedJourneys, routeOrder)
-                                val explanationText = when (explanation) {
-                                    LocationOrderExplanation.SINGLE_OPTION -> R.string.metro_order_single
-                                    LocationOrderExplanation.WALKING_UNAVAILABLE -> if (routeOrder == LocationJourneyOrder.ESTIMATED_EFFORT) {
-                                        R.string.metro_order_effort_unavailable
-                                    } else {
-                                        R.string.metro_order_walking_unavailable
-                                    }
-                                    LocationOrderExplanation.LEADER, LocationOrderExplanation.TIED_LEADER -> when (routeOrder) {
-                                        LocationJourneyOrder.ESTIMATED_EFFORT -> R.string.metro_order_effort_leader
-                                        LocationJourneyOrder.LEAST_WALKING -> R.string.metro_order_walking_leader
-                                        LocationJourneyOrder.FEWEST_TRANSFERS -> R.string.metro_order_transfers_leader
-                                        LocationJourneyOrder.BALANCED -> R.string.metro_order_balanced_leader
-                                    }
-                                    null -> null
-                                }
-                                if (explanationText != null) {
-                                    Text(stringResource(explanationText), style = MaterialTheme.typography.bodyMedium)
-                                }
-                                if (explanation == LocationOrderExplanation.TIED_LEADER) {
-                                    Text(stringResource(R.string.metro_order_tied), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                        }
-                    }
-                    if (selectedJourney != null) {
-                        item {
-                            WalkingRoutesSummary(
-                                access = selectedJourney.access,
-                                egress = selectedJourney.egress,
-                                originStationName = stationName(snapshot.stations.getValue(selectedJourney.pair.originId), english),
-                                destinationStationName = stationName(snapshot.stations.getValue(selectedJourney.pair.destinationId), english),
-                            )
-                        }
-                        item {
-                            SaveJourneyAction(
-                                onSave = { plannerState.saveJourney(selectedJourney, snapshot) },
-                                saving = savingJourney,
-                                message = saveMessage,
-                            )
-                        }
-                    }
-                    selectedJourney?.takeIf { selected -> orderedJourneys.none { it.metro == selected.metro } }?.let { selected ->
-                        item {
-                            MetroRouteCard(
-                                index = 0,
-                                journey = selected,
-                                routeLabel = stringResource(R.string.metro_selected_route),
-                                showBalancedScore = routeOrder == LocationJourneyOrder.BALANCED,
-                                balancedScore = null,
-                                snapshot = snapshot,
-                                english = english,
-                                timetable = timetable,
-                                travelTime = travelTime,
-                                holiday = holiday,
-                                selected = true,
-                                onSelect = { plannerState.selectJourney(selected) },
-                            )
-                        }
-                    }
-                    if (result.journeys.isEmpty()) {
-                        item {
-                            RouteWiseCard {
-                                Text(
-                                    stringResource(R.string.metro_no_route),
-                                    modifier = Modifier.fillMaxWidth().padding(RouteWiseSpacing.lg),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
-                        }
-                    } else {
-                        itemsIndexed(orderedJourneys) { index, journey ->
-                            MetroRouteCard(
-                                index = index + 1,
-                                journey = journey,
-                                showBalancedScore = routeOrder == LocationJourneyOrder.BALANCED,
-                                balancedScore = balancedScores.getOrNull(index),
-                                snapshot = snapshot,
-                                english = english,
-                                timetable = timetable,
-                                travelTime = travelTime,
-                                holiday = holiday,
-                                selected = journey.metro == selectedPath,
-                                onSelect = { plannerState.selectJourney(journey) },
-                            )
                         }
                     }
                 }
