@@ -83,9 +83,6 @@ internal fun RouteResultsScreen(
                 }
             }
         }
-        if (journeys.any { it.accessRoute?.isMatrixEstimate == true || it.egressRoute?.isMatrixEstimate == true }) {
-            item { RouteWiseWarningNotice(stringResource(R.string.walking_matrix_caveat)) }
-        }
         item {
             RouteOrderSelector(order, onOrder)
         }
