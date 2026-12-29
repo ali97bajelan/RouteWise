@@ -317,4 +317,7 @@
     <string name="saved_place_remove_named">Remove %1$s</string>
     <string name="saved_place_prompt">Save this location?</string>
     <string name="saved_place_prompt_dismiss">Dismiss save suggestion</string>
+    <string name="saved_place_save_short">Save</string>
+    <string name="planner_clear_endpoint">Clear %1$s</string>
+    <string name="planner_map_pin">Map pin</string>
 </resources>

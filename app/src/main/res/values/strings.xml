@@ -317,4 +317,7 @@
     <string name="saved_place_remove_named">حذف %1$s</string>
     <string name="saved_place_prompt">این مکان ذخیره شود؟</string>
     <string name="saved_place_prompt_dismiss">بستن پیشنهاد ذخیره</string>
+    <string name="saved_place_save_short">ذخیره</string>
+    <string name="planner_clear_endpoint">پاک کردن %1$s</string>
+    <string name="planner_map_pin">نقطه روی نقشه</string>
 </resources>

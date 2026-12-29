@@ -83,6 +83,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     var destinationStationId by destinationStationIdState
     var mapPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
     var addressPickTarget by remember { mutableStateOf<MapPickTarget?>(null) }
+    var originSource by rememberSaveable { mutableStateOf<String?>(null) }
+    var destinationSource by rememberSaveable { mutableStateOf<String?>(null) }
     var promptSaveOrigin by rememberSaveable { mutableStateOf(false) }
     var promptSaveDestination by rememberSaveable { mutableStateOf(false) }
     var savedPlaceTarget by remember { mutableStateOf<MapPickTarget?>(null) }
@@ -341,7 +343,11 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         destinationValue = destinationStationId?.let(snapshot.stations::get)?.let { stationName(it, english) }
                             ?: destinationMapPoint?.let(::decodeMapCoordinate)?.let(::formatMapCoordinate),
                         canSwap = mapOrigin != null || mapDestination != null,
-                        onSwap = { plannerState.swapEndpoints(); promptSaveOrigin = false; promptSaveDestination = false },
+                        onSwap = {
+                            plannerState.swapEndpoints()
+                            val source = originSource; originSource = destinationSource; destinationSource = source
+                            val prompt = promptSaveOrigin; promptSaveOrigin = promptSaveDestination; promptSaveDestination = prompt
+                        },
                         onPickOriginMap = { mapPickTarget = MapPickTarget.ORIGIN },
                         onPickDestinationMap = { mapPickTarget = MapPickTarget.DESTINATION },
                         onPickOriginAddress = { addressPickTarget = MapPickTarget.ORIGIN },
@@ -352,8 +358,12 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                         onSavedDestination = { savedPlaceTarget = MapPickTarget.DESTINATION },
                         promptSaveOrigin = promptSaveOrigin,
                         promptSaveDestination = promptSaveDestination,
-                        onDismissSaveOrigin = { promptSaveOrigin = false },
-                        onDismissSaveDestination = { promptSaveDestination = false },
+                        onClearOrigin = { plannerState.clearEndpoint(MapPickTarget.ORIGIN); promptSaveOrigin = false; originSource = null },
+                        onClearDestination = { plannerState.clearEndpoint(MapPickTarget.DESTINATION); promptSaveDestination = false; destinationSource = null },
+                        originCoordinate = originMapPoint?.let(::decodeMapCoordinate)?.let(::formatMapCoordinate),
+                        destinationCoordinate = destinationMapPoint?.let(::decodeMapCoordinate)?.let(::formatMapCoordinate),
+                        originSource = originSource,
+                        destinationSource = destinationSource,
                     )
                 }
                 item {
@@ -463,7 +473,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             onDismiss = { savedPlaceTarget = null },
             onSelect = { coordinate ->
                 plannerState.updateEndpoint(target, coordinate)
-                if (target == MapPickTarget.ORIGIN) promptSaveOrigin = false else promptSaveDestination = false
+                if (target == MapPickTarget.ORIGIN) { promptSaveOrigin = false; originSource = "saved" } else { promptSaveDestination = false; destinationSource = "saved" }
                 savedPlaceTarget = null
             },
             onSaved = { if (target == MapPickTarget.ORIGIN) promptSaveOrigin = false else promptSaveDestination = false },
@@ -478,7 +488,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             onDismiss = { addressPickTarget = null },
             onConfirm = { coordinate ->
                 plannerState.updateEndpoint(target, coordinate)
-                if (target == MapPickTarget.ORIGIN) promptSaveOrigin = true else promptSaveDestination = true
+                if (target == MapPickTarget.ORIGIN) { promptSaveOrigin = true; originSource = "address" } else { promptSaveDestination = true; destinationSource = "address" }
                 addressPickTarget = null
             },
         )
@@ -502,7 +512,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
                 if (encoded != savedCoordinate || selectedStationId != null) {
                     plannerState.updateEndpoint(activeMapTarget, coordinate)
                 }
-                if (isOrigin) promptSaveOrigin = true else promptSaveDestination = true
+                if (isOrigin) { promptSaveOrigin = true; originSource = "map" } else { promptSaveDestination = true; destinationSource = "map" }
                 mapPickTarget = null
             },
         )
@@ -521,7 +531,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
             onDismiss = { stationPickTarget = null },
             onSelect = { station ->
                 plannerState.updateEndpoint(activeStationTarget, MapCoordinate(station.latitude, station.longitude), station.id)
-                if (isOrigin) promptSaveOrigin = false else promptSaveDestination = false
+                if (isOrigin) { promptSaveOrigin = false; originSource = "station" } else { promptSaveDestination = false; destinationSource = "station" }
                 stationPickTarget = null
             },
         )

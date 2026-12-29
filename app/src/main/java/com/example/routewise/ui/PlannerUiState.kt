@@ -69,6 +69,19 @@ internal class PlannerUiState internal constructor(
         saveMessage = null
     }
 
+    fun clearEndpoint(target: MapPickTarget) {
+        if (target == MapPickTarget.ORIGIN) {
+            originMapPoint = null
+            originStationId = null
+        } else {
+            destinationMapPoint = null
+            destinationStationId = null
+        }
+        searchRequested = false
+        chosenPath = null
+        saveMessage = null
+    }
+
     fun swapEndpoints() {
         val oldOrigin = originMapPoint
         originMapPoint = destinationMapPoint
