@@ -452,6 +452,8 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
         val point = if (target == MapPickTarget.ORIGIN) originMapPoint else destinationMapPoint
         SavedPlacesDialog(
             current = point?.let(::decodeMapCoordinate),
+            currentLabel = (if (target == MapPickTarget.ORIGIN) originStationId else destinationStationId)
+                ?.let { snapshot?.stations?.get(it) }?.let { stationName(it, english) },
             onDismiss = { savedPlaceTarget = null },
             onSelect = { coordinate -> plannerState.updateEndpoint(target, coordinate); savedPlaceTarget = null },
         )

@@ -2,13 +2,14 @@ package com.example.routewise.ui
 
 import android.content.Context
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -54,7 +55,7 @@ internal class SavedPlacesStore(private val store: DataStore<Preferences>) {
 }
 
 @Composable
-internal fun SavedPlacesDialog(current: MapCoordinate?, onDismiss: () -> Unit, onSelect: (MapCoordinate) -> Unit) {
+internal fun SavedPlacesDialog(current: MapCoordinate?, currentLabel: String?, onDismiss: () -> Unit, onSelect: (MapCoordinate) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val store = remember(context) { SavedPlacesStore(context) }
     val places by store.places.collectAsState(initial = emptyList())
@@ -62,30 +63,42 @@ internal fun SavedPlacesDialog(current: MapCoordinate?, onDismiss: () -> Unit, o
     var name by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var saved by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.saved_places_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
                 if (current != null) {
-                    OutlinedTextField(value = name, onValueChange = { name = it.take(100) }, label = { Text(stringResource(R.string.saved_place_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    RouteWiseTextButton(onClick = {
+                    Text(stringResource(R.string.saved_place_save_heading), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.saved_place_instructions), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    RouteWiseCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(RouteWiseSpacing.md)) {
+                            Text(stringResource(R.string.saved_place_selected), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(currentLabel ?: formatMapCoordinate(current), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    OutlinedTextField(value = name, onValueChange = { name = it.take(100); saved = false }, label = { Text(stringResource(R.string.saved_place_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    RouteWisePrimaryButton(modifier = Modifier.fillMaxWidth(), onClick = {
                         busy = true
                         scope.launch {
-                            try { store.save(name.trim(), current); name = ""; error = false }
+                            try { store.save(name.trim(), current); name = ""; error = false; saved = true }
                             catch (e: CancellationException) { throw e }
                             catch (_: IOException) { error = true }
                             finally { busy = false }
                         }
                     }, enabled = name.isNotBlank() && !busy && places != null) { Text(stringResource(R.string.saved_place_save)) }
                 } else Text(stringResource(R.string.saved_place_select_first), style = MaterialTheme.typography.bodySmall)
+                if (saved) RouteWiseStatusText(stringResource(R.string.saved_place_success))
                 if (error || places == null) RouteWiseErrorText(stringResource(R.string.saved_places_error))
+                Text(stringResource(R.string.saved_place_list_heading), style = MaterialTheme.typography.titleSmall)
                 if (places != null && places!!.isEmpty()) Text(stringResource(R.string.saved_places_empty), style = MaterialTheme.typography.bodySmall)
-                LazyColumn(modifier = Modifier.heightIn(max = 300.dp), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
-                    items(places.orEmpty(), key = { it.id }) { place ->
+                Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
+                    places.orEmpty().forEach { place ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             RouteWiseTextButton(onClick = { decodeMapCoordinate(place.coordinate)?.let(onSelect) }, modifier = Modifier.weight(1f)) { Text(place.name) }
-                            RouteWiseTextButton(onClick = {
+                            val removeDescription = stringResource(R.string.saved_place_remove_named, place.name)
+                            RouteWiseTextButton(modifier = Modifier.semantics { contentDescription = removeDescription }, onClick = {
                                 scope.launch {
                                     try { store.remove(place.id); error = false }
                                     catch (e: CancellationException) { throw e }
