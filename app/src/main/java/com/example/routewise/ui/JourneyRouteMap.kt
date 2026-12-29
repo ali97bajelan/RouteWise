@@ -28,7 +28,9 @@ import com.example.routewise.R
 import com.example.routewise.data.TehranMetroLine
 import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.TehranMetroStation
+import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
+import com.example.routewise.routing.nearestEntrance
 import com.example.routewise.routing.MetroRouteStep
 import com.example.routewise.routing.WalkingRoute
 import org.maplibre.android.camera.CameraPosition
@@ -66,17 +68,34 @@ private data class MetroMapOverlayIds(
     val stationLayerId: String,
 )
 
+internal fun journeyMapEntrance(
+    stations: List<CandidateStation>,
+    stationId: String,
+    endpoint: Coordinate?,
+    explicitStationId: String?,
+): Coordinate? =
+    if (endpoint == null || explicitStationId == stationId) null
+    else stations.firstOrNull { it.id == stationId }?.nearestEntrance(endpoint)?.coordinate
+
 internal fun buildMetroMapLineSegments(
     steps: List<MetroRouteStep>,
     snapshot: TehranMetroSnapshot,
-): List<MetroMapLineSegment> =
-    steps.filterIsInstance<MetroRouteStep.Ride>().mapNotNull { ride ->
-        val line = snapshot.lines[ride.pattern.lineId] ?: return@mapNotNull null
-        val coordinates = ride.stationIds.mapNotNull { stationId ->
-            snapshot.stations[stationId]?.let { Coordinate(it.latitude, it.longitude) }
+    startEntrance: Coordinate? = null,
+    endEntrance: Coordinate? = null,
+): List<MetroMapLineSegment> {
+    val rides = steps.filterIsInstance<MetroRouteStep.Ride>()
+    return rides.mapIndexedNotNull { index, ride ->
+        val line = snapshot.lines[ride.pattern.lineId] ?: return@mapIndexedNotNull null
+        val coordinates = ride.stationIds.mapIndexedNotNull { stationIndex, stationId ->
+            when {
+                index == 0 && stationIndex == 0 && startEntrance != null -> startEntrance
+                index == rides.lastIndex && stationIndex == ride.stationIds.lastIndex && endEntrance != null -> endEntrance
+                else -> snapshot.stations[stationId]?.let { Coordinate(it.latitude, it.longitude) }
+            }
         }
         if (coordinates.size < 2) null else MetroMapLineSegment(line, coordinates)
     }
+}
 
 @Composable
 internal fun JourneyRouteMap(
@@ -279,6 +298,7 @@ internal fun JourneyRouteMap(
             origin?.let(::add)
             destination?.let(::add)
             metroStations.forEach { add(Coordinate(it.latitude, it.longitude)) }
+            metroLineSegments.forEach { addAll(it.coordinates) }
             accessRoute?.geometry?.let(::addAll)
             egressRoute?.geometry?.let(::addAll)
         }

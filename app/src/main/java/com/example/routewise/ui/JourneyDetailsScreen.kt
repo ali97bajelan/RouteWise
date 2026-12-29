@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.example.routewise.R
 import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.TehranMetroStation
+import com.example.routewise.routing.CandidateStation
 import com.example.routewise.routing.Coordinate
 import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.MetroRouteStep
@@ -49,10 +50,15 @@ import kotlin.math.ceil
 internal fun JourneyDetailsScreen(
     journey: LocationJourney, page: RoutePage, snapshot: TehranMetroSnapshot, english: Boolean,
     onPage: (RoutePage) -> Unit, origin: Coordinate?, destination: Coordinate?, stations: List<TehranMetroStation>,
+    routingStations: List<CandidateStation>, originStationId: String?, destinationStationId: String?,
     onSave: () -> Unit, saving: Boolean, saveMessage: Int?, updating: Boolean,
 ) {
     val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
-    val metroLineSegments = remember(steps, snapshot) { buildMetroMapLineSegments(steps, snapshot) }
+    val startEntrance = journeyMapEntrance(routingStations, journey.pair.originId, origin, originStationId)
+    val endEntrance = journeyMapEntrance(routingStations, journey.pair.destinationId, destination, destinationStationId)
+    val metroLineSegments = remember(steps, snapshot, startEntrance, endEntrance) {
+        buildMetroMapLineSegments(steps, snapshot, startEntrance, endEntrance)
+    }
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().safeDrawingPadding().background(colors.surface)) {
         Row(Modifier.fillMaxWidth().background(colors.surfaceContainerLow).padding(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.md), verticalAlignment = Alignment.CenterVertically) {
