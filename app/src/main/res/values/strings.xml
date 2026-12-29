@@ -283,7 +283,6 @@
     <string name="detail_stops">%1$d توقف</string>
     <string name="metro_refining">در حال بررسی زمان پیاده‌روی و مقایسهٔ مسیرها…</string>
     <string name="metro_top_choice">مسیر اول بر اساس ترتیب انتخابی</string>
-    <string name="walking_matrix_caveat">زمان و مسافت پیاده‌روی تخمینی است. نقاط اتصال تا دریافت جزئیات مسیر بررسی نمی‌شوند.</string>
     <string name="walking_matrix_disclosure">پس از انتخاب هر نقطه، مختصات آن و ورودی ایستگاه‌های نزدیک به سرویس تنظیم‌شدهٔ Valhalla ارسال می‌شوند.</string>
     <string name="walking_valhalla_attribution">© OpenFreeMap · © OpenMapTiles · © مشارکت‌کنندگان OpenStreetMap · مسیریابی با Valhalla</string>
     <string name="walking_valhalla_demo_disclosure">پس از انتخاب هر نقطه، مختصات آن و ورودی ایستگاه‌های نزدیک به سرویس عمومی آزمایشی Valhalla ارسال می‌شوند. ممکن است درخواست‌ها ثبت شوند.</string>

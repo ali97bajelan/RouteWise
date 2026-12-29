@@ -283,7 +283,6 @@
     <string name="detail_stops">%1$d stops</string>
     <string name="metro_refining">Checking walking times and comparing routes…</string>
     <string name="metro_top_choice">Top route for this sort order</string>
-    <string name="walking_matrix_caveat">Walking times and distances are estimates. Snapped points are not verified until route details load.</string>
     <string name="walking_matrix_disclosure">After you select a point, its coordinates and nearby station entrances are sent to the configured Valhalla service.</string>
     <string name="walking_valhalla_attribution">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · Routing by Valhalla</string>
     <string name="walking_valhalla_demo_disclosure">After you select a point, its coordinates and nearby station entrances are sent to the public Valhalla demo, which may log requests.</string>
