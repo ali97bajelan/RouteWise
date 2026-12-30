@@ -320,6 +320,10 @@
     <string name="saved_place_save_short">ذخیره</string>
     <string name="planner_clear_endpoint">پاک کردن %1$s</string>
     <string name="planner_map_pin">نقطه روی نقشه</string>
+    <string name="results_duration_walk">پیاده‌روی %1$d دقیقه</string>
+    <string name="results_duration_line">%1$s: %2$d دقیقه</string>
+    <string name="results_duration_scheduled">زمان تقریبی بخش‌های مسیر</string>
+    <string name="results_duration_proxy">زمان مترو به ازای هر ایستگاه ۲ دقیقه تخمین زده شده است</string>
     <string name="results_assumptions">فرض ۴ دقیقه برای هر تعویض · پیش‌فرض ۲ دقیقه تا سکو و خروج</string>
     <string name="results_station_access_assumption">زمان دسترسی به ایستگاه به‌طور پیش‌فرض در هر جهت ۲ دقیقه تخمین زده می‌شود؛ این زمان برای بعضی ایستگاه‌ها بیشتر است.</string>
     <string name="results_details">جزئیات ⌄</string>

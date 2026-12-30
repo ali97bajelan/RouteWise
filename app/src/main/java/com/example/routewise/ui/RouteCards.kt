@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.routewise.R
+import com.example.routewise.data.ESTIMATED_TRANSFER_MINUTES
 import com.example.routewise.data.MetroTimetable
 import com.example.routewise.data.TehranMetroSnapshot
 import com.example.routewise.data.findFirstTrip
@@ -46,6 +47,10 @@ import com.example.routewise.data.platformReadyAt
 import com.example.routewise.data.destinationArrivalAt
 import com.example.routewise.data.stationAccessMinutes
 import com.example.routewise.routing.LocationJourney
+import com.example.routewise.routing.MetroEdge
+import com.example.routewise.routing.MetroGraph
+import com.example.routewise.routing.MetroPath
+import com.example.routewise.routing.MINUTES_PER_METRO_STOP
 import com.example.routewise.routing.MetroRouteStep
 import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.buildRouteSteps
@@ -109,7 +114,10 @@ internal fun SuggestedRouteCard(
                 val transferLabel = resources.getQuantityString(R.plurals.results_transfer_count, journey.metro.transfers, journey.metro.transfers)
                 val stopLabel = resources.getQuantityString(R.plurals.results_stop_count, journey.metroStops, journey.metroStops)
                 val distance = journey.walkingMeters?.let { walkingDistanceLabel(it) }
-                val minutes = journey.walkingSeconds?.let { ceil(it / 60.0).toInt() }
+                val minutes = displayedWalkingTotalMinutes(
+                    journey.accessRoute?.leg?.durationSeconds,
+                    journey.egressRoute?.leg?.durationSeconds,
+                )
                 val walking = if (distance != null && minutes != null) stringResource(R.string.results_walk_compact, distance, minutes)
                     else if (distance != null) stringResource(R.string.route_total_walking, distance)
                     else stringResource(R.string.metro_walking_unknown)
@@ -127,6 +135,7 @@ internal fun SuggestedRouteCard(
                     Text("$transferLabel · $stopLabel", Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Start)
                     Text(listOfNotNull(timing, walking).joinToString(" · "), Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Start)
                 }
+                RouteDurationBar(journey, snapshot, timetable, readyAt, holiday, scheduled != null)
                 val rides = steps.filterIsInstance<MetroRouteStep.Ride>()
                 val stations = buildList {
                     add(ComparisonStation(journey.pair.originId, rides.firstOrNull()?.pattern?.lineId, null))
@@ -182,10 +191,95 @@ internal fun SuggestedRouteCard(
     }
 }
 
+internal data class DurationBarSegment(val seconds: Double, val lineId: String? = null)
+
+/** Uses the same timetable connection as the card, or the existing per-stop effort proxy. */
+internal fun durationBarSegments(
+    journey: LocationJourney,
+    graph: MetroGraph,
+    timetable: MetroTimetable?,
+    readyAt: LocalDateTime?,
+    holiday: Boolean,
+    useTimetable: Boolean,
+): List<DurationBarSegment>? {
+    val access = journey.accessRoute?.leg?.durationSeconds ?: return null
+    val egress = journey.egressRoute?.leg?.durationSeconds ?: return null
+    val segments = mutableListOf(DurationBarSegment(access))
+    var nextReady = readyAt
+    val rideEdges = mutableListOf<MetroEdge>()
+    fun addRide(): Boolean {
+        if (rideEdges.isEmpty()) return false
+        val lineId = graph.patterns.getValue(rideEdges.first().from.patternId).lineId
+        val seconds = if (useTimetable) {
+            val trip = timetable?.findFirstTrip(MetroPath(rideEdges.toList()), nextReady ?: return false, holiday) ?: return false
+            nextReady = trip.alightAt.plusMinutes(ESTIMATED_TRANSFER_MINUTES)
+            Duration.between(trip.boardAt, trip.alightAt).seconds.toDouble()
+        } else {
+            rideEdges.size * MINUTES_PER_METRO_STOP * 60.0
+        }
+        segments += DurationBarSegment(seconds, lineId)
+        rideEdges.clear()
+        return true
+    }
+    journey.metro.edges.forEach { edge ->
+        when (edge) {
+            is MetroEdge.Ride -> rideEdges += edge
+            is MetroEdge.Transfer -> if (!addRide()) return null
+        }
+    }
+    if (!addRide()) return null
+    segments += DurationBarSegment(egress)
+    return segments.filter { it.seconds > 0 }
+}
+
+@Composable
+private fun RouteDurationBar(
+    journey: LocationJourney,
+    snapshot: TehranMetroSnapshot,
+    timetable: MetroTimetable?,
+    readyAt: LocalDateTime?,
+    holiday: Boolean,
+    useTimetable: Boolean,
+) {
+    val segments = remember(journey, snapshot, timetable, readyAt, holiday, useTimetable) {
+        durationBarSegments(journey, snapshot.graph, timetable, readyAt, holiday, useTimetable)
+    } ?: return
+    if (segments.isEmpty()) return
+    val descriptions = mutableListOf<String>()
+    for (segment in segments) {
+        val minutes = ceil(segment.seconds / 60.0).toInt()
+        val line = segment.lineId?.let(snapshot.lines::get)
+        descriptions += if (line == null) stringResource(R.string.results_duration_walk, minutes)
+        else stringResource(R.string.results_duration_line, line.code, minutes)
+    }
+    val description = descriptions.joinToString(" · ")
+    val estimateLabel = stringResource(if (useTimetable) R.string.results_duration_scheduled else R.string.results_duration_proxy)
+    Row(
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$estimateLabel: $description" },
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        segments.forEach { segment ->
+            val color = segment.lineId?.let(snapshot.lines::get)?.let { metroLineColor(it) }
+                ?: MaterialTheme.colorScheme.onSurfaceVariant
+            Box(Modifier.weight(segment.seconds.toFloat()).height(5.dp).background(color, CircleShape))
+        }
+    }
+    if (!useTimetable) {
+        Text(estimateLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+internal fun displayedWalkingMinutes(seconds: Double): Int = ceil(seconds / 60.0).toInt()
+
+internal fun displayedWalkingTotalMinutes(accessSeconds: Double?, egressSeconds: Double?): Int? =
+    if (accessSeconds == null || egressSeconds == null) null
+    else displayedWalkingMinutes(accessSeconds) + displayedWalkingMinutes(egressSeconds)
+
 @Composable
 private fun CompactWalkingChip(route: WalkingRoute) {
     val distance = walkingDistanceLabel(route.leg.distanceMeters)
-    val minutes = ceil(route.leg.durationSeconds / 60.0).toInt()
+    val minutes = displayedWalkingMinutes(route.leg.durationSeconds)
     val description = stringResource(R.string.results_walk_leg, distance, minutes)
     Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Row(
