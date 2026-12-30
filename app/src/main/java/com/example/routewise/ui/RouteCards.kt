@@ -21,12 +21,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.routewise.R
@@ -41,10 +49,34 @@ import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.MetroRouteStep
 import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.buildRouteSteps
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+
+private data class ComparisonStation(val id: String, val incomingLine: String?, val outgoingLine: String?)
+
+private data class StationBadgeColors(val first: Color, val second: Color, val text: Color)
+
+private fun stationBadgeColors(first: Color, second: Color): StationBadgeColors {
+    val darkest = minOf(first.luminance(), second.luminance())
+    val brightest = maxOf(first.luminance(), second.luminance())
+    if ((darkest + 0.05f) / 0.05f >= 4.5f) return StationBadgeColors(first, second, Color.Black)
+    if (1.05f / (brightest + 0.05f) >= 4.5f) return StationBadgeColors(first, second, Color.White)
+
+    fun darkenForWhite(color: Color): Color {
+        var low = 0f
+        var high = 1f
+        repeat(12) {
+            val alpha = (low + high) / 2f
+            val adjusted = Color.Black.copy(alpha = alpha).compositeOver(color)
+            if (1.05f / (adjusted.luminance() + 0.05f) >= 4.5f) high = alpha else low = alpha
+        }
+        return Color.Black.copy(alpha = high).compositeOver(color)
+    }
+    return StationBadgeColors(darkenForWhite(first), darkenForWhite(second), Color.White)
+}
 
 @Composable
 internal fun SuggestedRouteCard(
@@ -58,13 +90,10 @@ internal fun SuggestedRouteCard(
     highlighted: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val rides = steps.filterIsInstance<MetroRouteStep.Ride>()
     val transfers = steps.filterIsInstance<MetroRouteStep.Transfer>()
     val readyAt = platformReadyAt(travelTime, journey.accessRoute?.leg?.durationSeconds, journey.pair.originId)
     val scheduled = readyAt?.takeIf { it.toLocalDate() == travelTime.toLocalDate() }
         ?.let { timetable?.findTrip(journey.metro, it, holiday) }
-    val firstTrip = readyAt?.takeIf { journey.metro.transfers > 0 && it.toLocalDate() == travelTime.toLocalDate() }
-        ?.let { timetable?.findFirstTrip(journey.metro, it, holiday) }
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
@@ -76,45 +105,76 @@ internal fun SuggestedRouteCard(
                 Modifier.weight(1f).padding(RouteWiseSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm),
             ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.metro_route_counts, journey.metroStops, journey.metro.transfers), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                }
-                RouteTimetableSummary(scheduled, firstTrip, journey.metro.transfers, stationAccessMinutes(journey.pair.originId), stationAccessMinutes(journey.pair.destinationId))
+                val resources = LocalContext.current.resources
+                val transferLabel = resources.getQuantityString(R.plurals.results_transfer_count, journey.metro.transfers, journey.metro.transfers)
+                val stopLabel = resources.getQuantityString(R.plurals.results_stop_count, journey.metroStops, journey.metroStops)
                 val distance = journey.walkingMeters?.let { walkingDistanceLabel(it) }
                 val minutes = journey.walkingSeconds?.let { ceil(it / 60.0).toInt() }
-                Text(
-                    if (distance != null && minutes != null) stringResource(R.string.results_total_walk, distance, minutes)
+                val walking = if (distance != null && minutes != null) stringResource(R.string.results_walk_compact, distance, minutes)
                     else if (distance != null) stringResource(R.string.route_total_walking, distance)
-                    else stringResource(R.string.metro_walking_unknown),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(.3f).height(5.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape))
-                    rides.forEachIndexed { index, ride ->
-                        if (index > 0) Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.onSurface, CircleShape).padding(2.dp).background(MaterialTheme.colorScheme.surface, CircleShape))
-                        Box(Modifier.weight(1f).height(5.dp).background(metroLineColor(snapshot.lines.getValue(ride.pattern.lineId)), CircleShape))
+                    else stringResource(R.string.metro_walking_unknown)
+                val arrival = scheduled?.let { trip ->
+                    journey.egressRoute?.leg?.durationSeconds?.let { seconds ->
+                        destinationArrivalAt(trip.alightAt, seconds, journey.pair.destinationId)
                     }
-                    Box(Modifier.weight(.3f).height(5.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape))
+                }
+                val timing = arrival?.let {
+                    val format = DateTimeFormatter.ofPattern("HH:mm")
+                    val duration = ceil(Duration.between(travelTime, it).seconds / 60.0).toInt()
+                    stringResource(R.string.results_journey_time_compact, travelTime.format(format), it.format(format), duration)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("$transferLabel · $stopLabel", Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Start)
+                    Text(listOfNotNull(timing, walking).joinToString(" · "), Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Start)
+                }
+                val rides = steps.filterIsInstance<MetroRouteStep.Ride>()
+                val stations = buildList {
+                    add(ComparisonStation(journey.pair.originId, rides.firstOrNull()?.pattern?.lineId, null))
+                    transfers.forEach { transfer ->
+                        add(ComparisonStation(transfer.fromStationId, transfer.fromLineId, transfer.toLineId))
+                        if (transfer.toStationId != transfer.fromStationId) {
+                            add(ComparisonStation(transfer.toStationId, transfer.fromLineId, transfer.toLineId))
+                        }
+                    }
+                    add(ComparisonStation(journey.pair.destinationId, rides.lastOrNull()?.pattern?.lineId, null))
+                }.fold(mutableListOf<ComparisonStation>()) { result, station ->
+                    if (result.lastOrNull()?.id == station.id) {
+                        if (station.outgoingLine != null) result[result.lastIndex] = station
+                    } else result.add(station)
+                    result
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     journey.accessRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { CompactWalkingChip(it) }
-                    rides.forEachIndexed { index, ride ->
+                    stations.forEachIndexed { index, station ->
                         if (index > 0) Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "←" else "→", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        val line = snapshot.lines.getValue(ride.pattern.lineId)
-                        val terminus = ride.pattern.stationIds.lastOrNull()?.let { snapshot.stations[it] }?.let { stationName(it, english) }
-                        val lineColor = metroLineColor(line)
-                        Surface(shape = CircleShape, color = lineColor) {
-                            Text(listOfNotNull(line.code, terminus).joinToString(" "), Modifier.padding(horizontal = RouteWiseSpacing.sm, vertical = RouteWiseSpacing.xs), color = routeWiseOnAccent(lineColor), style = MaterialTheme.typography.labelSmall)
+                        val fallback = MaterialTheme.colorScheme.surfaceContainerHigh
+                        val incoming = station.incomingLine?.let { snapshot.lines[it] }?.let { metroLineColor(it) } ?: fallback
+                        val outgoing = station.outgoingLine?.let { snapshot.lines[it] }?.let { metroLineColor(it) } ?: incoming
+                        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                        val first = if (rtl) outgoing else incoming
+                        val second = if (rtl) incoming else outgoing
+                        val name = stationName(snapshot.stations.getValue(station.id), english)
+                        if (station.outgoingLine != null) {
+                            val background = Brush.horizontalGradient(0f to first, 0.5f to first, 0.5f to second, 1f to second)
+                            val outlineWidth = with(LocalDensity.current) { 2.dp.toPx() }
+                            Box(Modifier.background(background, CircleShape)
+                                .padding(horizontal = RouteWiseSpacing.sm, vertical = RouteWiseSpacing.xs)) {
+                                Text(name, Modifier.clearAndSetSemantics {}, color = Color.Black,
+                                    style = MaterialTheme.typography.labelSmall.copy(drawStyle = Stroke(width = outlineWidth)))
+                                Text(name, color = Color.White, style = MaterialTheme.typography.labelSmall)
+                            }
+                        } else {
+                            val colors = stationBadgeColors(first, second)
+                            Text(name, Modifier.background(colors.first, CircleShape)
+                                .padding(horizontal = RouteWiseSpacing.sm, vertical = RouteWiseSpacing.xs),
+                                color = colors.text, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     journey.egressRoute?.takeIf { it.hasVisibleWalkingDistance() }?.let { CompactWalkingChip(it) }
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        transfers.map { stringResource(R.string.results_transfer_at, stationName(snapshot.stations.getValue(it.fromStationId), english)) }.joinToString(" · "),
-                        Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                     Text(stringResource(R.string.results_view_steps), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                 }
             }

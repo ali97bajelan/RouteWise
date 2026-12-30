@@ -323,4 +323,8 @@
     <string name="results_assumptions">Sorting and timing assumptions</string>
     <string name="results_details">Details ⌄</string>
     <string name="results_hide_details">Hide details ⌃</string>
+    <plurals name="results_transfer_count"><item quantity="one">%d transfer</item><item quantity="other">%d transfers</item></plurals>
+    <plurals name="results_stop_count"><item quantity="one">%d stop</item><item quantity="other">%d stops</item></plurals>
+    <string name="results_walk_compact">Walk %1$s (%2$d min)</string>
+    <string name="results_journey_time_compact">%1$s → %2$s (%3$d min)</string>
 </resources>

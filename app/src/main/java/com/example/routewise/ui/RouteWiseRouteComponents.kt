@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.core.graphics.toColorInt
 import com.example.routewise.R
 import com.example.routewise.data.ScheduledTrip
@@ -98,25 +100,29 @@ internal fun metroLineColor(line: TehranMetroLine): Color {
 }
 
 @Composable
-internal fun RouteTimetableSummary(scheduled: ScheduledTrip?, firstTrip: ScheduledTrip?, transfers: Int, entryMinutes: Long, exitMinutes: Long) {
+internal fun RouteTimetableSummary(scheduled: ScheduledTrip?, firstTrip: ScheduledTrip?, transfers: Int, entryMinutes: Long, exitMinutes: Long, alignStart: Boolean = false) {
+    val textModifier = if (alignStart) Modifier.fillMaxWidth() else Modifier
+    val textAlignment = if (alignStart) TextAlign.Start else TextAlign.Unspecified
     val format = remember { DateTimeFormatter.ofPattern("HH:mm") }
     if (scheduled != null) {
         Text(
             stringResource(R.string.timetable_train_times, scheduled.boardAt.format(format), scheduled.alightAt.format(format)),
+            modifier = textModifier, textAlign = textAlignment,
             style = MaterialTheme.typography.bodyMedium,
         )
         if (transfers > 0) {
-            Text(stringResource(R.string.timetable_transfer_estimate), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.timetable_transfer_estimate), modifier = textModifier, textAlign = textAlignment, style = MaterialTheme.typography.bodySmall)
         }
     } else {
         firstTrip?.let { trip ->
             Text(
                 stringResource(R.string.timetable_first_train_times, trip.boardAt.format(format), trip.alightAt.format(format)),
+                modifier = textModifier, textAlign = textAlignment,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
     if (scheduled != null || firstTrip != null) {
-        Text(stringResource(R.string.timetable_station_access_estimate, entryMinutes, exitMinutes), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.timetable_station_access_estimate, entryMinutes, exitMinutes), modifier = textModifier, textAlign = textAlignment, style = MaterialTheme.typography.bodySmall)
     }
 }

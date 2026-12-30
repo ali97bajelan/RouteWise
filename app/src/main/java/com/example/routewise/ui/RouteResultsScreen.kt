@@ -95,20 +95,11 @@ internal fun RouteResultsScreen(
             if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
             content.selected?.takeIf { selected -> journeys.none { it.metro == selected.metro } }?.let { selected ->
                 item {
-                    MetroRouteCard(
-                        index = 0,
-                        journey = selected,
-                        routeLabel = stringResource(R.string.metro_selected_route),
-                        showBalancedScore = false,
-                        balancedScore = null,
-                        snapshot = snapshot,
-                        english = english,
-                        timetable = timetable,
-                        travelTime = travelTime,
-                        holiday = holiday,
-                        selected = true,
-                        onSelect = { onSelect(selected) },
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
+                        Text(stringResource(R.string.metro_selected_route), style = MaterialTheme.typography.labelLarge)
+                        val steps = remember(selected, snapshot) { buildRouteSteps(selected.metro, snapshot.graph) }
+                        SuggestedRouteCard(selected, steps, snapshot, english, timetable, travelTime, holiday, highlighted = true) { onSelect(selected) }
+                    }
                 }
             }
             itemsIndexed(journeys) { index, journey ->
