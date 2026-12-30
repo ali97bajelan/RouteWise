@@ -114,7 +114,7 @@ internal fun JourneyDetailsScreen(
                             val line = snapshot.lines.getValue(step.pattern.lineId)
                             JourneyTimelineItem(line.code, metroLineColor(line), true, lineBadge = true) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.detail_ride_toward, line.code, stationName(snapshot.stations.getValue(step.stationIds.last()), english)), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                                    Text(stringResource(R.string.detail_ride_toward, line.code, stationName(snapshot.stations.getValue(step.pattern.stationIds.last()), english)), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                                     Text(stringResource(R.string.detail_stops, step.stationIds.size - 1), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                                 }
                                                     Text(step.stationIds.joinToString(" · ") { stationName(snapshot.stations.getValue(it), english) }, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
