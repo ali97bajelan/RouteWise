@@ -320,7 +320,8 @@
     <string name="saved_place_save_short">Save</string>
     <string name="planner_clear_endpoint">Clear %1$s</string>
     <string name="planner_map_pin">Map pin</string>
-    <string name="results_assumptions">Sorting and timing assumptions</string>
+    <string name="results_assumptions">Assumes 4 min per transfer · 2 min to platform &amp; exit by default</string>
+    <string name="results_station_access_assumption">Station access is estimated at 2 minutes in each direction by default; some stations have longer estimates.</string>
     <string name="results_details">Details ⌄</string>
     <string name="results_hide_details">Hide details ⌃</string>
     <plurals name="results_transfer_count"><item quantity="one">%d transfer</item><item quantity="other">%d transfers</item></plurals>
