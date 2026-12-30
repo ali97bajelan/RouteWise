@@ -1,5 +1,6 @@
 package com.example.routewise.data
 
+import com.example.routewise.routing.DEFAULT_TRANSFER_SECONDS
 import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.MetroPath
 import com.google.gson.JsonElement
@@ -11,7 +12,31 @@ import java.time.LocalDateTime
 import kotlin.math.ceil
 
 internal data class TimetableSchedule(val routeId: String, val dayType: String, val stations: List<String>, val trips: List<List<Int>>)
-internal data class MetroTimetable(val schedules: List<TimetableSchedule>)
+internal data class StationInterval(val routeId: String, val from: String, val to: String)
+
+internal data class MetroTimetable(val schedules: List<TimetableSchedule>) {
+    // Use the median observed duration across trips and day types. Direction and route matter.
+    val stationIntervals: Map<StationInterval, Int> by lazy {
+        val samples = mutableMapOf<StationInterval, MutableList<Int>>()
+        for (schedule in schedules) {
+            for (index in 0 until schedule.stations.lastIndex) {
+                val key = StationInterval(schedule.routeId, schedule.stations[index], schedule.stations[index + 1])
+                for (trip in schedule.trips) {
+                    if (trip.size != schedule.stations.size) continue
+                    val duration = trip[index + 1] - trip[index]
+                    if (duration > 0) samples.getOrPut(key) { mutableListOf() }.add(duration)
+                }
+            }
+        }
+        samples.mapValues { (_, values) -> values.sorted()[values.size / 2] }
+    }
+
+    fun intervalSeconds(edge: MetroEdge.Ride): Int? {
+        val routeId = edge.from.patternId.substringBefore(":active-", missingDelimiterValue = "")
+        if (routeId.isEmpty() || edge.from.patternId != edge.to.patternId) return null
+        return stationIntervals[StationInterval(routeId, edge.from.stationId, edge.to.stationId)]
+    }
+}
 internal data class ScheduledTrip(val boardAt: LocalDateTime, val alightAt: LocalDateTime)
 
 internal fun readMetroTimetable(json: String): MetroTimetable {
@@ -65,7 +90,7 @@ internal fun platformReadyAt(departure: LocalDateTime, walkingSeconds: Double?, 
 internal fun destinationArrivalAt(alightAt: LocalDateTime, walkingSeconds: Double?, stationId: String): LocalDateTime? =
     walkingSeconds?.let { alightAt.plusMinutes(stationAccessMinutes(stationId)).plusSeconds(ceil(it).toLong()) }
 
-internal const val ESTIMATED_TRANSFER_MINUTES = 4L
+internal const val ESTIMATED_TRANSFER_MINUTES = DEFAULT_TRANSFER_SECONDS / 60
 
 /** Returns the first uninterrupted ride even when later connections are unavailable. */
 internal fun MetroTimetable.findFirstTrip(path: MetroPath, readyAt: LocalDateTime, holiday: Boolean): ScheduledTrip? {

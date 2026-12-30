@@ -83,7 +83,13 @@ class MetroGraph(patterns: List<ServicePattern>, edges: List<MetroEdge>) {
 }
 
 /** Searches directed metro services while respecting the stations visited by each path. */
-class MetroRouter(private val graph: MetroGraph) {
+class MetroRouter(
+    private val graph: MetroGraph,
+    private val rideDurationSeconds: (MetroEdge.Ride) -> Int? = { it.durationSeconds },
+) {
+    internal fun estimatedDurationSeconds(path: MetroPath): Double? =
+        estimateMetroDurationSeconds(path, rideDurationSeconds)
+
     data class Result(val paths: List<MetroPath>, val truncated: Boolean)
     private enum class Profile { SEARCH_COST, FEWEST_TRANSFERS, KNOWN_DURATION }
     private data class Cost(val primary: Long, val secondary: Long) : Comparable<Cost> {
@@ -188,9 +194,10 @@ class MetroRouter(private val graph: MetroGraph) {
         return costs
     }
 
+    // Prefer complete estimates; unknown intervals are never treated as a travel time.
     private fun rankingCost(edge: MetroEdge): Cost = when (edge) {
-        is MetroEdge.Ride -> Cost(MINUTES_PER_METRO_STOP.toLong(), 0)
-        is MetroEdge.Transfer -> Cost(MINUTES_PER_METRO_TRANSFER.toLong(), 1)
+        is MetroEdge.Ride -> rideDurationSeconds(edge)?.let { Cost(0, it.toLong()) } ?: Cost(1, 0)
+        is MetroEdge.Transfer -> Cost(0, DEFAULT_TRANSFER_SECONDS)
     }
 
     /** Enumerates simple passenger paths within the expansion budget. */

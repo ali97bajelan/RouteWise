@@ -129,6 +129,22 @@ class MetroRouterTest {
         assertTrue(limited.truncated)
     }
 
+    @Test fun rankedRoutesUseProvidedIntervalsAndKeepUnknownRoutesLast() {
+        val patterns = listOf(
+            ServicePattern("slow", "slow", "end", listOf("A", "D")),
+            ServicePattern("fast", "fast", "end", listOf("A", "B", "D")),
+            ServicePattern("unknown", "unknown", "end", listOf("A", "D")),
+        )
+        val edges = listOf(ride("slow", "A", "D"), ride("fast", "A", "B"),
+            ride("fast", "B", "D"), ride("unknown", "A", "D"))
+        val intervals = mapOf("slow" to 600, "fast" to 90)
+        val router = MetroRouter(MetroGraph(patterns, edges)) { intervals[it.from.patternId] }
+        val paths = router.rankedRoutes("A", "D", 3).paths
+        assertEquals(listOf("fast", "slow", "unknown"), paths.map { it.edges.first().from.patternId })
+        assertEquals(180.0, router.estimatedDurationSeconds(paths[0])!!, 0.0)
+        assertNull(router.estimatedDurationSeconds(paths[2]))
+    }
+
     @Test fun boundedRankingMatchesTheBestExhaustivePaths() {
         val patterns = listOf(
             ServicePattern("one", "one", "end", listOf("A", "B")),
@@ -140,11 +156,10 @@ class MetroRouterTest {
         ) + patterns.last().stationIds.zipWithNext { from, to -> ride("direct", from, to) }
         val router = MetroRouter(MetroGraph(patterns, edges))
         val exhaustive = router.allRoutes("A", "D").paths.sortedWith(compareBy<MetroPath>(
-            { it.stops * MINUTES_PER_METRO_STOP + it.transfers * MINUTES_PER_METRO_TRANSFER },
-            { it.transfers },
+            { requireNotNull(estimateMetroDurationSeconds(it)) },
         ))
 
-        // Both paths have a cost of 12 minutes. The direct path wins the transfer tie-breaker.
+        // The direct path has the lower combined ride and transfer duration.
         assertEquals(0, exhaustive.first().transfers)
         val best = router.rankedRoutes("A", "D", limit = 1)
         assertEquals(exhaustive.take(1), best.paths)

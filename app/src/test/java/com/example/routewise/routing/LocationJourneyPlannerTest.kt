@@ -352,7 +352,33 @@ class LocationJourneyPlannerTest {
         assertEquals(LocationOrderExplanation.WALKING_UNAVAILABLE, explainLocationOrder(result.journeys, LocationJourneyOrder.LEAST_WALKING))
     }
 
-    @Test fun aTransferCostsFourRideStopsInTheRouteRanking() = runBlocking {
+    @Test fun effortUsesIntervalDurationsAndUnknownMetroIsLast() = runBlocking {
+        val origin = Coordinate(35.0, 51.0)
+        val destination = Coordinate(35.0, 51.1)
+        val from = station("from", origin)
+        val to = station("to", destination)
+        val slow = path("from", "to", 1)
+        val fast = path("from", "to", 2)
+        val unknown = path("from", "to", 3)
+        val provider = object : WalkingProvider {
+            override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
+                error("Walking is not needed for selected stations")
+            override suspend fun matrix(sources: List<Coordinate>, targets: List<Coordinate>) =
+                WalkingMatrixResult.Failure(WalkingError.Unsupported)
+        }
+        val planner = LocationJourneyPlanner(provider, metroDuration = {
+            when (it) { slow -> 600.0; fast -> 180.0; else -> null }
+        }) { start, end, _ ->
+            MetroRouter.Result(if (start == "from" && end == "to") listOf(slow, unknown, fast) else emptyList(), false)
+        }
+        val result = planner.plan(origin, destination, listOf(from, to), "from", "to")
+        assertEquals(listOf(fast, slow, unknown), result.journeys.map { it.metro })
+        assertEquals(listOf(180.0, 600.0, null), result.journeys.map { it.rankingSeconds })
+        assertEquals(listOf(fast, slow, unknown),
+            orderLocationJourneys(result.journeys, LocationJourneyOrder.BALANCED).map { it.metro })
+    }
+
+    @Test fun aTransferUsesFourMinutesInTheRouteRanking() = runBlocking {
         val origin = Coordinate(35.0, 51.0)
         val destination = origin.copy(longitude = 51.2)
         val from = station("from", origin)
@@ -363,9 +389,9 @@ class LocationJourneyPlannerTest {
         val beforeTransfer = MetroState("transfer", "first")
         val afterTransfer = MetroState("transfer", "second")
         val withTransfer = MetroPath(listOf(
-            MetroEdge.Ride(MetroState(from.id, "first"), beforeTransfer, null, 1),
+            MetroEdge.Ride(MetroState(from.id, "first"), beforeTransfer, 120, 1),
             MetroEdge.Transfer(beforeTransfer, afterTransfer, null, 1),
-            MetroEdge.Ride(afterTransfer, MetroState(to.id, "second"), null, 1),
+            MetroEdge.Ride(afterTransfer, MetroState(to.id, "second"), 120, 1),
         ))
         val walkingProvider = object : WalkingProvider {
             override suspend fun route(source: Coordinate, target: Coordinate): WalkingRouteResult =
@@ -381,22 +407,22 @@ class LocationJourneyPlannerTest {
 
         val result = planner.plan(origin, destination, listOf(from, to))
 
-        assertEquals(listOf(directFive, directSix, withTransfer, directSeven), result.journeys.map { it.metro })
+        assertEquals(listOf(withTransfer, directFive, directSix, directSeven), result.journeys.map { it.metro })
         assertEquals(
             listOf(directFive, directSix, directSeven, withTransfer),
             orderLocationJourneys(result.journeys, LocationJourneyOrder.FEWEST_TRANSFERS).map { it.metro },
         )
     }
 
-    @Test fun balancedOrderTradesProxyEffortAgainstTransfersAndKeepsUnknownWalksLast() {
+    @Test fun balancedOrderTradesEffortAgainstTransfersAndKeepsUnknownWalksLast() {
         val point = Coordinate(35.0, 51.0)
         val walking = WalkingRouteResult.Success(WalkingRoute(WalkingLeg(0.0, 0.0), listOf(point, point)))
         val transferFrom = MetroState("transfer", "first")
         val transferTo = MetroState("transfer", "second")
         val transferPath = MetroPath(listOf(
-            MetroEdge.Ride(MetroState("from", "first"), transferFrom, null, 1),
+            MetroEdge.Ride(MetroState("from", "first"), transferFrom, 120, 1),
             MetroEdge.Transfer(transferFrom, transferTo, null, 1),
-            MetroEdge.Ride(transferTo, MetroState("to", "second"), null, 1),
+            MetroEdge.Ride(transferTo, MetroState("to", "second"), 120, 1),
         ))
         val pair = StationPair("from", "to")
         val fastTransfer = LocationJourney(pair, transferPath, walking, walking)
@@ -408,7 +434,7 @@ class LocationJourneyPlannerTest {
         val ordered = orderLocationJourneys(options, LocationJourneyOrder.BALANCED)
         assertEquals(listOf(direct, fastTransfer, longDirect, unknown), ordered)
         val scores = balancedLocationScores(ordered)
-        assertEquals(0.5 * 120.0 / 1680.0, scores[0]!!, 0.000001)
+        assertEquals(0.5 * 360.0 / 1920.0, scores[0]!!, 0.000001)
         assertEquals(0.2, scores[1]!!, 0.000001)
         assertEquals(0.5, scores[2]!!, 0.000001)
         assertNull(scores[3])
@@ -670,7 +696,7 @@ class LocationJourneyPlannerTest {
     private fun path(from: String, to: String, stops: Int): MetroPath {
         val ids = listOf(from) + (1 until stops).map { "intermediate$it" } + to
         return MetroPath(ids.zipWithNext { a, b ->
-            MetroEdge.Ride(MetroState(a, "test"), MetroState(b, "test"), null, 1)
+            MetroEdge.Ride(MetroState(a, "test"), MetroState(b, "test"), 120, 1)
         })
     }
 }

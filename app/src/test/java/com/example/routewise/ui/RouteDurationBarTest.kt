@@ -30,11 +30,12 @@ class RouteDurationBarTest {
         )
     }
 
-    @Test fun usesProxyWhenTimetableUnavailableAndOmitsUnknownWalking() {
+    @Test fun usesTimetableIntervalsAndOmitsUnknownData() {
         assertEquals(
-            listOf(DurationBarSegment(300.0), DurationBarSegment(120.0, "7"), DurationBarSegment(120.0, "6"), DurationBarSegment(180.0)),
-            durationBarSegments(journey, graph, null, null, false, false),
+            listOf(DurationBarSegment(300.0), DurationBarSegment(600.0, "7"), DurationBarSegment(240.0, "6"), DurationBarSegment(180.0)),
+            durationBarSegments(journey, graph, timetable, null, false, false),
         )
+        assertNull(durationBarSegments(journey, graph, null, null, false, false))
         assertNull(durationBarSegments(journey.copy(egress = null), graph, null, null, false, false))
     }
 }

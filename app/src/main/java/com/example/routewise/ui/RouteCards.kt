@@ -50,7 +50,6 @@ import com.example.routewise.routing.LocationJourney
 import com.example.routewise.routing.MetroEdge
 import com.example.routewise.routing.MetroGraph
 import com.example.routewise.routing.MetroPath
-import com.example.routewise.routing.MINUTES_PER_METRO_STOP
 import com.example.routewise.routing.MetroRouteStep
 import com.example.routewise.routing.WalkingRoute
 import com.example.routewise.routing.buildRouteSteps
@@ -193,7 +192,7 @@ internal fun SuggestedRouteCard(
 
 internal data class DurationBarSegment(val seconds: Double, val lineId: String? = null)
 
-/** Uses the same timetable connection as the card, or the existing per-stop effort proxy. */
+/** Uses the same timetable connection as the card, or typical timetable intervals. */
 internal fun durationBarSegments(
     journey: LocationJourney,
     graph: MetroGraph,
@@ -215,7 +214,9 @@ internal fun durationBarSegments(
             nextReady = trip.alightAt.plusMinutes(ESTIMATED_TRANSFER_MINUTES)
             Duration.between(trip.boardAt, trip.alightAt).seconds.toDouble()
         } else {
-            rideEdges.size * MINUTES_PER_METRO_STOP * 60.0
+            rideEdges.sumOf { edge ->
+                timetable?.intervalSeconds(edge as MetroEdge.Ride)?.toDouble() ?: return false
+            }
         }
         segments += DurationBarSegment(seconds, lineId)
         rideEdges.clear()

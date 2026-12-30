@@ -93,6 +93,9 @@ internal fun RouteResultsScreen(
                 RouteOrderSelector(order, onOrder)
             }
             item { RouteComparisonAssumptions() }
+            if (!content.plan.updating && journeys.any { it.metroSeconds == null }) {
+                item { RouteWiseWarningNotice(stringResource(R.string.metro_interval_unavailable)) }
+            }
             if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
             content.selected?.takeIf { selected -> journeys.none { it.metro == selected.metro } }?.let { selected ->
                 item {

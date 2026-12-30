@@ -17,6 +17,20 @@ class MetroTimetableTest {
         MetroEdge.Ride(MetroState("tehran:station:$from", pattern), MetroState("tehran:station:$to", pattern), null, 1)
     private val ketabToDadman = MetroPath(listOf(ride("meydan-e-ketab", "shahid-dadman")))
 
+    @Test fun intervalLookupUsesDirectedRouteAndMedianObservedDuration() {
+        val data = MetroTimetable(listOf(
+            TimetableSchedule("r", "WEEKDAY", listOf("a", "b"), listOf(listOf(0, 100), listOf(200, 500), listOf(400, 600))),
+            TimetableSchedule("r", "WEEKDAY", listOf("b", "a"), listOf(listOf(0, 400))),
+        ))
+        fun edge(from: String, to: String, route: String = "r") = MetroEdge.Ride(
+            MetroState(from, "$route:active-0"), MetroState(to, "$route:active-0"), null, 1,
+        )
+        assertEquals(200, data.intervalSeconds(edge("a", "b")))
+        assertEquals(400, data.intervalSeconds(edge("b", "a")))
+        assertNull(data.intervalSeconds(edge("a", "b", "other")))
+        assertNull(data.intervalSeconds(edge("a", "c")))
+    }
+
     @Test fun validatesTimetableStructureBeforeUse() {
         val valid = """{"schedules":[{"routeId":"r","dayType":"WEEKDAY","stations":["a","b"],"trips":[[100,200]]}]}"""
         assertEquals(listOf(100, 200), readMetroTimetable(valid).schedules.single().trips.single())

@@ -88,7 +88,7 @@ internal class PlannerSearchController(private val walkingProvider: WalkingProvi
         originStationId: String?,
         destinationStationId: String?,
         onProgress: suspend (LocationJourneyPlan) -> Unit,
-    ): LocationJourneyPlan = LocationJourneyPlanner(walkingProvider, useMatrices) { from, to, limit ->
+    ): LocationJourneyPlan = LocationJourneyPlanner(walkingProvider, useMatrices, router::estimatedDurationSeconds) { from, to, limit ->
         router.rankedRoutes(from, to, limit)
     }.plan(origin, destination, stations, originStationId, destinationStationId, onProgress)
 }

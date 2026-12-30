@@ -8,24 +8,38 @@ import kotlinx.coroutines.ensureActive
 
 internal const val LOCATION_ROUTE_LIMIT = 10
 internal const val LOCATION_CANDIDATE_LIMIT = 3
-internal const val MINUTES_PER_METRO_STOP = 2
-internal const val MINUTES_PER_METRO_TRANSFER = 4 * MINUTES_PER_METRO_STOP
+internal const val DEFAULT_TRANSFER_SECONDS = 4L * 60
+
+/** Null means at least one ride lacks a timetable interval. */
+internal fun estimateMetroDurationSeconds(
+    path: MetroPath,
+    rideDurationSeconds: (MetroEdge.Ride) -> Int? = { it.durationSeconds },
+): Double? {
+    var seconds = 0L
+    for (edge in path.edges) {
+        seconds += when (edge) {
+            is MetroEdge.Ride -> (rideDurationSeconds(edge) ?: return null).toLong()
+            is MetroEdge.Transfer -> DEFAULT_TRANSFER_SECONDS
+        }
+    }
+    return seconds.toDouble()
+}
 
 internal data class LocationJourney(
     val pair: StationPair,
     val metro: MetroPath,
     val access: WalkingRouteResult?,
     val egress: WalkingRouteResult?,
+    val metroSeconds: Double? = estimateMetroDurationSeconds(metro),
 ) {
     val metroStops = metro.stops
-    val metroSeconds = (metroStops * MINUTES_PER_METRO_STOP + metro.transfers * MINUTES_PER_METRO_TRANSFER) * 60.0
     val accessRoute get() = (access as? WalkingRouteResult.Success)?.route
     val egressRoute get() = (egress as? WalkingRouteResult.Success)?.route
     val walkingMeters: Double? =
         accessRoute?.let { start -> egressRoute?.let { end -> start.leg.distanceMeters + end.leg.distanceMeters } }
     val walkingSeconds: Double? =
         accessRoute?.let { start -> egressRoute?.let { end -> start.leg.durationSeconds + end.leg.durationSeconds } }
-    val rankingSeconds: Double? = walkingSeconds?.plus(metroSeconds)
+    val rankingSeconds: Double? = walkingSeconds?.let { walking -> metroSeconds?.plus(walking) }
 }
 
 internal data class LocationJourneyPlan(
@@ -68,7 +82,8 @@ internal enum class LocationJourneyOrder { ESTIMATED_EFFORT, LEAST_WALKING, FEWE
 private fun balancedLocationRanking(journeys: List<LocationJourney>): RankingResult.Available {
     val candidates = journeys.mapIndexedNotNull { index, journey ->
         val walking = journey.walkingSeconds ?: return@mapIndexedNotNull null
-        RankingCandidate(index.toString(), journey.rankingSeconds, walking, journey.metro.transfers)
+        val effort = journey.rankingSeconds ?: return@mapIndexedNotNull null
+        RankingCandidate(index.toString(), effort, walking, journey.metro.transfers)
     }
     return JourneyRanker().rank(candidates, RankingPreset.BALANCED) as RankingResult.Available
 }
@@ -93,7 +108,7 @@ internal fun orderLocationJourneys(
     LocationJourneyOrder.FEWEST_TRANSFERS -> journeys.sortedBy { it.metro.transfers }
     LocationJourneyOrder.BALANCED -> {
         val ranked = balancedLocationRanking(journeys).candidates.map { journeys[it.candidate.id.toInt()] }
-        ranked + journeys.filter { it.walkingSeconds == null }
+        ranked + journeys.filter { it.rankingSeconds == null }
     }
 }
 
@@ -107,7 +122,7 @@ internal fun explainLocationOrder(
     val first = journeys.firstOrNull() ?: return null
     if (journeys.size == 1) return LocationOrderExplanation.SINGLE_OPTION
     if (order == LocationJourneyOrder.BALANCED) {
-        if (first.walkingSeconds == null) return LocationOrderExplanation.WALKING_UNAVAILABLE
+        if (first.rankingSeconds == null) return LocationOrderExplanation.WALKING_UNAVAILABLE
         val ranked = balancedLocationRanking(journeys).candidates
         return if (ranked.drop(1).any { it.score == ranked.first().score }) {
             LocationOrderExplanation.TIED_LEADER
@@ -133,6 +148,7 @@ internal fun CandidateStation.nearestEntrance(endpoint: Coordinate): StationAcce
 internal class LocationJourneyPlanner(
     private val walkingProvider: WalkingProvider,
     private val useMatrices: Boolean = false,
+    private val metroDuration: (MetroPath) -> Double? = { estimateMetroDurationSeconds(it) },
     private val metroRoute: (String, String, Int) -> MetroRouter.Result,
 ) {
     private val selector = StationSelector(shortlistLimit = LOCATION_CANDIDATE_LIMIT)
@@ -166,14 +182,16 @@ internal class LocationJourneyPlanner(
                 pair == connected.first().pair ||
                     (pair.originId in access && pair.destinationId in egress)
             }.flatMap { (pair, result) ->
-                result.paths.map { path -> LocationJourney(pair, path, access[pair.originId], egress[pair.destinationId]) }
+                result.paths.map { path -> LocationJourney(pair, path, access[pair.originId], egress[pair.destinationId], metroDuration(path)) }
             }.distinctBy { journey ->
                 journey.pair to journey.metro.edges.map { edge ->
                     ItinerarySegment(edge is MetroEdge.Transfer, edge.from, edge.to)
                 }
             }.sortedWith(compareBy<LocationJourney>(
                 { it.rankingSeconds == null },
-                { it.rankingSeconds ?: it.metroSeconds },
+                { it.rankingSeconds ?: Double.POSITIVE_INFINITY },
+                { it.metroSeconds == null },
+                { it.metroSeconds ?: Double.POSITIVE_INFINITY },
                 { it.walkingSeconds ?: Double.POSITIVE_INFINITY },
                 { it.walkingMeters ?: Double.POSITIVE_INFINITY },
                 { it.metro.transfers },

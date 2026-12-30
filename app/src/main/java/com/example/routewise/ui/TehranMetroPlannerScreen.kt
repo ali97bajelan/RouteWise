@@ -124,10 +124,13 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
         val providerId = if (useValhalla) BuildConfig.VALHALLA_BASE_URL else "https://routing.openstreetmap.de/routed-foot"
         PrefetchedWalkingProvider(PersistentWalkingProvider(delegate, WalkingPathCache.get(context), providerId))
     }
-    val router = remember(snapshot) { snapshot?.let { MetroRouter(it.graph) } }
     val savedJourneyStore = remember(context) { SavedMetroJourneyStore(context) }
     val saveScope = rememberCoroutineScope()
-    var timetable by remember { mutableStateOf(MetroTimetable(emptyList())) }
+    var timetable by remember { mutableStateOf<MetroTimetable?>(null) }
+    val router = remember(snapshot, timetable) {
+        val schedule = timetable
+        if (snapshot != null && schedule != null) MetroRouter(snapshot.graph, schedule::intervalSeconds) else null
+    }
     val travelTimeTextState = rememberSaveable {
         val now = LocalDateTime.now(ZoneId.of("Asia/Tehran"))
         mutableStateOf((if (now.second == 0 && now.nano == 0) now else now.plusMinutes(1)).withSecond(0).withNano(0).toString())
@@ -184,6 +187,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
     }
     var plan by remember(
         snapshot,
+        router,
         mapOrigin,
         mapDestination,
         originStationId,
@@ -278,6 +282,7 @@ fun TehranMetroPlannerScreen(onBrowseStations: () -> Unit, onBrowseSavedJourneys
 
     LaunchedEffect(
         network,
+        router,
         mapOrigin,
         mapDestination,
         originStationId,
