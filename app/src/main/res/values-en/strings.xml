@@ -116,7 +116,7 @@
     <string name="planner_brand_subtitle">TEHRAN · ON-DEVICE</string>
     <string name="planner_more_options">More options</string>
     <string name="planner_station_matching_note">Station matching happens on this device.</string>
-    <string name="planner_from_station">From station</string>
+    <string name="planner_from_station">From</string>
     <string name="planner_to_station">To station</string>
     <string name="planner_choose_location">Choose a station or point</string>
     <string name="planner_map">Map</string>

@@ -16,6 +16,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.PinDrop
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Subway
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -246,11 +255,11 @@ internal fun PlannerEndpointPickerActions(
                 horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
             ) {
                 Box(Modifier.weight(1f).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                RouteWiseTextButton(
-                    onClick = onSwap,
-                    enabled = canSwap,
-                ) {
-                    Text("↕  " + stringResource(R.string.metro_swap))
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                    RouteWiseTextButton(onClick = onSwap, enabled = canSwap) {
+                        Icon(Icons.Outlined.SwapVert, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Text(stringResource(R.string.metro_swap))
+                    }
                 }
                 Box(Modifier.weight(1f).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
             }
@@ -301,7 +310,7 @@ private fun PlannerEndpointField(
                 horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("⌖", modifier = Modifier.clearAndSetSemantics { }, color = accent, style = MaterialTheme.typography.titleMedium)
+                Icon(endpointSourceIcon(source), contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
                 Text(
                     if (value == null) stringResource(R.string.planner_choose_location)
                     else if (source == "map") stringResource(R.string.planner_map_pin)
@@ -314,8 +323,11 @@ private fun PlannerEndpointField(
                     color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 )
                 if (promptSave) {
-                    RouteWiseTextButton(onClick = onSaved, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = RouteWiseSpacing.sm)) {
-                        Text(stringResource(R.string.saved_place_save_short), style = MaterialTheme.typography.labelSmall)
+                    Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                        RouteWiseTextButton(onClick = onSaved, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = RouteWiseSpacing.sm)) {
+                            Icon(Icons.Outlined.BookmarkAdd, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Text(stringResource(R.string.saved_place_save_short), style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                 }
                 if (value != null) {
@@ -328,17 +340,24 @@ private fun PlannerEndpointField(
         }
         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
             Row(modifier = Modifier.fillMaxWidth().padding(RouteWiseSpacing.xs), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
-                PlannerEndpointAction(stringResource(R.string.planner_map), "⌖", source == "map", accent, onPickMap, Modifier.weight(1f))
-                PlannerEndpointAction(stringResource(R.string.planner_address), "⌕", source == "address", accent, onPickAddress, Modifier.weight(1f))
-                PlannerEndpointAction(stringResource(R.string.planner_station), "▣", source == "station", accent, onPickStation, Modifier.weight(1f))
-                PlannerEndpointAction(stringResource(R.string.saved_places_button), "♧", source == "saved", accent, onSaved, Modifier.weight(1f))
+                PlannerEndpointAction(stringResource(R.string.planner_map), Icons.Outlined.PinDrop, source == "map", accent, onPickMap, Modifier.weight(1f))
+                PlannerEndpointAction(stringResource(R.string.planner_address), Icons.Outlined.Search, source == "address", accent, onPickAddress, Modifier.weight(1f))
+                PlannerEndpointAction(stringResource(R.string.planner_station), Icons.Outlined.Subway, source == "station", accent, onPickStation, Modifier.weight(1f))
+                PlannerEndpointAction(stringResource(R.string.saved_places_button), Icons.Outlined.Bookmark, source == "saved", accent, onSaved, Modifier.weight(1f))
             }
         }
     }
 }
 
+private fun endpointSourceIcon(source: String?): ImageVector = when (source) {
+    "address" -> Icons.Outlined.Search
+    "station" -> Icons.Outlined.Subway
+    "saved" -> Icons.Outlined.Bookmark
+    else -> Icons.Outlined.PinDrop
+}
+
 @Composable
-private fun PlannerEndpointAction(label: String, glyph: String, selected: Boolean, accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PlannerEndpointAction(label: String, icon: ImageVector, selected: Boolean, accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraSmall,
@@ -351,7 +370,7 @@ private fun PlannerEndpointAction(label: String, glyph: String, selected: Boolea
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(glyph, modifier = Modifier.clearAndSetSemantics { }, color = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp), tint = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
         }

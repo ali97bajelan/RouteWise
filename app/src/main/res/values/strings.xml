@@ -116,7 +116,7 @@
     <string name="planner_brand_subtitle">تهران · روی دستگاه</string>
     <string name="planner_more_options">گزینه‌های بیشتر</string>
     <string name="planner_station_matching_note">تطبیق ایستگاه‌ها روی همین دستگاه انجام می‌شود.</string>
-    <string name="planner_from_station">از ایستگاه</string>
+    <string name="planner_from_station">از</string>
     <string name="planner_to_station">به ایستگاه</string>
     <string name="planner_choose_location">ایستگاه یا نقطه‌ای را انتخاب کنید</string>
     <string name="planner_map">نقشه</string>
