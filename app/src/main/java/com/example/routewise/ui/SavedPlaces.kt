@@ -55,7 +55,7 @@ internal class SavedPlacesStore(private val store: DataStore<Preferences>) {
 }
 
 @Composable
-internal fun SavedPlacesDialog(current: MapCoordinate?, currentLabel: String?, onDismiss: () -> Unit, onSelect: (MapCoordinate) -> Unit, onSaved: () -> Unit) {
+internal fun SavedPlacesDialog(current: MapCoordinate?, currentLabel: String?, onDismiss: () -> Unit, onSelect: (MapCoordinate, String) -> Unit, onSaved: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val store = remember(context) { SavedPlacesStore(context) }
     val places by store.places.collectAsState(initial = emptyList())
@@ -96,7 +96,7 @@ internal fun SavedPlacesDialog(current: MapCoordinate?, currentLabel: String?, o
                 Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
                     places.orEmpty().forEach { place ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            RouteWiseTextButton(onClick = { decodeMapCoordinate(place.coordinate)?.let(onSelect) }, modifier = Modifier.weight(1f)) { Text(place.name) }
+                            RouteWiseTextButton(onClick = { decodeMapCoordinate(place.coordinate)?.let { onSelect(it, place.name) } }, modifier = Modifier.weight(1f)) { Text(place.name) }
                             val removeDescription = stringResource(R.string.saved_place_remove_named, place.name)
                             RouteWiseTextButton(modifier = Modifier.semantics { contentDescription = removeDescription }, onClick = {
                                 scope.launch {
