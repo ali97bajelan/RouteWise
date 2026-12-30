@@ -1,5 +1,6 @@
 package com.example.routewise.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,12 +12,17 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -44,74 +50,90 @@ internal fun RouteResultsScreen(
     travelTime: LocalDateTime,
     holiday: Boolean,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-        contentPadding = PaddingValues(RouteWiseSpacing.lg), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
-    ) {
-        item {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RouteWiseTextButton(onClick = { onPage(RoutePage.EDIT) }) {
-                    Text(stringResource(R.string.results_back))
-                }
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = RouteWiseSpacing.lg, vertical = RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                RouteWiseTextButton(onClick = { onPage(RoutePage.EDIT) }) { Text(stringResource(R.string.results_back)) }
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.results_compare), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.results_options, journeys.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.results_compare), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.results_options, journeys.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 RouteWiseTextButton(onClick = { onPage(RoutePage.EDIT) }) { Text(stringResource(R.string.results_edit)) }
             }
         }
-        if (content.plan.updating) item { RouteSearchProgress() }
-        else {
-            if (content.plan.hasSearchWarnings()) item {
-                RouteSearchWarnings(content.plan)
-            }
-            val walkingWarnings = walkingAvailability(journeys)
-            if (walkingWarnings.isNotEmpty()) item {
-                Column(
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
-                ) {
-                    walkingWarnings.forEach { reason ->
-                        val message = when (reason) {
-                            WalkingAvailability.MISSING_ENTRANCE -> R.string.compare_walking_missing_entrance
-                            WalkingAvailability.NO_ROUTE -> R.string.compare_walking_no_route
-                            WalkingAvailability.TEMPORARILY_UNAVAILABLE -> R.string.compare_walking_unavailable
-                            WalkingAvailability.OTHER_FAILURE -> R.string.compare_walking_other_failure
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(RouteWiseSpacing.lg), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.md),
+        ) {
+            if (content.plan.updating) item { RouteSearchProgress() }
+            else {
+                if (content.plan.hasSearchWarnings()) item {
+                    RouteSearchWarnings(content.plan)
+                }
+                val walkingWarnings = walkingAvailability(journeys)
+                if (walkingWarnings.isNotEmpty()) item {
+                    Column(
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs),
+                    ) {
+                        walkingWarnings.forEach { reason ->
+                            val message = when (reason) {
+                                WalkingAvailability.MISSING_ENTRANCE -> R.string.compare_walking_missing_entrance
+                                WalkingAvailability.NO_ROUTE -> R.string.compare_walking_no_route
+                                WalkingAvailability.TEMPORARILY_UNAVAILABLE -> R.string.compare_walking_unavailable
+                                WalkingAvailability.OTHER_FAILURE -> R.string.compare_walking_other_failure
+                            }
+                            RouteWiseWarningNotice(stringResource(message))
                         }
-                        RouteWiseWarningNotice(stringResource(message))
                     }
                 }
             }
-        }
-        item {
-            RouteOrderSelector(order, onOrder)
-        }
-        if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
-        content.selected?.takeIf { selected -> journeys.none { it.metro == selected.metro } }?.let { selected ->
             item {
-                MetroRouteCard(
-                    index = 0,
-                    journey = selected,
-                    routeLabel = stringResource(R.string.metro_selected_route),
-                    showBalancedScore = false,
-                    balancedScore = null,
-                    snapshot = snapshot,
-                    english = english,
-                    timetable = timetable,
-                    travelTime = travelTime,
-                    holiday = holiday,
-                    selected = true,
-                    onSelect = { onSelect(selected) },
-                )
+                RouteOrderSelector(order, onOrder)
+            }
+            item { RouteComparisonAssumptions() }
+            if (journeys.isEmpty()) item { Text(stringResource(R.string.metro_no_route)) }
+            content.selected?.takeIf { selected -> journeys.none { it.metro == selected.metro } }?.let { selected ->
+                item {
+                    MetroRouteCard(
+                        index = 0,
+                        journey = selected,
+                        routeLabel = stringResource(R.string.metro_selected_route),
+                        showBalancedScore = false,
+                        balancedScore = null,
+                        snapshot = snapshot,
+                        english = english,
+                        timetable = timetable,
+                        travelTime = travelTime,
+                        holiday = holiday,
+                        selected = true,
+                        onSelect = { onSelect(selected) },
+                    )
+                }
+            }
+            itemsIndexed(journeys) { index, journey ->
+                val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
+                SuggestedRouteCard(journey, steps, snapshot, english, timetable, travelTime, holiday, highlighted = index == 0) { onSelect(journey) }
             }
         }
-        itemsIndexed(journeys) { index, journey ->
-            val steps = remember(journey, snapshot) { buildRouteSteps(journey.metro, snapshot.graph) }
-            if (index == 0 && journeys.size > 1) {
-                Text(stringResource(R.string.metro_top_choice), Modifier.padding(bottom = RouteWiseSpacing.xs),
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+@Composable
+private fun RouteComparisonAssumptions() {
+    var expanded by remember { mutableStateOf(false) }
+    Surface(onClick = { expanded = !expanded }, shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        Column(Modifier.fillMaxWidth().padding(RouteWiseSpacing.md), verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.results_assumptions), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (expanded) R.string.results_hide_details else R.string.results_details), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
             }
-            SuggestedRouteCard(journey, steps, snapshot, english, timetable, travelTime, holiday) { onSelect(journey) }
+            if (expanded) {
+                Text(stringResource(R.string.timetable_transfer_estimate), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.metro_sort_scope), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

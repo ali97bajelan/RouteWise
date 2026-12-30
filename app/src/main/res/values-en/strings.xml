@@ -320,4 +320,7 @@
     <string name="saved_place_save_short">Save</string>
     <string name="planner_clear_endpoint">Clear %1$s</string>
     <string name="planner_map_pin">Map pin</string>
+    <string name="results_assumptions">Sorting and timing assumptions</string>
+    <string name="results_details">Details ⌄</string>
+    <string name="results_hide_details">Hide details ⌃</string>
 </resources>

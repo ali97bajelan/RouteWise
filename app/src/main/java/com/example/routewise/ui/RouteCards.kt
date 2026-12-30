@@ -55,6 +55,7 @@ internal fun SuggestedRouteCard(
     timetable: MetroTimetable?,
     travelTime: LocalDateTime,
     holiday: Boolean,
+    highlighted: Boolean = false,
     onClick: () -> Unit,
 ) {
     val rides = steps.filterIsInstance<MetroRouteStep.Ride>()
@@ -68,11 +69,11 @@ internal fun SuggestedRouteCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary)) {
+        Row(Modifier.fillMaxWidth()) {
             Column(
-                Modifier.padding(start = 3.dp).weight(1f).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(RouteWiseSpacing.lg),
+                Modifier.weight(1f).padding(RouteWiseSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm),
             ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm), verticalAlignment = Alignment.CenterVertically) {

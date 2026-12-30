@@ -2,8 +2,10 @@ package com.example.routewise.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -16,7 +18,7 @@ internal fun RouteOrderSelector(
     onSelect: (LocationJourneyOrder) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(RouteWiseSpacing.xs)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(RouteWiseSpacing.sm)) {
             LocationJourneyOrder.entries.forEach { order ->
                 RouteWiseFilterChip(
                     selected = selected == order,
@@ -32,10 +34,5 @@ internal fun RouteOrderSelector(
                 )
             }
         }
-        Text(
-            stringResource(R.string.metro_sort_scope),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
